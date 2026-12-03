@@ -857,8 +857,9 @@ async function setExtension(p, grant) {
     forget('assign|');
     return ok();
   }
-  const s = await studentByIdForTeacher(t, p.studentId);
-  if (!s) return fail('Student not found.');
+  // The student lookup is only needed to tidy their request; the extension itself is keyed by Student ID.
+  let s = null;
+  try { s = await studentByIdForTeacher(t, p.studentId); } catch (e) { console.warn('student lookup skipped', e); }
   const field = new FP('extensions', safeKey(p.studentId));
   if (grant) {
     if (!deadlineMs(p.until)) return fail('Choose a new deadline.');
@@ -868,6 +869,7 @@ async function setExtension(p, grant) {
   }
   // The student's request (if any) is only bookkeeping: the extension above is already saved.
   try {
+    if (!s) throw new Error('no student record');
     const rq = rtdb.ref('extRequests/' + s.classId + '/' + extKey(p.topicId, s._id));
     if ((await rq.once('value')).exists())
       await rq.update({ status: grant ? 'granted' : (p.remove ? 'removed' : 'declined'), until: grant ? str(p.until) : '', decidedAt: nowIso() });
