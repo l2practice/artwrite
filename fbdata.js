@@ -316,7 +316,8 @@ function deadlineMs(d) {
 // teacher gave them (extensions: { studentKey: deadline }).
 function myDeadline(a, u) {
   const ext = u && u.role === 'student' && a.extensions ? a.extensions[safeKey(u.studentId)] : '';
-  return ext || a.deadline || '';
+  // the later of the class deadline and the student's own extension
+  return deadlineMs(ext) > deadlineMs(a.deadline) ? ext : (a.deadline || ext || '');
 }
 function isPast(a, u) {
   const d = myDeadline(a, u);
@@ -849,6 +850,13 @@ async function setExtension(p, grant) {
   const ref = fs.doc('assignments/' + str(p.topicId));
   const d = await ref.get();
   if (!d.exists || d.data().teacherUid !== t.uid) return fail('Assignment not found.');
+  // Whole class: move the class deadline itself (never earlier than now).
+  if (p.all) {
+    if (!deadlineMs(p.until)) return fail('Choose a new deadline.');
+    await ref.update({ deadline: str(p.until) });
+    forget('assign|');
+    return ok();
+  }
   const s = await studentByIdForTeacher(t, p.studentId);
   if (!s) return fail('Student not found.');
   const field = new FP('extensions', safeKey(p.studentId));
@@ -858,9 +866,12 @@ async function setExtension(p, grant) {
   } else if (p.remove) {
     await ref.update(field, FV.delete());
   }
-  const rq = rtdb.ref('extRequests/' + s.classId + '/' + extKey(p.topicId, s._id));
-  if ((await rq.once('value')).exists())
-    await rq.update({ status: grant ? 'granted' : (p.remove ? 'removed' : 'declined'), until: grant ? str(p.until) : '', decidedAt: nowIso() });
+  // The student's request (if any) is only bookkeeping: the extension above is already saved.
+  try {
+    const rq = rtdb.ref('extRequests/' + s.classId + '/' + extKey(p.topicId, s._id));
+    if ((await rq.once('value')).exists())
+      await rq.update({ status: grant ? 'granted' : (p.remove ? 'removed' : 'declined'), until: grant ? str(p.until) : '', decidedAt: nowIso() });
+  } catch (e) { console.warn('extRequests update skipped', e); }
   forget('assign|');
   return ok();
 }
