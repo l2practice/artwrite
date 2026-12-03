@@ -3154,7 +3154,7 @@ function renderExtensions(a){
           '<button type="button" class="aw-btn aw-btn-ghost aw-ext-remove">Remove</button></div>';
       }).join('');
     }
-    html+='<div class="aw-ext-sub">Give a student more time</div>'+
+    html+='<div class="aw-ext-sub">Give more time</div>'+
       '<div class="aw-ext-row add"><select class="aw-select aw-ext-pick" aria-label="Student"><option value="">Choose a student</option>'+
         roster.map(function(x){ return '<option value="'+AW.esc(x.studentId)+'">'+AW.esc(x.name||x.studentId)+' ('+AW.esc(x.studentId)+')</option>'; }).join('')+
       '</select><input type="date" class="aw-input aw-ext-date" value="'+def+'" aria-label="New deadline">'+
@@ -3175,6 +3175,15 @@ function renderExtensions(a){
     AW.els('#adExtBody .aw-ext-grant').forEach(function(b){
       b.onclick=function(){ var row=b.closest('.aw-ext-row'), sid=row.dataset.sid||(row.querySelector('.aw-ext-pick')||{}).value;
         var u=until(row); if(!u){ AW.toast('Choose the new deadline','err'); return; }
+        if(sid==='__all__'){
+          if(!confirm('Move the deadline for the WHOLE class to '+AW.fmtDate(u)+'?')) return;
+          b.disabled=true;
+          AW.api('teacher.grantExtension',{topicId:a.topicId, all:true, until:u}).then(function(res){
+            if(res&&res.success){ a.deadline=u; AW.toast('Class deadline extended','ok'); renderExtensions(a); pollAlerts(); }
+            else { b.disabled=false; AW.toast((res&&res.error)||'Failed','err'); }
+          });
+          return;
+        }
         run(b,'teacher.grantExtension',sid,{until:u},'Deadline extended'); };
     });
     AW.els('#adExtBody .aw-ext-decline').forEach(function(b){
