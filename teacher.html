@@ -3155,7 +3155,7 @@ function renderExtensions(a){
       }).join('');
     }
     html+='<div class="aw-ext-sub">Give more time</div>'+
-      '<div class="aw-ext-row add"><select class="aw-select aw-ext-pick" aria-label="Student"><option value="">Choose a student</option>'+
+      '<div class="aw-ext-row add"><select class="aw-select aw-ext-pick" aria-label="Student"><option value="">Choose a student</option><option value="__all__">★ Whole class</option>'+
         roster.map(function(x){ return '<option value="'+AW.esc(x.studentId)+'">'+AW.esc(x.name||x.studentId)+' ('+AW.esc(x.studentId)+')</option>'; }).join('')+
       '</select><input type="date" class="aw-input aw-ext-date" value="'+def+'" aria-label="New deadline">'+
       '<button type="button" class="aw-btn aw-btn-dark aw-ext-grant">Extend</button></div>';
