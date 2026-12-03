@@ -156,7 +156,7 @@
   .awm .awm-chip{width:32px;height:32px;border-radius:10px;background:var(--aw-surface-2,#f3f4fb);display:inline-grid;place-items:center;color:var(--aw-ink-2);margin-right:4px;flex:none}
   .awm .aw-ls{min-width:42px}
   .awm .aw-tl-f{display:inline-flex;align-items:center;gap:5px;font-weight:700}
-  .awm-pop{position:absolute;z-index:70;min-width:220px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(30,40,90,.18),0 0 0 1px var(--aw-border);display:flex;flex-direction:column;gap:2px}
+  .awm-pop{position:fixed;z-index:70;min-width:220px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(30,40,90,.18),0 0 0 1px var(--aw-border);display:flex;flex-direction:column;gap:2px}
   .awm-pop[hidden]{display:none}
   .awm-pop .aw-rb-b{width:100%;justify-content:flex-start;padding:0 12px}
   .aw-rb-grp{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:0 12px;border-right:1px solid var(--aw-border)}
@@ -220,6 +220,33 @@
   .aw-board-card h3{margin:0 0 8px;font-family:var(--aw-font-display);font-size:1.05rem}
   .aw-board-card .meta{font-size:.8rem;color:var(--aw-ink-3)}
   .aw-zoom-ind{font-size:.82rem;color:var(--aw-ink-2);min-width:44px;text-align:center}
+
+  /*── phone: one compact header row, one tab row, one scrolling tool strip (like Notes) ──*/
+  @media (max-width:700px){
+    .aw-board-head{flex-wrap:nowrap;gap:6px;margin-bottom:8px}
+    .aw-board-head .aw-btn{padding:7px 11px!important;font-size:.82rem;white-space:nowrap;flex:none}
+    .aw-board-head .hd-t{display:none}
+    .aw-board-title-in{min-width:0;width:100%;font-size:1rem}
+    .aw-save-dot{font-size:.72rem;white-space:nowrap;flex:none}
+    .aw-ribbon{top:4px;border-radius:14px;margin-bottom:8px}
+    .aw-rb-tabs{padding:4px 6px 0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+    .aw-rb-tabs::-webkit-scrollbar{display:none}
+    .aw-rb-tabs>*{flex:none}
+    .aw-rb-tab{padding:6px 10px;font-size:.8rem;white-space:nowrap}
+    .aw-rb-tabs .hd-t{display:none}
+    .aw-rb-panel,.aw-rb-panel.awm{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:6px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .aw-rb-panel::-webkit-scrollbar{display:none}
+    .aw-rb-panel>*{flex:none}
+    .aw-rb-grp,.awm .awm-col{padding:0 8px;gap:2px}
+    .aw-rb-lbl,.aw-rb-hint{display:none}
+    .aw-rb-row,.awm .aw-rb-row{flex-wrap:nowrap;min-height:0}
+    .aw-rb-big{height:44px;min-width:48px;font-size:.66rem}
+    .aw-rb-big svg{width:18px;height:18px}
+    .aw-rb-b{min-width:34px;height:34px}
+    .awm .aw-rb-b{min-width:34px;height:34px}
+    .aw-rb-sel{height:34px}
+    .awm-pop{position:fixed}
+  }
 </style>
 </head>
 <body>
@@ -415,15 +442,15 @@ function renderBoard(){
   var toolbar = isTeacher ? buildToolbar() : studentZoomBar();
   content.innerHTML =
     '<div class="aw-board-head">' +
-      '<button class="aw-btn aw-btn-ghost" style="padding:7px 14px" onclick="backList()">← Boards</button>' +
+      '<button class="aw-btn aw-btn-ghost" style="padding:7px 14px" onclick="backList()" aria-label="Boards">←<span class="hd-t"> Boards</span></button>' +
       (isTeacher
         ? '<input class="aw-board-title-in" id="boardTitle" value="'+AW.esc(curBoard.title)+'">'
         : '<span class="aw-board-title-in" style="flex:1">'+AW.esc(curBoard.title)+'</span>') +
       (isTeacher
         ? '<span class="aw-save-dot" id="saveDot">✓ Saved</span>' +
-          '<button class="aw-btn aw-btn-primary" id="saveBtn" style="padding:8px 18px;font-weight:700" onclick="saveNow()">💾 Save</button>'
+          '<button class="aw-btn aw-btn-primary" id="saveBtn" style="padding:8px 18px;font-weight:700" onclick="saveNow()" aria-label="Save">💾<span class="hd-t"> Save</span></button>'
         : '<span class="aw-save-dot">View only</span>') +
-      '<button class="aw-btn aw-btn-accent" style="padding:8px 16px" onclick="exportPDF()">Export PDF</button>' +
+      '<button class="aw-btn aw-btn-accent" style="padding:8px 16px" onclick="exportPDF()">PDF<span class="hd-t"> export</span></button>' +
     '</div>' +
     toolbar +
     '<div class="aw-canvas-wrap"><div class="aw-canvas" id="canvas" '+
@@ -533,7 +560,7 @@ function renderForStudent(html){
 }
 function studentZoomBar(){
   return '<div class="aw-board-toolbar" id="tb" style="justify-content:flex-end">' +
-    '<button class="aw-tbtn" data-fs="1" title="Full screen: hides the side menu and the browser bars" style="font-size:.8rem;width:auto;padding:0 10px">⛶ Full screen</button>' +
+    '<button class="aw-tbtn" data-fs="1" title="Full screen: hides the side menu and the browser bars" style="font-size:.8rem;width:auto;padding:0 10px">⛶<span class="hd-t"> Full screen</span></button>' +
     '<span style="font-size:.8rem;color:var(--aw-ink-3);margin:0 6px">Your view:</span>' +
     '<button class="aw-tbtn" data-szoom="out" title="Zoom out">➖</button>' +
     '<span class="aw-zoom-ind" id="zoomInd">100%</span>' +
@@ -699,7 +726,7 @@ function drawMockup(){
   var rs=q('[data-rot="0"]'); if(rs) rs.textContent='↺ Reset turn';
   [rs,q('#flRuler'),q('#flSmooth'),q('#flFinger')].forEach(function(b){ if(b) pop.appendChild(b); });
   P.innerHTML=''; P.classList.add('awm'); [c1,st,c3,c4,c5,pop].forEach(function(x){ P.appendChild(x); });
-  more.onclick=function(){ pop.hidden=!pop.hidden; more.classList.toggle('on',!pop.hidden); if(!pop.hidden){ var r=more.getBoundingClientRect(), pr=P.getBoundingClientRect(); pop.style.left=(r.left-pr.left)+'px'; pop.style.top=(r.bottom-pr.top+6)+'px'; } };
+  more.onclick=function(){ pop.hidden=!pop.hidden; more.classList.toggle('on',!pop.hidden); if(!pop.hidden){ var r=more.getBoundingClientRect(), pr=P.getBoundingClientRect(); pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+'px'; pop.style.top=(r.bottom+6)+'px'; } };
   document.addEventListener('pointerdown',function(e){ if(!pop.hidden&&!e.target.closest('.awm-pop,.awm-more')){ pop.hidden=true; more.classList.remove('on'); } },true);
 }
 
