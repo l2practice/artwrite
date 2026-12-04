@@ -162,7 +162,7 @@
   .aw-rb-grp{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:0 12px;border-right:1px solid var(--aw-border)}
   .aw-rb-grp:last-child{border-right:none}
   .aw-rb-row{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
-  .aw-rb-lbl{font-size:.68rem;color:var(--aw-ink-3);text-align:center;margin-top:2px}
+  .aw-rb-lbl{display:none}   /* group captions (Font, Paragraph, Insert…) removed: thinner toolbar */
   .aw-rb-hint{font-size:.7rem;color:var(--aw-ink-3)}
   .aw-rb-b{min-width:30px;height:30px;border:none;background:none;border-radius:8px;cursor:pointer;color:var(--aw-ink-2);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:.84rem;font-weight:600;padding:0 6px;position:relative}
   .aw-rb-b:hover{background:var(--aw-primary-lt);color:var(--aw-primary)}
@@ -992,8 +992,7 @@ function tblPanelHtml(){
       b('data-ta="delRow"','Delete Row')+b('data-ta="delCol"','Delete Column')+b('data-ta="delTbl"','<span style="color:#B42318">Delete Table</span>')
     ],'Rows &amp; Columns')+
     grp([
-      b('data-ta="merge"','⊞ Merge Cells','Select several cells (drag across them), then merge')+b('data-ta="split"','⊟ Split Cells','Undo a merge'),
-      '<span class="aw-rb-hint">Kéo chuột qua nhiều ô rồi bấm Merge</span>'
+      b('data-ta="merge"','⊞ Merge Cells','Select several cells (drag across them), then merge')+b('data-ta="split"','⊟ Split Cells','Undo a merge')
     ],'Merge')+
     grp([
       '<label class="aw-tl-f">Height <input id="tlH" type="number" step="0.1" min="0.5"> cm</label><label class="aw-tl-f">Width <input id="tlW" type="number" step="0.1" min="0.8"> cm</label>',
