@@ -158,7 +158,7 @@ function trGenItems(){
     document.getElementById('trItemsTbody').innerHTML = items.map(function(it,i){
       var tw  = (it.targetWords||[]).join(', ');
       var dir = it.direction==='en2vi'?'EN→VI':'VI→EN';
-      var col = it.direction==='en2vi'?'var(--aw-primary)':'#8B5CF6';
+      var col = it.direction==='en2vi'?'var(--aw-primary)':'#9C5B1E';
       return '<tr>'+
         '<td style="color:var(--aw-ink-3);font-size:.75rem">'+(i+1)+'</td>'+
         '<td><span style="font-size:.7rem;font-weight:700;color:'+col+'">'+dir+'</span>'+(it.isTreasure?' 💎':'')+'</td>'+

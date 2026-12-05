@@ -34,7 +34,7 @@
   /* Tasks page: one colour + icon per kind of task */
   .aw-new-btn svg{width:18px;height:18px;flex:0 0 auto}
   .aw-new-hw{background:#FFF1C7;color:#7A5A00}.aw-new-hw:hover{background:#FFE89A;box-shadow:var(--aw-shadow)}
-  .aw-new-tr{background:#F1EBFE;color:#6D3FD6}.aw-new-tr:hover{background:#E4D9FD;box-shadow:var(--aw-shadow)}
+  .aw-new-tr{background:#DCE8F5;color:#1F5FA6}.aw-new-tr:hover{background:#C5D8EE;box-shadow:var(--aw-shadow)}
   .res-req.part{background:#FFF1C7;color:#7A5A00}
   .res-req.none{background:#F0F1F3;color:#6B7683}
   .res-new{display:inline-block;background:var(--aw-writing);color:#fff;font-size:.6rem;font-weight:700;
@@ -175,15 +175,15 @@
   /* wide results table */
   .aw-res-wrap{border-radius:var(--aw-r-lg);overflow:hidden;box-shadow:var(--aw-shadow);border:none;background:var(--aw-surface)}
   .aw-res-table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
-  .aw-res-table th,.aw-res-table td{border:1px solid #EEF0FB;padding:10px 12px;text-align:center}
+  .aw-res-table th,.aw-res-table td{border:1px solid #E4DCC6;padding:10px 12px;text-align:center}
   .aw-res-table thead tr:first-child th{background:var(--aw-primary-dk);color:#fff;border-color:#1F3A5C;font-family:var(--aw-font-display);font-size:.82rem;padding:12px 11px}
   .aw-res-table thead tr:nth-child(2) th{font-size:.72rem;font-weight:600;color:var(--aw-ink-2)}
   /* colored column groups */
-  .grp-1{background:#F4F5FE}   /* First - periwinkle */
-  .grp-2{background:#F6F3FE}   /* Second - violet */
+  .grp-1{background:#EAF1F8}   /* First - periwinkle */
+  .grp-2{background:#EAF1F8}   /* Second - violet */
   .grp-3{background:#F0F8F4}   /* Third - green */
   .grp-best{background:#FFF5EC} /* Best - teacher pen */
-  .hd-1{background:#3774BD !important} .hd-2{background:#7562D8 !important}
+  .hd-1{background:#3774BD !important} .hd-2{background:#07498D !important}
   .hd-3{background:#16825B !important} .hd-best{background:#B4530F !important}
   .aw-res-table td.sticky,.aw-res-table th.sticky{position:sticky;left:0;background:var(--aw-surface);z-index:2;text-align:left}
   .aw-res-table thead th.sticky{background:var(--aw-primary-dk)}
@@ -2583,7 +2583,7 @@ function renderResults(){
     var maxN=Math.max.apply(null, Object.keys(bins).map(function(k){return bins[k];})), bars='', xs='';
     for(var b=lo;b<=hi+1e-9;b+=0.5){
       var n=bins[Math.round(b*2)/2]||0;
-      bars+='<div><span>'+n+'</span><i style="height:'+(n?Math.round(n/maxN*110)+8:6)+'px;background:'+(n===maxN&&n?'var(--aw-primary)':n?'var(--aw-primary-dk)':'#E4E7FB')+'"></i></div>';
+      bars+='<div><span>'+n+'</span><i style="height:'+(n?Math.round(n/maxN*110)+8:6)+'px;background:'+(n===maxN&&n?'var(--aw-primary)':n?'var(--aw-primary-dk)':'#E4DCC6')+'"></i></div>';
       xs+='<span>'+b.toFixed(1)+'</span>';
     }
     hist='<div class="res-card"><h3>Best band</h3><p class="res-cap">'+stats.bands.length+' student'+(stats.bands.length>1?'s':'')+' with an AI band</p>'+
@@ -4459,7 +4459,7 @@ function trGenItems(){
     document.getElementById('trItemCount').textContent='('+items.length+' câu)';
     document.getElementById('trItemsTbody').innerHTML=items.map(function(it,i){
       var dir=it.direction==='en2vi'?'EN→VI':'VI→EN';
-      var col=it.direction==='en2vi'?'var(--aw-primary)':'#8B5CF6';
+      var col=it.direction==='en2vi'?'var(--aw-primary)':'#9C5B1E';
       return '<tr><td style="color:var(--aw-ink-3);font-size:.75rem">'+(i+1)+'</td>'+
         '<td><span style="font-size:.7rem;font-weight:700;color:'+col+'">'+dir+'</span>'+(it.isTreasure?' 💎':'')+'</td>'+
         '<td style="max-width:180px;word-break:break-word;font-size:.78rem">'+AW.esc(it.source)+'</td>'+

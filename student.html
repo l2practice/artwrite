@@ -120,11 +120,11 @@
   .aw-sec-title{font-family:var(--aw-font-display);font-size:1.25rem;font-weight:700;margin:0 0 16px;color:var(--aw-ink)}
   .p-res-wrap{border-radius:var(--aw-r-lg);overflow:hidden;box-shadow:var(--aw-shadow);border:none;background:var(--aw-surface)}
   .p-res-table{width:100%;border-collapse:collapse;font-size:.84rem;white-space:nowrap}
-  .p-res-table th,.p-res-table td{border:1px solid #EEF0FB;padding:9px 11px;text-align:center;position:relative}
+  .p-res-table th,.p-res-table td{border:1px solid #E4DCC6;padding:9px 11px;text-align:center;position:relative}
   .p-res-table td:hover{z-index:200}
   .p-res-table thead tr:first-child th{background:var(--aw-primary-dk);color:#fff;border-color:#1F3A5C;font-family:var(--aw-font-display);font-size:.82rem;padding:12px 11px}
   .p-res-table thead tr:nth-child(2) th{font-size:.7rem;font-weight:700}
-  .pg-1{background:#F4F5FE} .pg-2{background:#F6F3FE} .pg-3{background:#F0F8F4} .pg-b{background:#FFF5EC}
+  .pg-1{background:#EAF1F8} .pg-2{background:#EAF1F8} .pg-3{background:#F0F8F4} .pg-b{background:#FFF5EC}
   .p-score{font-weight:700;cursor:pointer;position:relative;display:inline-block;padding:6px 12px;border-radius:12px;background:var(--aw-surface);box-shadow:var(--aw-shadow-sm);font-variant-numeric:tabular-nums}
   .p-score small{display:block;font-size:.58rem;color:var(--aw-ink-3);font-weight:600}
   .p-score:hover{box-shadow:var(--aw-ring)}
@@ -501,7 +501,7 @@ function loadHistory(){
         ? '<span style="font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--aw-primary-dk);color:#fff;margin-left:5px;vertical-align:middle">TEST</span>'
         : (h.taskType==='task1')
         ? '<span style="font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:8px;background:#EAF7F0;color:#14633F;border:1px solid #9FDEC0;margin-left:5px;vertical-align:middle">T1</span>'
-        : '<span style="font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--aw-primary-lt);color:#1F5FA6;border:1px solid #C5CAF7;margin-left:5px;vertical-align:middle">T2</span>';
+        : '<span style="font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--aw-primary-lt);color:#1F5FA6;border:1px solid #BFD3EA;margin-left:5px;vertical-align:middle">T2</span>';
       return '<div class="aw-hist"><div class="aw-hist-main">' +
         '<div class="aw-hist-topic">'+AW.esc(h.topic||'Untitled')+taskBadge+'</div>' +
         '<div class="aw-hist-meta">'+AW.esc(h.mode)+' · Band '+AW.esc(String(band))+' · '+(h.latestTime?AW.fmtDate(h.latestTime):(h.timestamp?AW.fmtDate(h.timestamp):''))+'</div>' +
@@ -531,7 +531,7 @@ function loadAssignments(mode){
       var isT1 = a.taskType === 'task1';
       var taskBadge = isT1
         ? '<span class="aw-tag" style="background:#EAF7F0;color:#14633F;border:1px solid #9FDEC0;font-weight:700">Task 1</span>'
-        : '<span class="aw-tag" style="background:var(--aw-primary-lt);color:#1F5FA6;border:1px solid #C5CAF7;font-weight:700">Task 2</span>';
+        : '<span class="aw-tag" style="background:var(--aw-primary-lt);color:#1F5FA6;border:1px solid #BFD3EA;font-weight:700">Task 2</span>';
       var due = a.myDeadline || a.deadline;
       var deadlineHtml = due
         ? (a.isPastDeadline
@@ -1361,7 +1361,7 @@ function renderTrQuestion(){
   if(!q){renderTrRunResult();return;}
   var total=_trBatch.length;
   var dirBadge=q.direction==='en2vi'?'EN → VI':'VI → EN';
-  var dirColor=q.direction==='en2vi'?'var(--aw-primary)':'#8B5CF6';
+  var dirColor=q.direction==='en2vi'?'var(--aw-primary)':'#9C5B1E';
   var ttl=(_trSet.items||[]).length; // total items in set
   var cleared=(_trProgress.clearedItemIds||[]).length;
   document.getElementById('awPageTitle').textContent='Q'+(_trBatchIdx+1)+'/'+total+' · '+cleared+'/'+ttl+' cleared';
@@ -1558,7 +1558,7 @@ function offlineTrGrade(item,answer){
 // Error type labels for display
 var TR_ERROR_LABELS={
   'word_choice':  {label:'Sai từ',         color:'#D97706', icon:'📝'},
-  'expression':   {label:'Sai diễn đạt',   color:'#7C3AED', icon:'💬'},
+  'expression':   {label:'Sai diễn đạt',   color:'#1F5FA6', icon:'💬'},
   'structure':    {label:'Sai cấu trúc',   color:'#B42318', icon:'🔧'},
   'meaning':      {label:'Sai nghĩa',       color:'#B42318', icon:'❌'},
   'omission':     {label:'Thiếu nội dung', color:'#3774BD', icon:'⬇'},
@@ -1605,7 +1605,7 @@ function showTrFeedbackContent(item, answer, result){
     '<div style="font-size:.82rem;background:var(--aw-surface);border-radius:8px;padding:10px 12px;border-left:3px solid var(--aw-writing);margin-top:8px">'+
       '<b style="font-size:.72rem;color:var(--aw-ink-3);display:block;margin-bottom:3px">MODEL ANSWER</b>'+AW.esc(item.modelAnswer)+
     '</div>'+
-    (item.pattern?'<div style="font-size:.78rem;color:#8B5CF6;margin-top:8px">💡 Pattern: <b>'+AW.esc(item.pattern)+'</b></div>':'')+
+    (item.pattern?'<div style="font-size:.78rem;color:#1F5FA6;margin-top:8px">💡 Pattern: <b>'+AW.esc(item.pattern)+'</b></div>':'')+
     (result.missedTargets&&result.missedTargets.length?
       '<div style="font-size:.76rem;color:var(--aw-danger);margin-top:6px">⚠ Từ chưa dùng đúng: <b>'+AW.esc(result.missedTargets.join(', '))+'</b></div>':'');
 }
