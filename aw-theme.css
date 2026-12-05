@@ -444,8 +444,9 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
   .aw-content{padding-bottom:96px}
   .aw-roster-mail{display:none}
   .aw-hide-sm{display:none}
-  #classBar{padding:10px 12px!important;margin:0!important;border-radius:24px!important}
-  #newClassBtn{margin-left:auto}
+  #classBar{padding:8px 10px!important;margin:0!important;border-radius:24px!important;gap:8px!important;flex-wrap:nowrap!important}
+  #classBar .aw-tag{flex:0 0 auto;white-space:nowrap}
+  #newClassBtn{margin-left:auto;white-space:nowrap;flex:0 0 auto;padding:7px 12px!important}
   .aw-panel{padding:16px}
 }
 
