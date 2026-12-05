@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3774BD">
 <title>Writing App</title>
+<script>try{if(localStorage.getItem('aw_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="aw-theme.css">
 <style>
   .aw-board-toolbar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;background:var(--aw-surface);border:none;border-radius:20px;padding:8px 10px;margin-bottom:14px;box-shadow:var(--aw-shadow);position:sticky;top:12px;z-index:50}
@@ -204,7 +205,7 @@
   .bd-askpanel{position:fixed;bottom:24px;right:24px;z-index:401;width:360px;max-width:calc(100vw - 32px);background:var(--aw-surface);border-radius:24px;box-shadow:var(--aw-shadow-lg);display:none;flex-direction:column;overflow:hidden}
   .bd-askpanel.show{display:flex}
   .bd-askhead{background:var(--aw-primary-dk);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-  .bd-asknote{background:var(--aw-surface-2);color:#14263F;font-size:.78rem;padding:9px 14px;line-height:1.4;border-bottom:none}
+  .bd-asknote{background:var(--aw-surface-2);color:var(--aw-ink);font-size:.78rem;padding:9px 14px;line-height:1.4;border-bottom:none}
   .bd-askpanel textarea{border:1.5px solid transparent;background:var(--aw-surface-2);border-radius:16px;padding:10px;margin:12px 14px 8px;font-size:.88rem;font-family:var(--aw-font-body);resize:vertical;min-height:80px;outline:none}
   .bd-askpanel textarea:focus{border-color:var(--aw-primary)}
   .bd-askpanel > .aw-btn{margin:0 14px 14px;width:calc(100% - 28px)}
@@ -269,7 +270,7 @@
 <script src="aw-free.js?v=3"></script>
 <script>
 if (typeof AW === 'undefined') {
-  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:30px;border:2px solid #EA4335;border-radius:14px;font-family:system-ui;color:#14263F"><h2>&#9888; Kh&ocirc;ng t&#7843;i &#273;&#432;&#7907;c aw-common.js</h2><p>File <b>aw-common.js</b> v&agrave; <b>aw-theme.css</b> ph&#7843;i n&#7857;m <b>c&ugrave;ng th&#432; m&#7909;c</b> v&#7899;i file HTML n&agrave;y tr&ecirc;n GitHub. Upload &#273;&#7911; ch&uacute;ng r&#7891;i t&#7843;i l&#7841;i trang.</p></div>';
+  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:30px;border:2px solid #EA4335;border-radius:14px;font-family:system-ui;color:var(--aw-ink)"><h2>&#9888; Kh&ocirc;ng t&#7843;i &#273;&#432;&#7907;c aw-common.js</h2><p>File <b>aw-common.js</b> v&agrave; <b>aw-theme.css</b> ph&#7843;i n&#7857;m <b>c&ugrave;ng th&#432; m&#7909;c</b> v&#7899;i file HTML n&agrave;y tr&ecirc;n GitHub. Upload &#273;&#7911; ch&uacute;ng r&#7891;i t&#7843;i l&#7841;i trang.</p></div>';
   throw new Error('aw-common.js not loaded');
 }
 
@@ -1748,7 +1749,7 @@ window.exportPDF=function(){
   var canvas=document.getElementById('canvas');
   var w=window.open('','_blank');
   w.document.write('<html><head><title>'+AW.esc(curBoard.title)+'</title>'+
-    '<style>@import url(https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap);body{font-family:\'Be Vietnam Pro\',system-ui,sans-serif;padding:40px;line-height:1.7;color:#14263F}'+
+    '<style>@import url(https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap);body{font-family:\'Be Vietnam Pro\',system-ui,sans-serif;padding:40px;line-height:1.7;color:var(--aw-ink)}'+
     'img{max-width:100%;border-radius:8px}h1{font-family:inherit}table{border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #6b7280;padding:6px 8px;vertical-align:top;overflow-wrap:anywhere}table.aw-nob td,table.aw-nob th{border-color:transparent}.aw-fl{position:absolute;left:0;top:0;right:0;bottom:0}.aw-fl-svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}.fo,.fo path,.fo ellipse{stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.fo[data-k=pen],.fo[data-k=hl]{fill:none}.fo[data-k=hl]{stroke-opacity:.45;mix-blend-mode:multiply;stroke-linecap:butt}.aw-fb{position:absolute;padding:4px 6px;line-height:1.35;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;transform-origin:0 0}.aw-cols{column-gap:32px;column-rule:1px solid #ccc}</style></head><body>'+
     '<h1>'+AW.esc(curBoard.title)+'</h1><div style="position:relative">'+canvas.innerHTML+'</div></body></html>');
   w.document.close();

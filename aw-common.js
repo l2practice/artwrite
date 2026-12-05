@@ -329,6 +329,28 @@
   };
   AW.icon = function (name) { return IC[name] || ''; };
 
+  /*──────── dark mode ────────
+     data-theme="dark" on <html> (set early by a tiny script in each page's <head>);
+     the choice is kept in localStorage; it starts in light mode. */
+  var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  AW.theme = function () { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; };
+  AW.setTheme = function (t) {
+    t = t === 'dark' ? 'dark' : 'light';
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('aw_theme', t); } catch (e) {}
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#0E1828' : '#3774BD');
+    [].forEach.call(document.querySelectorAll('[data-theme-switch]'), function (b) { b.setAttribute('aria-checked', String(t === 'dark')); });
+  };
+  AW.themeSwitchHtml = function () {
+    return '<button type="button" class="aw-switch" role="switch" data-theme-switch aria-label="Dark mode" title="Dark mode" aria-checked="' + (AW.theme() === 'dark') + '"></button>';
+  };
+  AW.themeRowHtml = function () { return '<div class="aw-theme-row" title="Dark mode">' + MOON + AW.themeSwitchHtml() + '</div>'; };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-theme-switch]'); if (!b) return;
+    AW.setTheme(AW.theme() === 'dark' ? 'light' : 'dark');
+  });
+  document.addEventListener('DOMContentLoaded', function () { AW.setTheme(AW.theme()); });
+
   /*── One sidebar for every page ─────────────────────
      AW.navFor(role, active, home): the same short rail everywhere. On its own
      home page (teacher.html / student.html) a section is switched in place
@@ -387,7 +409,7 @@
     el.querySelector('#awNtPdf').onclick = function () {
       var s = AW.session.get() || {}, w = window.open('', '_blank');
       if (!w) { AW.toast('Hãy cho phép cửa sổ bật lên để xuất PDF.', 'err'); return; }
-      w.document.write('<html><head><title>My Notes</title><style>@import url(https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap);body{font-family:\'Be Vietnam Pro\',system-ui,sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:#14263F}h2{color:#3774BD;font-size:1.05rem;margin:22px 0 6px}pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:0}</style></head><body>' +
+      w.document.write('<html><head><title>My Notes</title><style>@import url(https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap);body{font-family:\'Be Vietnam Pro\',system-ui,sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:var(--aw-ink)}h2{color:#3774BD;font-size:1.05rem;margin:22px 0 6px}pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:0}</style></head><body>' +
         '<h1>My Notes</h1><p style="color:#62678A">' + AW.esc(s.name || '') + ' · ' + new Date().toLocaleDateString('vi-VN') + '</p>' +
         '<h2>Vocabulary</h2><pre>' + AW.esc(v.value) + '</pre><h2>Notes</h2><pre>' + AW.esc(n.value) + '</pre></body></html>');
       w.document.close(); setTimeout(function () { w.print(); }, 300);
@@ -471,6 +493,7 @@
         '<aside class="aw-side" id="awSide">' +
           AW.brandLockup() + navHtml +
           '<div class="aw-side-foot">' +
+            AW.themeRowHtml() +
             '<div class="aw-avatar" title="' + AW.esc(name) + ' · ' + roleLabel + '">' + initials + '</div>' +
             '<button class="aw-nav" id="awLogout" title="Sign out">' + AW.icon('logout') + '<span>Sign out</span></button>' +
           '</div>' +
@@ -508,7 +531,7 @@
           overlay.innerHTML = '<div style="background:var(--aw-surface);border-radius:16px;padding:28px 32px;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">' +
             '<div style="font-size:2rem;margin-bottom:10px">⏰</div>' +
             '<h2 style="margin:0 0 8px;font-size:1.1rem">Phiên làm việc đã hết hạn</h2>' +
-            '<p style="color:#3C4D66;font-size:.9rem;margin:0 0 18px">Bạn không hoạt động trong 45 phút. Vui lòng đăng nhập lại.</p>' +
+            '<p style="color:var(--aw-ink-2);font-size:.9rem;margin:0 0 18px">Bạn không hoạt động trong 45 phút. Vui lòng đăng nhập lại.</p>' +
             '<a href="' + AW.LOGIN_PAGE + '" style="display:inline-block;background:#3774BD;color:#fff;padding:10px 24px;border-radius:24px;text-decoration:none;font-weight:700">Sign in again</a>' +
           '</div>';
           document.body.appendChild(overlay);
@@ -818,7 +841,7 @@
   (function () {
     var st = document.createElement('style');
     st.textContent = '.fbx-w{color:#D2372F;text-decoration:line-through}.fbx-c{color:#16825B;font-weight:600}' +
-      '.fbx-t{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--aw-primary-lt);color:#1F5FA6;vertical-align:1px}' +
+      '.fbx-t{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--aw-primary-lt);color:var(--aw-primary-tx);vertical-align:1px}' +
       '.fbx-ok{background:#DDF3EA;color:#14633F}.fbx-un{background:#FFF1C7;color:#7A5A00}' +
       '.fbx-it small{color:var(--aw-ink-3);font-size:.8rem}.fbx-it{margin:0 0 8px;line-height:1.5}' +
       '.fbx-sub{margin:12px 0 6px;font-size:.78rem;font-weight:700;color:var(--aw-ink-3)}' +
