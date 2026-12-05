@@ -67,7 +67,7 @@
   color-scheme: dark;
 }
 :root[data-theme="dark"] body{background:var(--aw-bg)}
-.aw-art-dk{display:none}
+.aw-hero-art.aw-art-dk{display:none}
 :root[data-theme="dark"] .aw-hero-art{display:none}
 :root[data-theme="dark"] .aw-hero-art.aw-art-dk{display:block;mix-blend-mode:normal}
 :root[data-theme="dark"] .aw-hero h1 em{color:#6A9AD6}
