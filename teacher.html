@@ -663,15 +663,19 @@ var content = AW.renderShell({
   onNav:function(id){
     stopLivePoll();
     if(!curClass() && id!=='settings'){ AW.toast('Create or select a class first.','err'); showClasses(); AW.setActiveNav('overview'); return; }
-    if(id==='overview') showOverview();
-    else if(id==='live') showLive();
-    else if(id==='assignments') showAssignments();
-    else if(id==='results') showResults();
-    else if(id==='queries') showQueries();
-    else if(id==='settings') showSettings();
+    openPage(id);
     AW.setActiveNav(id);
+    try{ history.replaceState(null,'','#'+id); }catch(e){}   // a reload comes back to the same page
   }
 });
+function openPage(id){
+  if(id==='overview') showOverview();
+  else if(id==='live') showLive();
+  else if(id==='assignments') showAssignments();
+  else if(id==='results') showResults();
+  else if(id==='queries') showQueries();
+  else if(id==='settings') showSettings();
+}
 
 // class selector bar injected under topbar
 function injectClassBar(){
@@ -692,7 +696,18 @@ function injectClassBar(){
   var topbar=main.querySelector('.aw-topbar');
   topbar.insertAdjacentElement('afterend', bar);
   var sel=document.getElementById('classSel');
-  if(sel) sel.onchange=function(){ setCurClass(this.value); location.reload(); };
+  if(sel) sel.onchange=function(){
+    // stay on the page you are on (same Results tab, same filters mode) — only the class changes
+    setCurClass(this.value);
+    stopLivePoll();
+    var cur=document.querySelector('.aw-nav.active[data-nav]'), id=cur?cur.dataset.nav:'overview';
+    resultsData=[];
+    injectClassBar();
+    openPage(id);
+    AW.setActiveNav(id);
+    if(id==='results' && window._resLastMode){ var tb=document.querySelector('#resTabs .aw-tab[data-mode="'+window._resLastMode+'"]'); if(tb) tb.click(); }
+    if(typeof pollAlerts==='function') pollAlerts();
+  };
   wireAiToggle();
 }
 
@@ -2252,7 +2267,7 @@ function showResults(){
     t.onclick = function(){
       AW.els('.aw-tab').forEach(function(x){ x.classList.remove('active'); });
       t.classList.add('active');
-      _mode = t.dataset.mode;
+      _mode = t.dataset.mode; window._resLastMode = _mode;
       resultsData = [];
       _loadedTopicId = null;
       _loadedDays = null;
@@ -4620,6 +4635,7 @@ function routeInitial(){
   else if(hash==='results'){showResults();AW.setActiveNav('results');}
   else if(hash==='queries'){showQueries();AW.setActiveNav('queries');}
   else if(hash==='assignments'){showAssignments();AW.setActiveNav('assignments');}
+  else if(hash==='settings'){showSettings();AW.setActiveNav('settings');}
   else showOverview();
 }
 
