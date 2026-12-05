@@ -24,7 +24,7 @@
   .aw-mode-translate .aw-mode-ic{background:#FCE4F1;color:#9C2A68}
   .aw-mode-test .aw-mode-ic{background:var(--aw-primary-dk);color:#fff}
   /* My Progress (see showProgress): tokens only, no gradients */
-  .sp{--ink:#14263F;--muted:#566478;--primary:#3774BD;--surface:#FFFFFF;--ground:#EDE6D3;color:var(--ink);display:flex;flex-direction:column;gap:16px}
+  .sp{--ink:#14263F;--muted:#566478;--primary:#3774BD;--surface:#F8F4E8;--ground:#EDE6D3;color:var(--ink);display:flex;flex-direction:column;gap:16px}
   .sp-stats{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border-radius:16px;padding:4px 8px}
   .sp-stats div{padding:12px 16px;border-left:1px solid var(--ground)}
   .sp-stats div:first-child{border-left:0}
@@ -559,7 +559,7 @@ function loadAssignments(mode){
         '</div>'+
         '<p class="aw-lib-desc">'+AW.esc(plain.slice(0,140))+(plain.length>140?'…':'')+'</p>'+
         (a.dataStatus
-          ? '<div style="margin-top:6px;font-size:.76rem;background:#F2F4F7;border:1px solid #D0D5DD;border-radius:6px;padding:4px 8px;color:#475467">🗄 <b>Đã đóng</b> · Xem kết quả trong <b>My Results</b></div>'
+          ? '<div style="margin-top:6px;font-size:.76rem;background:#F1EBDB;border:1px solid #D0D5DD;border-radius:6px;padding:4px 8px;color:#475467">🗄 <b>Đã đóng</b> · Xem kết quả trong <b>My Results</b></div>'
           : deadlineHtml)+
       '</div>';
     }).join('')+'</div>';
