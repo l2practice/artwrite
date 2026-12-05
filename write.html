@@ -17,6 +17,20 @@
   .aw-write-divider{width:18px;background:transparent;cursor:col-resize;flex:0 0 18px;position:relative;user-select:none}
   .aw-write-divider::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:5px;height:52px;border-radius:5px;background:var(--aw-border);transition:background .15s,height .15s}
   .aw-write-divider:hover::after,.aw-write-divider.dragging::after{background:var(--aw-primary);height:72px}
+  .aw-save-banner{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:960;width:min(560px,calc(100vw - 24px));display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:18px;background:var(--aw-primary-dk);color:#fff;box-shadow:var(--aw-shadow-lg)}
+  .aw-save-banner p{margin:0;flex:1;font-size:.88rem;line-height:1.5}
+  .aw-save-banner button{border:none;background:rgba(255,255,255,.16);color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.1rem;line-height:1;cursor:pointer;flex:0 0 auto}
+  .aw-sb-ic{font-size:1.2rem;line-height:1.3}
+  /* same height for every button in the row, desktop and phone */
+  .aw-ed-card .aw-actions .aw-btn,.aw-ed-card .aw-actions .aw-timer{min-height:44px}
+  @media (max-width:700px){
+    .aw-ed-card .aw-write-meta{gap:6px;flex-wrap:nowrap;padding:8px 12px 0}
+    .aw-ed-card .aw-actions{gap:8px;flex-wrap:nowrap;padding:8px 12px 12px}
+    .aw-ed-card .aw-actions .aw-btn,.aw-ed-card .aw-actions .aw-timer{min-height:40px;padding:0 14px;font-size:.88rem;flex:1 1 auto;white-space:nowrap}
+    .aw-ed-card .aw-actions .aw-timer{font-size:.95rem;flex:0 0 auto}
+    .aw-ed-card .aw-mini{min-height:32px;padding:4px 11px;font-size:.74rem}
+    #wc{font-size:.78rem}
+  }
   .aw-ed-card{background:var(--aw-surface);border-radius:22px;box-shadow:var(--aw-shadow);overflow:hidden}
   .aw-ed-card .aw-editor-toolbar{margin:0;border-radius:0;background:transparent;border-bottom:1px solid var(--aw-border-2);padding:8px 12px}
   .aw-ed-card .aw-editor{border-radius:0}
@@ -354,12 +368,12 @@ content.innerHTML =
       '</div>' +
       '<div class="aw-editor" id="editor" contenteditable="true" data-ph="Start writing your response here…"></div>' +
       '<div class="aw-write-meta"><span id="wc">0 words</span>' +
-        '<button type="button" class="aw-mini" id="copyEssay">'+AW.icon('copy')+'Copy essay</button>' +
-        '<button type="button" class="aw-mini" id="openNotes">'+AW.icon('pen')+'My notes</button>' +
+        '<button type="button" class="aw-mini" id="copyEssay">'+AW.icon('copy')+'Copy</button>' +
+        '<button type="button" class="aw-mini" id="openNotes">'+AW.icon('pen')+'Notes</button>' +
       '</div>' +
       '<div class="aw-actions">' +
-        '<button class="aw-btn aw-btn-ghost" id="pauseBtn" title="Save your draft and continue later">'+AW.icon('pause')+'Pause &amp; Save</button>' +
-        '<button class="aw-btn aw-btn-primary" id="gradeBtn">'+(AW_AI_ON?'Get AI feedback':'Submit')+'</button>' +
+        '<button class="aw-btn aw-btn-ghost" id="pauseBtn" title="Save your draft and continue later">'+AW.icon('save')+'Save</button>' +
+        '<button class="aw-btn aw-btn-primary" id="gradeBtn">'+(AW_AI_ON?'AI feedback':'Submit')+'</button>' +
         (DURATION_MIN ? '<span class="aw-timer" id="timer" role="timer" aria-label="Time left">'+AW.icon('clock')+'<span id="timerTxt">'+DURATION_MIN+':00</span></span>' : '') +
       '</div>' +
     '</div>' +  /* end aw-ed-card */
@@ -608,7 +622,14 @@ if (!RETRY) {
 }
 window.pauseWriting = function(){
   try { localStorage.setItem(DRAFT_KEY, editor.innerHTML); } catch(e){}
-  AW.toast('Draft saved. You can leave and come back anytime.','ok',3000);
+  // a banner (not a toast): the student must understand that Save is NOT handing the essay in
+  var old=document.getElementById('saveBanner'); if(old) old.remove();
+  var b=document.createElement('div'); b.id='saveBanner'; b.className='aw-save-banner'; b.setAttribute('role','status');
+  b.innerHTML='<span class="aw-sb-ic" aria-hidden="true">💾</span><p>Bài của bạn được <b>lưu để làm lại sau</b>. Giáo viên sẽ <b>không thể thấy và chấm</b> bài của bạn khi bạn bấm Save, và <b>lượt làm bài sẽ không được tính</b>.</p>'+
+    '<button type="button" aria-label="Close">×</button>';
+  b.querySelector('button').onclick=function(){ b.remove(); };
+  document.body.appendChild(b);
+  clearTimeout(window._sbT); window._sbT=setTimeout(function(){ if(b.parentNode) b.remove(); }, 12000);
 };
 // clear draft after successful submission
 window.clearDraft = function(){
@@ -925,7 +946,7 @@ function showTimeUpWarning() {
     'text-align:center;padding:12px 16px;font-weight:700;font-size:.95rem;'+
     'display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--aw-font-body)';
   banner.innerHTML =
-    '<span>⏱ Hết giờ! Hãy bấm <b>Get AI Feedback</b> để nộp bài ngay.</span>'+
+    '<span>⏱ Hết giờ! Hãy bấm <b>AI feedback</b> để nộp bài ngay.</span>'+
     '<button id="timeUpSubmitBtn" style="background:var(--aw-surface);color:#B42318;border:none;border-radius:8px;'+
     'padding:6px 16px;font-weight:700;cursor:pointer;font-size:.9rem">Submit now</button>';
   document.body.prepend(banner);
@@ -1077,7 +1098,7 @@ function submitWithoutAI(btn, text){
   if (writePhase !== 'editing') return;
   // confirm already shown by gradeBtnHandler; isGrading already true
   isGrading = true;
-  var orig = AW_AI_ON ? 'Get AI feedback' : 'Submit';
+  var orig = AW_AI_ON ? 'AI feedback' : 'Submit';
   btn.disabled=true;
   btn.innerHTML='<span class="aw-spin"></span> Submitting…';
   writePhase = 'grading';
@@ -1220,7 +1241,7 @@ function resetForRetry(){
 
   var btn = document.getElementById('gradeBtn');
   if (btn) {
-    btn.textContent = AW_AI_ON ? 'Get AI feedback' : 'Submit';
+    btn.textContent = AW_AI_ON ? 'AI feedback' : 'Submit';
     btn.disabled = false;
     btn.onclick = gradeBtnHandler;
   }
@@ -1277,7 +1298,7 @@ function gradeBtnHandler(){
   // Locking here means only the FIRST click proceeds.
   isGrading = true;
   var btn = document.getElementById('gradeBtn');
-  var orig = btn ? btn.textContent : 'Get AI Feedback';
+  var orig = btn ? btn.textContent : 'AI feedback';
   if (btn) { btn.disabled = true; btn.textContent = '⏳…'; }
 
   // ── Stop countdown immediately ─────────────────────────────────────
@@ -1543,11 +1564,11 @@ function friendlyGradeError(e) {
 
   // Quota / rate limit (generic)
   if (r.indexOf('quota') !== -1 || r.indexOf('resource_exhausted') !== -1 || r.indexOf('429') !== -1)
-    return { icon:'⏳', title:'AI đã dùng hết lượt miễn phí', msg:'Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn. Đợi 1–2 phút rồi bấm <b>Get AI Feedback</b> lại.', hint:'Nếu thường xuyên bị lỗi này, hãy tạo một Gemini API key khác tại ai.google.dev.', color:'#E0A32E', bg:'#FFF8EC', retry:true };
+    return { icon:'⏳', title:'AI đã dùng hết lượt miễn phí', msg:'Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn. Đợi 1–2 phút rồi bấm <b>AI feedback</b> lại.', hint:'Nếu thường xuyên bị lỗi này, hãy tạo một Gemini API key khác tại ai.google.dev.', color:'#E0A32E', bg:'#FFF8EC', retry:true };
 
   // Student cancelled Groq popup
   if (r.indexOf('huỷ') !== -1 || r.indexOf('cancel') !== -1)
-    return { icon:'↩️', title:'Chưa nhập Groq key', msg:'Bài chưa được chấm. Bấm <b>Get AI Feedback</b> lại, nhập Groq API key để tiếp tục.', hint:'Lấy key miễn phí tại <a href="https://console.groq.com/keys" target="_blank" style="color:var(--aw-primary)">console.groq.com/keys</a>', color:'#3C4D66', bg:'#F0F2F5', retry:true };
+    return { icon:'↩️', title:'Chưa nhập Groq key', msg:'Bài chưa được chấm. Bấm <b>AI feedback</b> lại, nhập Groq API key để tiếp tục.', hint:'Lấy key miễn phí tại <a href="https://console.groq.com/keys" target="_blank" style="color:var(--aw-primary)">console.groq.com/keys</a>', color:'#3C4D66', bg:'#F0F2F5', retry:true };
 
   // Invalid / expired API key
   if (r.indexOf('api_key') !== -1 || r.indexOf('invalid key') !== -1 || r.indexOf('api key') !== -1 || r.indexOf('401') !== -1 || r.indexOf('403') !== -1)
@@ -1596,7 +1617,7 @@ function showGradeError(e, gradeBtn, origBtnText) {
 
   if (gradeBtn) {
     gradeBtn.disabled = false;
-    gradeBtn.textContent = origBtnText || 'Get AI Feedback';
+    gradeBtn.textContent = origBtnText || 'AI feedback';
   }
 
   var old = document.getElementById('gradeErrBanner');
