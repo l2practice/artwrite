@@ -386,7 +386,7 @@
     el.querySelector('#awNtPdf').onclick = function () {
       var s = AW.session.get() || {}, w = window.open('', '_blank');
       if (!w) { AW.toast('Hãy cho phép cửa sổ bật lên để xuất PDF.', 'err'); return; }
-      w.document.write('<html><head><title>My Notes</title><style>@import url(https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap);body{font-family:\'Be Vietnam Pro\',system-ui,sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:#1E2142}h2{color:#5661E0;font-size:1.05rem;margin:22px 0 6px}pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:0}</style></head><body>' +
+      w.document.write('<html><head><title>My Notes</title><style>@import url(https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap);body{font-family:\'Be Vietnam Pro\',system-ui,sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:#14263F}h2{color:#3774BD;font-size:1.05rem;margin:22px 0 6px}pre{white-space:pre-wrap;font:inherit;line-height:1.6;margin:0}</style></head><body>' +
         '<h1>My Notes</h1><p style="color:#62678A">' + AW.esc(s.name || '') + ' · ' + new Date().toLocaleDateString('vi-VN') + '</p>' +
         '<h2>Vocabulary</h2><pre>' + AW.esc(v.value) + '</pre><h2>Notes</h2><pre>' + AW.esc(n.value) + '</pre></body></html>');
       w.document.close(); setTimeout(function () { w.print(); }, 300);
@@ -504,11 +504,11 @@
           // Show message before redirect so user understands what happened
           var overlay = document.createElement('div');
           overlay.style.cssText = 'position:fixed;inset:0;background:rgba(16,34,46,.85);z-index:99999;display:flex;align-items:center;justify-content:center';
-          overlay.innerHTML = '<div style="background:#fff;border-radius:16px;padding:28px 32px;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">' +
+          overlay.innerHTML = '<div style="background:var(--aw-surface);border-radius:16px;padding:28px 32px;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">' +
             '<div style="font-size:2rem;margin-bottom:10px">⏰</div>' +
             '<h2 style="margin:0 0 8px;font-size:1.1rem">Phiên làm việc đã hết hạn</h2>' +
-            '<p style="color:#4B5075;font-size:.9rem;margin:0 0 18px">Bạn không hoạt động trong 45 phút. Vui lòng đăng nhập lại.</p>' +
-            '<a href="' + AW.LOGIN_PAGE + '" style="display:inline-block;background:#5661E0;color:#fff;padding:10px 24px;border-radius:24px;text-decoration:none;font-weight:700">Sign in again</a>' +
+            '<p style="color:#3C4D66;font-size:.9rem;margin:0 0 18px">Bạn không hoạt động trong 45 phút. Vui lòng đăng nhập lại.</p>' +
+            '<a href="' + AW.LOGIN_PAGE + '" style="display:inline-block;background:#3774BD;color:#fff;padding:10px 24px;border-radius:24px;text-decoration:none;font-weight:700">Sign in again</a>' +
           '</div>';
           document.body.appendChild(overlay);
           setTimeout(function(){ location.href = AW.LOGIN_PAGE; }, 3000);
@@ -817,7 +817,7 @@
   (function () {
     var st = document.createElement('style');
     st.textContent = '.fbx-w{color:#D2372F;text-decoration:line-through}.fbx-c{color:#16825B;font-weight:600}' +
-      '.fbx-t{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--aw-primary-lt);color:#3B44B8;vertical-align:1px}' +
+      '.fbx-t{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--aw-primary-lt);color:#1F5FA6;vertical-align:1px}' +
       '.fbx-ok{background:#DDF3EA;color:#14633F}.fbx-un{background:#FFF1C7;color:#7A5A00}' +
       '.fbx-it small{color:var(--aw-ink-3);font-size:.8rem}.fbx-it{margin:0 0 8px;line-height:1.5}' +
       '.fbx-sub{margin:12px 0 6px;font-size:.78rem;font-weight:700;color:var(--aw-ink-3)}' +
