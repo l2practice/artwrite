@@ -320,10 +320,23 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 .res-notes label{font-size:.75rem;color:var(--aw-ink-3);display:flex;flex-direction:column;gap:5px}
 .res-notes input,.res-notes textarea{border:none;border-radius:12px;background:var(--aw-surface-2);padding:10px 12px;font-family:inherit;font-size:.86rem;color:var(--aw-ink);min-height:42px}
 .res-notes textarea{resize:vertical;min-height:64px}
-.bc-modes{display:flex;gap:4px;margin:0 0 14px;flex-wrap:wrap}
-.bc-modes button{border:none;background:var(--aw-surface-2);color:var(--aw-ink-2);font:600 .72rem var(--aw-font-body);padding:6px 12px;border-radius:999px;cursor:pointer}
+.bc-modes{display:flex;gap:3px;margin:0 0 14px;flex-wrap:wrap}
+.bc-modes button{border:none;background:var(--aw-surface-2);color:var(--aw-ink-2);font:600 .7rem var(--aw-font-body);padding:6px 10px;border-radius:999px;cursor:pointer}
 .bc-modes button:hover{background:var(--aw-primary-lt)}
 .bc-modes button.on{background:var(--aw-primary-dk);color:#fff}
+.bc-rot{margin-left:auto}
+.bcx{display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--aw-border-2)}
+.bcx-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bcx-n{font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bcx-bar{width:min(22px,80%);border-radius:7px 7px 3px 3px}
+.bcx-stemh{position:relative;width:14px;display:flex;justify-content:center;align-items:flex-end}
+.bcx-stalk{display:block;width:2px;background:#B9AE92}
+.bcx-head{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,50%)}
+.bcx-dots{display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px;width:100%;max-height:100%}
+.bcx-dot{display:block;width:5px;height:5px;border-radius:50%}
+.bcx-x{display:flex;gap:2px;padding-top:5px}
+.bcx-x span{flex:1 1 0;min-width:0;text-align:center;font-size:.68rem;color:var(--aw-ink-3);font-variant-numeric:tabular-nums}
+.bcx-svg{width:100%;display:block;border-bottom:1px solid var(--aw-border-2)}
 .bc{display:flex;flex-direction:column;gap:4px}
 .bc-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:24px}
 .bc-y{font-size:.72rem;color:var(--aw-ink-3);text-align:right;font-variant-numeric:tabular-nums}
