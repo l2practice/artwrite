@@ -11,14 +11,19 @@
 <link rel="stylesheet" href="aw-theme.css">
 <style>
   /* ── Resizable split pane (write page) ── */
-  .aw-write-grid{display:flex;align-items:stretch;border:none;border-radius:var(--aw-r-lg);overflow:hidden;box-shadow:var(--aw-shadow);background:var(--aw-surface)}
-  .aw-write-pane-left{flex:0 0 50%;min-width:280px;max-width:80%;overflow:hidden}
-  .aw-write-pane-right{flex:1 1 0;min-width:180px;overflow:hidden}
-  .aw-write-divider{width:6px;background:var(--aw-bg);cursor:col-resize;flex:0 0 6px;position:relative;transition:background .15s;user-select:none}
-  .aw-write-divider:hover,.aw-write-divider.dragging{background:var(--aw-primary)}
-  .aw-write-divider::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:2px;height:32px;border-radius:2px;background:rgba(255,255,255,.6)}
-  @media(max-width:960px){.aw-write-grid{flex-direction:column}.aw-write-divider{display:none}.aw-write-pane-left,.aw-write-pane-right{flex:none;width:100%;max-width:100%}}
-  .aw-prompt-box{background:var(--aw-surface-2);border:none;border-radius:20px;padding:18px 22px;margin-bottom:16px}
+  .aw-write-grid{display:flex;align-items:stretch;background:transparent}
+  .aw-write-pane-left{flex:0 0 50%;min-width:280px;max-width:80%}
+  .aw-write-pane-right{flex:1 1 0;min-width:180px}
+  .aw-write-divider{width:18px;background:transparent;cursor:col-resize;flex:0 0 18px;position:relative;user-select:none}
+  .aw-write-divider::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:5px;height:52px;border-radius:5px;background:var(--aw-border);transition:background .15s,height .15s}
+  .aw-write-divider:hover::after,.aw-write-divider.dragging::after{background:var(--aw-primary);height:72px}
+  .aw-ed-card{background:var(--aw-surface);border-radius:22px;box-shadow:var(--aw-shadow);overflow:hidden}
+  .aw-ed-card .aw-editor-toolbar{margin:0;border-radius:0;background:transparent;border-bottom:1px solid var(--aw-border-2);padding:8px 12px}
+  .aw-ed-card .aw-editor{border-radius:0}
+  .aw-ed-card .aw-write-meta{margin:0;padding:10px 16px 0}
+  .aw-ed-card .aw-actions{padding:10px 16px 16px}
+  @media(max-width:960px){.aw-write-grid{flex-direction:column;gap:14px}.aw-write-divider{display:none}.aw-write-pane-left,.aw-write-pane-right{flex:none;width:100%;max-width:100%}}
+  .aw-prompt-box{background:var(--aw-primary-lt);border:none;border-radius:22px;padding:18px 22px;margin-bottom:14px}
   .aw-prompt-box h4{margin:0 0 8px;font-size:.82rem;color:var(--aw-primary-hv);font-weight:700}
   .aw-prompt-text{color:var(--aw-ink);line-height:1.6;font-size:.95rem;white-space:pre-wrap}
   .aw-editor-toolbar{display:flex;gap:2px;padding:8px 10px;border:none;border-radius:16px;background:var(--aw-surface-2);flex-wrap:wrap;margin-bottom:6px}
@@ -78,7 +83,7 @@
   .aw-mini{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:none;background:var(--aw-surface-2);color:var(--aw-ink-2);border-radius:999px;padding:6px 14px;font:600 .78rem var(--aw-font-body);cursor:pointer;white-space:nowrap}
   .aw-mini:hover{background:var(--aw-primary-lt);color:var(--aw-primary-hv)}
   .aw-notes-drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:950;background:var(--aw-surface);box-shadow:var(--aw-shadow-lg);padding:18px 18px 24px;overflow-y:auto;box-sizing:border-box}
-  .aw-side-panel{background:var(--aw-surface);border-left:none;padding:18px;height:calc(100vh - 140px);overflow-y:auto;position:sticky;top:0;display:flex;flex-direction:column}
+  .aw-side-panel{background:var(--aw-surface);border-radius:22px;box-shadow:var(--aw-shadow);border-left:none;padding:18px;height:calc(100vh - 140px);overflow-y:auto;position:sticky;top:0;display:flex;flex-direction:column}
   .aw-side-panel h3{margin:0 0 10px;font-size:.95rem;font-weight:700;color:var(--aw-ink)}
 
   /* Notepad */
@@ -327,6 +332,7 @@ content.innerHTML =
           ' <button type="button" class="aw-mini" id="copyPrompt" style="float:right;margin-top:-6px">'+AW.icon('copy')+'Copy prompt</button></h4>' +
           '<div class="aw-prompt-text">'+AW.esc(AW.stripHtml(PROMPT))+'</div></div>';
       })() +
+      '<div class="aw-ed-card">' +
       '<div class="aw-editor-toolbar">' +
         '<button class="aw-tb-btn" data-cmd="bold" aria-label="Bold"><b>B</b></button>' +
         '<button class="aw-tb-btn" data-cmd="italic" aria-label="Italic"><i>I</i></button>' +
@@ -356,6 +362,7 @@ content.innerHTML =
         '<button class="aw-btn aw-btn-primary" id="gradeBtn">'+(AW_AI_ON?'Get AI feedback':'Submit')+'</button>' +
         (DURATION_MIN ? '<span class="aw-timer" id="timer" role="timer" aria-label="Time left">'+AW.icon('clock')+'<span id="timerTxt">'+DURATION_MIN+':00</span></span>' : '') +
       '</div>' +
+    '</div>' +  /* end aw-ed-card */
     '</div>' +  /* end aw-write-pane-left */
     '<div class="aw-write-divider" id="writeDivider" title="Kéo để thay đổi kích thước"></div>' +
     '<div class="aw-write-pane-right" id="writePaneRight">' +
@@ -1762,7 +1769,7 @@ function renderFeedback(r){
     });
     editor.innerHTML=annotated;
     editor.setAttribute('contenteditable','false');
-    editor.style.background='#FAFBFC';
+    editor.style.background='#F1EBDB';
     editor.style.whiteSpace='pre-wrap';   // keep line breaks even if the essay was plain text
   }
   var html =

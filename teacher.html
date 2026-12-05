@@ -237,7 +237,7 @@
   .aw-chart-drop .cd-icon{font-size:1.8rem;display:block;margin-bottom:6px}
   .aw-chart-preview-wrap{position:relative;margin-top:10px;display:none}
   .aw-chart-preview-wrap.show{display:block}
-  .aw-chart-preview-wrap img{width:100%;max-height:240px;object-fit:contain;border-radius:var(--aw-r-sm);border:1px solid var(--aw-border);background:#f8f9fa}
+  .aw-chart-preview-wrap img{width:100%;max-height:240px;object-fit:contain;border-radius:var(--aw-r-sm);border:1px solid var(--aw-border);background:#F1EBDB}
   .aw-chart-preview-actions{display:flex;gap:8px;margin-top:8px}
   .aw-chart-preview-actions button{font-size:.76rem;padding:5px 12px;border:1px solid var(--aw-border);border-radius:var(--aw-r-pill);cursor:pointer;background:var(--aw-surface);color:var(--aw-ink-2)}
   .aw-chart-preview-actions .cp-replace{border-color:var(--aw-primary);color:var(--aw-primary)}
@@ -254,7 +254,7 @@
   .aw-assign-detail-head{padding:18px 22px 14px;border-bottom:1px solid var(--aw-border-2);display:flex;align-items:flex-start;gap:10px}
   .aw-assign-detail-head h2{margin:0;font-size:1.15rem;flex:1;font-family:var(--aw-font-display)}
   .aw-assign-detail-body{padding:18px 22px}
-  .aw-assign-detail-chart{margin:12px 0;border-radius:var(--aw-r);overflow:hidden;border:1px solid var(--aw-border-2);background:#f8f9fa;text-align:center}
+  .aw-assign-detail-chart{margin:12px 0;border-radius:var(--aw-r);overflow:hidden;border:1px solid var(--aw-border-2);background:#F1EBDB;text-align:center}
   .aw-assign-detail-chart img{max-width:100%;max-height:360px;object-fit:contain;display:block;margin:0 auto;padding:8px}
   .aw-assign-detail-actions{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--aw-border-2);background:var(--aw-surface-2)}
   .aw-assign-edit-form{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-border-2)}
@@ -2958,7 +2958,7 @@ function loadTestList(){
     b.innerHTML='<div class="aw-table-wrap"><table class="aw-table"><thead><tr><th>Title</th><th>Part 1</th><th>Part 2</th><th>Deadline</th><th>Open until</th></tr></thead><tbody>'+
       _testRows.map(function(a,i){
         var t=a.test||{}, missing=!t.t1||!t.t2;
-        var state = a.isClosed ? ' <span class="aw-tag" style="background:#F2F4F7;color:#475467;font-size:.7rem;font-weight:700">Closed</span>'
+        var state = a.isClosed ? ' <span class="aw-tag" style="background:#F1EBDB;color:#475467;font-size:.7rem;font-weight:700">Closed</span>'
                   : a.isLate ? ' <span class="aw-tag" style="background:#FFF1C7;color:#7A5A00;font-size:.7rem;font-weight:700">Late window</span>' : '';
         return '<tr class="aw-test-row" role="button" tabindex="0" style="cursor:pointer" data-i="'+i+'">'+
           '<td style="max-width:200px;white-space:normal"><b>'+AW.esc(a.topic||'Test')+'</b>'+state+'</td>'+
@@ -3069,7 +3069,7 @@ function openTestModal(a){
 /*── Clear Data status (ClearData.gs) ──*/
 function dataStatusBadge(st){
   if (st==='clearing') return ' <span class="aw-tag" style="background:#FFFAEB;color:#B54708;border:1px solid #FEDF89;font-size:.7rem;font-weight:700" title="Đang chuyển bài làm sang Google Docs">⏳ Clearing…</span>';
-  if (st==='cleared')  return ' <span class="aw-tag" style="background:#F2F4F7;color:#475467;border:1px solid #D0D5DD;font-size:.7rem;font-weight:700" title="Bài làm đã chuyển sang Google Docs, điểm vẫn trong Results">🗄 Data cleared</span>';
+  if (st==='cleared')  return ' <span class="aw-tag" style="background:#F1EBDB;color:#475467;border:1px solid #D0D5DD;font-size:.7rem;font-weight:700" title="Bài làm đã chuyển sang Google Docs, điểm vẫn trong Results">🗄 Data cleared</span>';
   return '';
 }
 
