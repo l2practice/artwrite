@@ -2120,6 +2120,7 @@ function bcBands(mode,d,desc){
 function bandChartX(mode,d){
   var cols=bcBands(mode,d,false);
   var ns=cols.map(function(b){ return d.bins[b]||0; }), maxN=Math.max.apply(null,ns)||1, PH=150;
+  if(mode==='dots'){ var per=Math.max(1,Math.floor(Math.min(46,290/cols.length)/6)); PH=Math.max(64,Math.min(230,Math.ceil(maxN/per)*6+30)); }   // no taller than the dots need
   function col(n){ return n===maxN&&n ? 'var(--aw-primary)' : 'var(--aw-primary-dk)'; }
   var xl='<div class="bcx-x">'+cols.map(function(b){ return '<span>'+b.toFixed(1)+'</span>'; }).join('')+'</div>';
   if(mode==='area'){
@@ -2137,7 +2138,7 @@ function bandChartX(mode,d){
     var n=ns[i], inner;
     if(mode==='dots'){
       var dots=''; for(var k=0;k<n;k++) dots+='<i class="bcx-dot" style="background:'+col(n)+'"></i>';
-      inner='<div class="bcx-dots" title="'+n+' student'+(n===1?'':'s')+'">'+dots+'</div>';
+      inner='<span class="bcx-n">'+n+'</span><div class="bcx-dots" title="'+n+' student'+(n===1?'':'s')+'">'+dots+'</div>';
     } else if(mode==='lolly'){
       var h=n?Math.max(3,n/maxN*(PH-30)):0;
       inner='<span class="bcx-n">'+n+'</span><div class="bcx-stemh" style="height:'+(PH-16)+'px"><span class="bcx-stalk" style="height:'+h+'px"></span>'+(n?'<span class="bcx-head" style="bottom:'+h+'px;background:'+col(n)+'"></span>':'')+'</div>';
@@ -2171,7 +2172,7 @@ function bandChartBody(mode){
     var n=ns[i], t='';
     if(mode==='dots'){
       var dots=''; for(var k=0;k<n;k++) dots+='<i class="bc-dot" style="background:'+col(n)+'"></i>';
-      t='<div class="bc-dots" title="'+n+' student'+(n===1?'':'s')+'">'+(n?dots:'<span class="bc-zero"></span>')+'</div>';
+      t='<div class="bc-dots" title="'+n+' student'+(n===1?'':'s')+'">'+(n?dots:'<span class="bc-zero"></span>')+'</div><span class="bc-n">'+n+'</span>';
     } else if(mode==='lolly'){
       var w=n?Math.max(3,n/maxN*100):0;
       t='<div class="bc-stemw"><span class="bc-stem" style="width:'+w+'%"></span>'+(n?'<span class="bc-head" style="left:'+w+'%;background:'+col(n)+'"></span>':'<span class="bc-zero"></span>')+'</div><span class="bc-n">'+n+'</span>';
@@ -2186,7 +2187,7 @@ function bandCardHtml(){
   var d=window._bandData, m=bcMode();
   return '<div class="res-card res-bandcard"><h3>Best band</h3><p class="res-cap">'+d.n+' student'+(d.n>1?'s':'')+' with an AI band</p>'+
     '<div class="bc-modes" role="group" aria-label="Chart type">'+BC_MODES.map(function(x){ return '<button type="button" data-bc="'+x[0]+'" class="'+(x[0]===m?'on':'')+'" aria-pressed="'+(x[0]===m)+'">'+x[1]+'</button>'; }).join('')+
-      '<button type="button" data-bcrot="1" class="bc-rot" title="Turn the chart: scores along the bottom / down the side" aria-label="Turn the chart">⟳ Turn</button></div>'+
+      '<button type="button" data-bcrot="1" class="bc-rot" title="Turn the chart" aria-label="Turn the chart"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div>'+
     '<div class="bc-body">'+bandChartBody(m)+'</div></div>';
 }
 document.addEventListener('click',function(e){
