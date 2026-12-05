@@ -112,8 +112,8 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 
 /* ── buttons ── */
 .aw-btn{
-  font-family:var(--aw-font-body);font-weight:600;font-size:.92rem;
-  min-height:44px;padding:11px 20px;border-radius:var(--aw-r-pill);border:1.5px solid transparent;
+  font-family:var(--aw-font-body);font-weight:600;font-size:.86rem;
+  min-height:36px;padding:7px 16px;border-radius:var(--aw-r-pill);border:1.5px solid transparent;
   cursor:pointer;transition:transform .12s ease, box-shadow .15s ease, background .15s, color .15s;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.1;
 }
@@ -135,7 +135,7 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 .aw-label{display:block;font-weight:600;font-size:.86rem;color:var(--aw-ink-2);margin-bottom:6px}
 .aw-input{
   width:100%;font-family:var(--aw-font-body);font-size:.95rem;color:var(--aw-ink);
-  min-height:44px;padding:11px 16px;border:1.5px solid transparent;border-radius:14px;
+  min-height:38px;padding:8px 14px;border:1.5px solid transparent;border-radius:12px;
   background:var(--aw-surface-2);transition:border .15s, box-shadow .15s, background .15s;
 }
 .aw-input::placeholder{color:var(--aw-ink-3)}
@@ -243,10 +243,10 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 /* filters / pills */
 .aw-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .aw-search{flex:1;min-width:220px;position:relative}
-.aw-search input{width:100%;min-height:44px;padding:11px 16px 11px 44px;border:1.5px solid transparent;border-radius:var(--aw-r-pill);background:var(--aw-surface);font-family:var(--aw-font-body);font-size:.92rem;color:var(--aw-ink);box-shadow:var(--aw-shadow-sm)}
+.aw-search input{width:100%;min-height:36px;padding:7px 14px 7px 38px;border:1.5px solid transparent;border-radius:var(--aw-r-pill);background:var(--aw-surface);font-family:var(--aw-font-body);font-size:.92rem;color:var(--aw-ink);box-shadow:var(--aw-shadow-sm)}
 .aw-search input:focus{outline:none;border-color:var(--aw-primary);box-shadow:var(--aw-ring)}
-.aw-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--aw-ink-3)}
-.aw-select{min-height:44px;padding:10px 38px 10px 18px;border:1.5px solid transparent;border-radius:var(--aw-r-pill);background:var(--aw-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2362678A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;-webkit-appearance:none;appearance:none;font-family:var(--aw-font-body);font-size:.9rem;font-weight:500;color:var(--aw-ink);cursor:pointer;box-shadow:var(--aw-shadow-sm)}
+.aw-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--aw-ink-3)}
+.aw-select{min-height:36px;padding:6px 34px 6px 14px;border:1.5px solid transparent;border-radius:var(--aw-r-pill);background:var(--aw-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2362678A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;-webkit-appearance:none;appearance:none;font-family:var(--aw-font-body);font-size:.9rem;font-weight:500;color:var(--aw-ink);cursor:pointer;box-shadow:var(--aw-shadow-sm)}
 .aw-select:focus{outline:none;border-color:var(--aw-primary);box-shadow:var(--aw-ring)}
 
 /* generic card grid */
@@ -354,7 +354,7 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 .res-scores .ms-in:focus{outline:none;box-shadow:var(--aw-ring);background:var(--aw-surface)}
 .res-scores .ms-in.saved{box-shadow:0 0 0 2px #16825B}
 .res-acts{display:flex;gap:6px;justify-content:flex-end}
-.res-ib{width:40px;height:40px;border:none;border-radius:50%;background:var(--aw-surface);color:var(--aw-primary-hv);display:grid;place-items:center;cursor:pointer;position:relative;box-shadow:var(--aw-shadow-sm)}
+.res-ib{width:34px;height:34px;border:none;border-radius:50%;background:var(--aw-surface);color:var(--aw-primary-hv);display:grid;place-items:center;cursor:pointer;position:relative;box-shadow:var(--aw-shadow-sm)}
 .res-ib:hover{background:var(--aw-primary-lt)}
 .res-ib svg{width:18px;height:18px}
 .res-ib.has::after{content:'';position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--aw-accent)}
@@ -563,21 +563,22 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 @media(max-width:820px){.aw-tw-grid{grid-template-columns:1fr;gap:13px}.aw-tw-word{font-size:1.5rem}.aw-tw-right{border-top:1px solid rgba(255,255,255,.14);padding-top:13px}.aw-tw-prev{align-self:stretch;text-align:left}}
 
 /* ── phones and tablets (≤768px) ─────────────────────────────────────────
-   Every control is at least 44px to tap. Below 768px a data table becomes
+   Controls are at least 38px to tap. Below 768px a data table becomes
    stacked cards: one card per row, each cell labelled with its column
    heading (data-label, set by aw-common.js). Desktop is untouched.       */
 /* show/hide buttons inside key fields: a full-size tap area at every width */
 .aw-eye{min-width:44px;min-height:44px;right:0!important;padding:0!important}
 @media(max-width:768px){
   /* !important: pages restate some of these sizes in their own <style> */
-  .aw-btn,.aw-tab,.aw-select,.aw-input,.aw-mini,.aw-tb-btn,.res-ib,.ms-in,.aw-ai-toggle,.aw-tai-fab,.ex-tb,.aw-nav{min-height:44px!important}
-  .aw-btn,.aw-tb-btn,.res-ib,.ms-in{min-width:44px!important}
-  .res-sortable{display:inline-flex;align-items:center;min-height:44px}
+  .aw-btn,.aw-tab,.aw-select,.aw-input,.aw-mini,.aw-tb-btn,.res-ib,.ms-in,.aw-ai-toggle,.aw-tai-fab,.ex-tb{min-height:38px!important}
+  .aw-nav{min-height:44px!important}
+  .aw-btn,.aw-tb-btn,.res-ib,.ms-in{min-width:38px!important}
+  .res-sortable{display:inline-flex;align-items:center;min-height:36px}
   /* colour swatches keep their look; the transparent border is the tap area */
   button.aw-hl-btn{width:44px!important;height:44px!important;margin:0!important;border:9px solid transparent!important;background-clip:padding-box!important;border-radius:14px!important}
   .aw-tabs{border-radius:24px!important}
-  .res-score-ro{grid-template-columns:repeat(5,44px)}
-  .res-scores{grid-template-columns:repeat(5,44px)!important}
+  .res-score-ro{grid-template-columns:repeat(5,38px)}
+  .res-scores{grid-template-columns:repeat(5,38px)!important}
 }
 @media(max-width:767.98px){
   .aw-table-wrap{overflow-x:visible}
