@@ -320,6 +320,27 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 .res-notes label{font-size:.75rem;color:var(--aw-ink-3);display:flex;flex-direction:column;gap:5px}
 .res-notes input,.res-notes textarea{border:none;border-radius:12px;background:var(--aw-surface-2);padding:10px 12px;font-family:inherit;font-size:.86rem;color:var(--aw-ink);min-height:42px}
 .res-notes textarea{resize:vertical;min-height:64px}
+.bc-modes{display:flex;gap:4px;margin:0 0 14px;flex-wrap:wrap}
+.bc-modes button{border:none;background:var(--aw-surface-2);color:var(--aw-ink-2);font:600 .72rem var(--aw-font-body);padding:6px 12px;border-radius:999px;cursor:pointer}
+.bc-modes button:hover{background:var(--aw-primary-lt)}
+.bc-modes button.on{background:var(--aw-primary-dk);color:#fff}
+.bc{display:flex;flex-direction:column;gap:4px}
+.bc-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:24px}
+.bc-y{font-size:.72rem;color:var(--aw-ink-3);text-align:right;font-variant-numeric:tabular-nums}
+.bc-n{font-size:.78rem;font-weight:700;min-width:22px;font-variant-numeric:tabular-nums}
+.bc-track{display:flex;align-items:center;min-width:0}
+.bc-bar{display:block;height:14px;border-radius:7px}
+.bc-zero{display:block;width:8px;height:2px;border-radius:2px;background:var(--aw-border)}
+.bc-stemw{position:relative;height:16px;display:flex;align-items:center}
+.bc-stem{display:block;height:2px;background:#B9AE92;border-radius:2px}
+.bc-head{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}
+.bc-dots{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:3px 0}
+.bc-dot{display:block;width:8px;height:8px;border-radius:50%}
+.bc-area{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+.bc-ylab{display:flex;flex-direction:column}
+.bc-ylab span{display:flex;align-items:center;justify-content:flex-end;font-size:.72rem;color:var(--aw-ink-3);font-variant-numeric:tabular-nums}
+.bc-area svg{width:100%;display:block}
+.bc-note{margin:10px 0 0;font-size:.72rem;color:var(--aw-ink-3)}
 .res-hist{display:flex;align-items:flex-end;justify-content:space-between;height:150px;border-bottom:1px solid var(--aw-border-2);padding:0 2px}
 .res-hist>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:600;width:28px}
 .res-hist i{display:block;width:24px;border-radius:8px 8px 4px 4px}

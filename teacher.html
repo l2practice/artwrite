@@ -2101,6 +2101,53 @@ function groupLastTs(g){
   });
   return t;
 }
+/* "Best band" card: scores run down the left (high at the top), counts run across.
+   Four views — bars (default), smoothed area, dot plot, lollipop — chosen with the pills. */
+var BC_MODES=[['bars','Bars'],['area','Area'],['dots','Dots'],['lolly','Lollipop']];
+function bcMode(){ try{ var m=localStorage.getItem('aw_bandChart'); if(m && BC_MODES.some(function(x){return x[0]===m;})) return m; }catch(e){} return 'bars'; }
+function bandChartBody(mode){
+  var d=window._bandData; if(!d) return '';
+  var rows=[]; for(var b=d.hi;b>=d.lo-1e-9;b-=0.5) rows.push(Math.round(b*2)/2);
+  var ns=rows.map(function(b){ return d.bins[b]||0; }), maxN=Math.max.apply(null,ns)||1;
+  function col(n){ return n===maxN&&n ? 'var(--aw-primary)' : 'var(--aw-primary-dk)'; }
+  if(mode==='area'){
+    var H=26, sig=0.8, sm=ns.map(function(_,i){ var t=0,w=0; ns.forEach(function(n,j){ var k=Math.exp(-Math.pow(i-j,2)/(2*sig*sig)); t+=n*k; w+=k; }); return t/w; });
+    var smax=Math.max.apply(null,sm)||1, W=200, pts=sm.map(function(v,i){ return [Math.round(v/smax*(W-8)*10)/10, i*H+H/2]; });
+    var path='M0 '+pts[0][1]+' L'+pts[0][0]+' '+pts[0][1];
+    for(var i=1;i<pts.length;i++){ var my=(pts[i-1][1]+pts[i][1])/2; path+=' C'+pts[i-1][0]+' '+my+' '+pts[i][0]+' '+my+' '+pts[i][0]+' '+pts[i][1]; }
+    path+=' L0 '+pts[pts.length-1][1]+' Z';
+    var grid=rows.map(function(_,i){ return '<line x1="0" x2="'+W+'" y1="'+(i*H+H/2)+'" y2="'+(i*H+H/2)+'" stroke="#E4DCC6" stroke-width="1" vector-effect="non-scaling-stroke"/>'; }).join('');
+    return '<div class="bc-area"><div class="bc-ylab">'+rows.map(function(b){ return '<span style="height:'+H+'px">'+b.toFixed(1)+'</span>'; }).join('')+'</div>'+
+      '<svg viewBox="0 0 '+W+' '+(rows.length*H)+'" preserveAspectRatio="none" style="height:'+(rows.length*H)+'px" role="img" aria-label="Smoothed distribution of best bands">'+grid+
+      '<path d="'+path+'" fill="var(--aw-primary-lt)" stroke="var(--aw-primary)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div>'+
+      '<p class="bc-note">Smoothed distribution · taller = more students</p>';
+  }
+  return '<div class="bc">'+rows.map(function(b,i){
+    var n=ns[i], t='';
+    if(mode==='dots'){
+      var dots=''; for(var k=0;k<n;k++) dots+='<i class="bc-dot" style="background:'+col(n)+'"></i>';
+      t='<div class="bc-dots" title="'+n+' student'+(n===1?'':'s')+'">'+(n?dots:'<span class="bc-zero"></span>')+'</div>';
+    } else if(mode==='lolly'){
+      var w=n?Math.max(3,n/maxN*100):0;
+      t='<div class="bc-stemw"><span class="bc-stem" style="width:'+w+'%"></span>'+(n?'<span class="bc-head" style="left:'+w+'%;background:'+col(n)+'"></span>':'<span class="bc-zero"></span>')+'</div><span class="bc-n">'+n+'</span>';
+    } else {
+      var w2=n?Math.max(4,n/maxN*100):0;
+      t='<div class="bc-track">'+(n?'<span class="bc-bar" style="width:'+w2+'%;background:'+col(n)+'"></span>':'<span class="bc-zero"></span>')+'</div><span class="bc-n">'+n+'</span>';
+    }
+    return '<div class="bc-r"><span class="bc-y">'+b.toFixed(1)+'</span>'+t+'</div>';
+  }).join('')+'</div>'+(mode==='dots'?'<p class="bc-note">One dot = one student</p>':'');
+}
+function bandCardHtml(){
+  var d=window._bandData, m=bcMode();
+  return '<div class="res-card res-bandcard"><h3>Best band</h3><p class="res-cap">'+d.n+' student'+(d.n>1?'s':'')+' with an AI band</p>'+
+    '<div class="bc-modes" role="group" aria-label="Chart type">'+BC_MODES.map(function(x){ return '<button type="button" data-bc="'+x[0]+'" class="'+(x[0]===m?'on':'')+'" aria-pressed="'+(x[0]===m)+'">'+x[1]+'</button>'; }).join('')+'</div>'+
+    '<div class="bc-body">'+bandChartBody(m)+'</div></div>';
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.bc-modes [data-bc]'); if(!b) return;
+  try{ localStorage.setItem('aw_bandChart',b.dataset.bc); }catch(err){}
+  var card=b.closest('.res-bandcard'); if(card) card.outerHTML=bandCardHtml();
+});
 function resSortValue(g,k){
   if(k==='latest')       return groupLastTs(g);
   if(k==='bestResult')   return parseFloat(g.bestResult)||0;
@@ -2580,14 +2627,8 @@ function renderResults(){
   if(stats.bands.length){
     lo=Math.max(0,lo-0.5); hi=Math.min(9,hi+0.5);
     while((hi-lo)/0.5+1<6){ if(lo>0) lo-=0.5; if((hi-lo)/0.5+1<6 && hi<9) hi+=0.5; if(lo<=0&&hi>=9) break; }
-    var maxN=Math.max.apply(null, Object.keys(bins).map(function(k){return bins[k];})), bars='', xs='';
-    for(var b=lo;b<=hi+1e-9;b+=0.5){
-      var n=bins[Math.round(b*2)/2]||0;
-      bars+='<div><span>'+n+'</span><i style="height:'+(n?Math.round(n/maxN*110)+8:6)+'px;background:'+(n===maxN&&n?'var(--aw-primary)':n?'var(--aw-primary-dk)':'#E4DCC6')+'"></i></div>';
-      xs+='<span>'+b.toFixed(1)+'</span>';
-    }
-    hist='<div class="res-card"><h3>Best band</h3><p class="res-cap">'+stats.bands.length+' student'+(stats.bands.length>1?'s':'')+' with an AI band</p>'+
-         '<div class="res-hist">'+bars+'</div><div class="res-hist-x">'+xs+'</div></div>';
+    window._bandData={ bins:bins, lo:lo, hi:hi, n:stats.bands.length };
+    hist=bandCardHtml();
   }
   var agreeCard='';
   if(stats.agree.length){
