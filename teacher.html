@@ -2106,14 +2106,13 @@ function groupLastTs(g){
 var BC_MODES=[['bars','Bars'],['area','Area'],['dots','Dots'],['lolly','Lollipop']];
 function bcMode(){ try{ var m=localStorage.getItem('aw_bandChart'); if(m && BC_MODES.some(function(x){return x[0]===m;})) return m; }catch(e){} return 'bars'; }
 function bcOrient(){ try{ return localStorage.getItem('aw_bandOrient')==='y' ? 'y' : 'x'; }catch(e){} return 'x'; }   // x = scores along the bottom (default), y = scores down the side
-/* only bands that have students are drawn (the area view keeps the gaps between them, so the curve stays honest) */
+/* the chart runs from the lowest to the highest band any student has */
 function bcBands(mode,d,desc){
-  var all=[]; for(var b=d.lo;b<=d.hi+1e-9;b+=0.5) all.push(Math.round(b*2)/2);
-  var used=all.filter(function(b){ return (d.bins[b]||0)>0; });
-  var out=used;
-  if(mode==='area' && used.length){
-    var a=used[0]-0.5, z=used[used.length-1]+0.5; out=[]; for(var b2=a;b2<=z+1e-9;b2+=0.5) out.push(Math.round(b2*2)/2);
-  }
+  /* every half-band from the lowest to the highest student, gaps included */
+  var used=[]; for(var b=d.lo;b<=d.hi+1e-9;b+=0.5){ var k=Math.round(b*2)/2; if((d.bins[k]||0)>0) used.push(k); }
+  var out=[], from=used[0], to=used[used.length-1];
+  if(mode==='area' && to-from<1){ from-=0.5; to+=0.5; }   // a curve needs a few points
+  for(var c=from;c<=to+1e-9;c+=0.5) out.push(Math.round(c*2)/2);
   if(desc) out=out.slice().reverse();
   return out;
 }
