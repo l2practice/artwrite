@@ -41,7 +41,7 @@
   .res-new{display:inline-block;background:var(--aw-writing);color:#fff;font-size:.6rem;font-weight:700;
     text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:9px;vertical-align:middle;margin-left:5px}
   .aw-res-date{font-size:.66rem;color:var(--aw-ink-3);line-height:1.2;margin-top:1px;white-space:nowrap}
-  .aw-ai-toggle{display:inline-flex;align-items:center;gap:7px;border:none;background:#FFF1C7;color:#7A5A00;min-height:34px;
+  .aw-ai-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.8rem;padding:0 12px;border:none;background:#FFF1C7;color:#7A5A00;min-height:34px;
     border-radius:999px;padding:6px 16px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:var(--aw-font-body)}
   .aw-ai-toggle.on{background:#DDF3EA;color:#1D6B4F}
   .aw-ai-toggle .aw-ai-dot{width:8px;height:8px;border-radius:50%;background:#E0A32E}
@@ -683,10 +683,10 @@ function injectClassBar(){
     return '<option value="'+AW.esc(c.classId)+'"'+(c.classId===curClass()?' selected':'')+'>'+AW.esc(c.className)+' ('+AW.esc(c.classId)+')</option>';
   }).join('');
   bar.innerHTML=
-    '<span style="font-weight:600;font-size:.85rem;color:var(--aw-ink-2)">Class:</span>'+
-    '<select class="aw-select" style="background-color:var(--aw-surface-2);box-shadow:none" id="classSel"'+(myClasses.length?'':' disabled')+'>'+
+    '<span class="aw-hide-sm" style="font-weight:600;font-size:.85rem;color:var(--aw-ink-2)">Class:</span>'+
+    '<select class="aw-select" style="background-color:var(--aw-surface-2);box-shadow:none;flex:1 1 130px;min-width:0;max-width:340px" id="classSel"'+(myClasses.length?'':' disabled')+'>'+
       (myClasses.length?opts:'<option>No classes yet</option>')+'</select>'+
-    (curClassObj()?'<span class="aw-tag aw-tag-type">'+AW.esc(curClassObj().year||'')+(curClassObj().semester?' · Sem '+AW.esc(curClassObj().semester):'')+'</span>':'')+
+    (curClassObj()?'<span class="aw-tag aw-tag-type"><span class="aw-hide-sm">'+AW.esc(curClassObj().year||'')+(curClassObj().semester?' · ':'')+'</span>'+(curClassObj().semester?'Sem '+AW.esc(curClassObj().semester):'')+'</span>':'')+
     aiToggleHtml()+
     '<button class="aw-btn aw-btn-primary" style="margin-left:auto;padding:8px 16px" id="newClassBtn">+ <span class="aw-hide-sm">Create new </span>class</button>';
   var main=document.querySelector('.aw-main');
@@ -711,8 +711,7 @@ function aiToggleHtml(){
   var on = classAiEnabled();
   return '<button class="aw-ai-toggle'+(on?' on':'')+'" id="aiToggleBtn" '+
     'title="'+(on?'Lớp thực nghiệm — sinh viên có AI chấm và AI Tutor':'Lớp đối chứng — sinh viên KHÔNG có AI')+'">'+
-    '<span class="aw-ai-dot"></span>'+(on?'AI: On':'AI: Off')+
-    '<span class="aw-ai-sub">'+(on?'Experimental':'Control')+'</span></button>';
+    '<span class="aw-ai-dot"></span>'+(on?'AI: On':'AI: Off')+'</button>';
 }
 function wireAiToggle(){
   var b=document.getElementById('aiToggleBtn'); if(!b) return;
