@@ -421,9 +421,12 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
   .res-list{padding:8px;overflow:visible}
   .res-grid{min-width:0}
   .res-head{display:none}
-  .res-row,.res-grid.stu .res-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"who who acts" "tries tries tries" "chg scores scores" "notes notes notes";gap:10px;padding:12px}
-  .res-who{grid-area:who}.res-acts{grid-area:acts}.res-tries{grid-area:tries}.res-chg{grid-area:chg}
-  .res-scores,.res-score-ro{grid-area:scores;justify-self:end}
+  .res-row,.res-grid.stu .res-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"who who acts" "tries tries tries" "scores scores scores" "notes notes notes";gap:10px;padding:12px}
+  .res-who{grid-area:who}.res-acts{grid-area:acts}.res-tries{grid-area:tries}
+  /* the five boxes sit in the middle; the change (+0.5) shares that row at the left; Overall stands a little apart from the four criteria */
+  .res-chg{grid-area:scores;justify-self:start;align-self:center}
+  .res-scores,.res-score-ro{grid-area:scores;justify-self:center}
+  .res-scores>:nth-child(5),.res-score-ro>:nth-child(5){margin-left:12px}
   .res-notes,.res-tnote{grid-area:notes}
   .res-try{width:calc((100% - 16px)/3);min-width:72px}
   .res-nm,.res-sub{white-space:normal}
@@ -446,7 +449,6 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
   .aw-hide-sm{display:none}
   #classBar{padding:8px 10px!important;margin:0!important;border-radius:24px!important;gap:8px!important;flex-wrap:nowrap!important}
   #classBar .aw-tag{flex:0 0 auto;white-space:nowrap}
-  #newClassBtn{margin-left:auto;white-space:nowrap;flex:0 0 auto;padding:7px 12px!important}
   .aw-panel{padding:16px}
 }
 

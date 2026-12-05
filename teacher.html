@@ -684,17 +684,15 @@ function injectClassBar(){
   }).join('');
   bar.innerHTML=
     '<span class="aw-hide-sm" style="font-weight:600;font-size:.85rem;color:var(--aw-ink-2)">Class:</span>'+
-    '<select class="aw-select" style="background-color:var(--aw-surface-2);box-shadow:none;flex:1 1 130px;min-width:0;max-width:340px" id="classSel"'+(myClasses.length?'':' disabled')+'>'+
+    '<select class="aw-select" style="background-color:var(--aw-surface-2);box-shadow:none;flex:1 1 130px;min-width:0;max-width:480px" id="classSel"'+(myClasses.length?'':' disabled')+'>'+
       (myClasses.length?opts:'<option>No classes yet</option>')+'</select>'+
     (curClassObj()?'<span class="aw-tag aw-tag-type"><span class="aw-hide-sm">'+AW.esc(curClassObj().year||'')+(curClassObj().semester?' · ':'')+'</span>'+(curClassObj().semester?'Sem '+AW.esc(curClassObj().semester):'')+'</span>':'')+
-    aiToggleHtml()+
-    '<button class="aw-btn aw-btn-primary" style="margin-left:auto;padding:8px 16px" id="newClassBtn">+ <span class="aw-hide-sm">Create new </span>class</button>';
+    aiToggleHtml();
   var main=document.querySelector('.aw-main');
   var topbar=main.querySelector('.aw-topbar');
   topbar.insertAdjacentElement('afterend', bar);
   var sel=document.getElementById('classSel');
   if(sel) sel.onchange=function(){ setCurClass(this.value); location.reload(); };
-  document.getElementById('newClassBtn').onclick=showCreateClass;
   wireAiToggle();
 }
 
