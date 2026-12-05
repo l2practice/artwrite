@@ -596,3 +596,10 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
   .aw-table td:first-child{display:block;text-align:left!important;font-size:.95rem;padding-bottom:8px!important}
   .aw-table td:first-child::before{display:none}
 }
+
+/* class bar: select, semester chip and AI pill share one height and baseline */
+#classBar{align-items:center}
+#classBar .aw-select,#classBar .aw-tag,#classBar .aw-ai-toggle{box-sizing:border-box;height:36px;min-height:36px;margin:0;display:inline-flex;align-items:center;line-height:1}
+#classBar .aw-select{display:block}
+#classBar .aw-tag{padding:0 14px;font-size:.78rem;white-space:nowrap;gap:.35em}
+#classBar .aw-ai-toggle{padding:0 14px}
