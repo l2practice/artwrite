@@ -319,7 +319,7 @@ function showTrFeedback(item, answer, result){
       '<b style="font-size:.72rem;color:var(--aw-ink-3);display:block;margin-bottom:3px">ĐÁP ÁN MẪU</b>'+
       AW.esc(item.modelAnswer)+
     '</div>'+
-    (item.pattern ? '<div style="font-size:.78rem;color:#1F5FA6;margin-top:8px">💡 Pattern: <b>'+AW.esc(item.pattern)+'</b></div>' : '')+
+    (item.pattern ? '<div style="font-size:.78rem;color:var(--aw-primary-tx);margin-top:8px">💡 Pattern: <b>'+AW.esc(item.pattern)+'</b></div>' : '')+
     (result.missedTargets&&result.missedTargets.length ?
       '<div style="font-size:.76rem;color:var(--aw-danger);margin-top:6px">Từ chưa dùng: '+AW.esc(result.missedTargets.join(', '))+'</div>' : '');
 

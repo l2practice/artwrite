@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3774BD">
 <title>Writing App</title>
+<script>try{if(localStorage.getItem('aw_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="aw-theme.css">
 <style>
   /* live observation grid */
@@ -30,11 +31,11 @@
     .res-req{display:inline-block;font-size:.66rem;font-weight:800;padding:1px 7px;border-radius:9px;margin-right:6px;vertical-align:1px;font-variant-numeric:tabular-nums}
   .res-req.ok{background:#DDF3EA;color:#14633F}
   .res-src{display:inline-block;font-size:.64rem;font-weight:800;padding:1px 7px;border-radius:9px;margin-right:6px;vertical-align:1px}
-  .res-src.teacher{background:var(--aw-primary-lt);color:#1F5FA6}.res-src.random{background:#FFF1C7;color:#7A5A00}.res-src.own{background:#DDF3EA;color:#14633F}
+  .res-src.teacher{background:var(--aw-primary-lt);color:var(--aw-primary-tx)}.res-src.random{background:#FFF1C7;color:#7A5A00}.res-src.own{background:#DDF3EA;color:#14633F}
   /* Tasks page: one colour + icon per kind of task */
   .aw-new-btn svg{width:18px;height:18px;flex:0 0 auto}
   .aw-new-hw{background:#FFF1C7;color:#7A5A00}.aw-new-hw:hover{background:#FFE89A;box-shadow:var(--aw-shadow)}
-  .aw-new-tr{background:#DCE8F5;color:#1F5FA6}.aw-new-tr:hover{background:#C5D8EE;box-shadow:var(--aw-shadow)}
+  .aw-new-tr{background:#DCE8F5;color:var(--aw-primary-tx)}.aw-new-tr:hover{background:#C5D8EE;box-shadow:var(--aw-shadow)}
   .res-req.part{background:#FFF1C7;color:#7A5A00}
   .res-req.none{background:#F0F1F3;color:#6B7683}
   .res-new{display:inline-block;background:var(--aw-writing);color:#fff;font-size:.6rem;font-weight:700;
@@ -72,7 +73,7 @@
   .aw-live-cell.sel{background:var(--aw-primary)}
   .aw-live-cell.sel .aw-live-name,.aw-live-cell.sel .aw-live-status{color:#fff}
   .aw-live-cell.sel .aw-live-av{background:rgba(255,255,255,.22);color:#fff}
-  .aw-live-av{width:44px;height:44px;border-radius:50%;background:var(--aw-primary-lt);color:#1F5FA6;display:grid;place-items:center;font-weight:700;font-size:.85rem;margin:0 auto 8px}
+  .aw-live-av{width:44px;height:44px;border-radius:50%;background:var(--aw-primary-lt);color:var(--aw-primary-tx);display:grid;place-items:center;font-weight:700;font-size:.85rem;margin:0 auto 8px}
   .aw-live-name{font-size:.86rem;font-weight:600;color:var(--aw-ink);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .aw-live-status{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:var(--aw-ink-2)}
   .aw-live-fb{font-size:.74rem;font-weight:600;border:none;background:#DDF3EA;color:#1D6B4F;
@@ -175,12 +176,12 @@
   /* wide results table */
   .aw-res-wrap{border-radius:var(--aw-r-lg);overflow:hidden;box-shadow:var(--aw-shadow);border:none;background:var(--aw-surface)}
   .aw-res-table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
-  .aw-res-table th,.aw-res-table td{border:1px solid #E4DCC6;padding:10px 12px;text-align:center}
+  .aw-res-table th,.aw-res-table td{border:1px solid var(--aw-border-2);padding:10px 12px;text-align:center}
   .aw-res-table thead tr:first-child th{background:var(--aw-primary-dk);color:#fff;border-color:#1F3A5C;font-family:var(--aw-font-display);font-size:.82rem;padding:12px 11px}
   .aw-res-table thead tr:nth-child(2) th{font-size:.72rem;font-weight:600;color:var(--aw-ink-2)}
   /* colored column groups */
-  .grp-1{background:#EAF1F8}   /* First - periwinkle */
-  .grp-2{background:#EAF1F8}   /* Second - violet */
+  .grp-1{background:var(--aw-surface-2)}   /* First - periwinkle */
+  .grp-2{background:var(--aw-surface-2)}   /* Second - violet */
   .grp-3{background:#F0F8F4}   /* Third - green */
   .grp-best{background:#FFF5EC} /* Best - teacher pen */
   .hd-1{background:#3774BD !important} .hd-2{background:#07498D !important}
@@ -237,7 +238,7 @@
   .aw-chart-drop .cd-icon{font-size:1.8rem;display:block;margin-bottom:6px}
   .aw-chart-preview-wrap{position:relative;margin-top:10px;display:none}
   .aw-chart-preview-wrap.show{display:block}
-  .aw-chart-preview-wrap img{width:100%;max-height:240px;object-fit:contain;border-radius:var(--aw-r-sm);border:1px solid var(--aw-border);background:#F1EBDB}
+  .aw-chart-preview-wrap img{width:100%;max-height:240px;object-fit:contain;border-radius:var(--aw-r-sm);border:1px solid var(--aw-border);background:var(--aw-surface-2)}
   .aw-chart-preview-actions{display:flex;gap:8px;margin-top:8px}
   .aw-chart-preview-actions button{font-size:.76rem;padding:5px 12px;border:1px solid var(--aw-border);border-radius:var(--aw-r-pill);cursor:pointer;background:var(--aw-surface);color:var(--aw-ink-2)}
   .aw-chart-preview-actions .cp-replace{border-color:var(--aw-primary);color:var(--aw-primary)}
@@ -254,13 +255,13 @@
   .aw-assign-detail-head{padding:18px 22px 14px;border-bottom:1px solid var(--aw-border-2);display:flex;align-items:flex-start;gap:10px}
   .aw-assign-detail-head h2{margin:0;font-size:1.15rem;flex:1;font-family:var(--aw-font-display)}
   .aw-assign-detail-body{padding:18px 22px}
-  .aw-assign-detail-chart{margin:12px 0;border-radius:var(--aw-r);overflow:hidden;border:1px solid var(--aw-border-2);background:#F1EBDB;text-align:center}
+  .aw-assign-detail-chart{margin:12px 0;border-radius:var(--aw-r);overflow:hidden;border:1px solid var(--aw-border-2);background:var(--aw-surface-2);text-align:center}
   .aw-assign-detail-chart img{max-width:100%;max-height:360px;object-fit:contain;display:block;margin:0 auto;padding:8px}
   .aw-assign-detail-actions{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--aw-border-2);background:var(--aw-surface-2)}
   .aw-assign-edit-form{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-border-2)}
   .aw-task-badge{display:inline-block;font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.03em;vertical-align:middle;margin-left:5px}
   .aw-task-badge.t1{background:#DDF3EA;color:#1D6B4F;border:none}
-  .aw-task-badge.t2{background:var(--aw-primary-lt);color:#1F5FA6;border:none}
+  .aw-task-badge.t2{background:var(--aw-primary-lt);color:var(--aw-primary-tx);border:none}
   .aw-amodal{max-width:680px!important}
   /* Chart hover in assignment table (teacher) */
   .aw-t1-chart-hover{position:relative;display:inline-block;cursor:pointer;margin-left:4px;font-size:.8rem;vertical-align:middle}
@@ -641,7 +642,7 @@ function isGeminiKeyFormat(k) {
 </script>
 <script>
 if (typeof AW === 'undefined') {
-  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:30px;border:2px solid #EA4335;border-radius:14px;font-family:system-ui;color:#14263F"><h2>&#9888; Kh&ocirc;ng t&#7843;i &#273;&#432;&#7907;c aw-common.js</h2><p>File <b>aw-common.js</b> v&agrave; <b>aw-theme.css</b> ph&#7843;i n&#7857;m <b>c&ugrave;ng th&#432; m&#7909;c</b> v&#7899;i file HTML n&agrave;y tr&ecirc;n GitHub. Upload &#273;&#7911; ch&uacute;ng r&#7891;i t&#7843;i l&#7841;i trang.</p></div>';
+  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:30px;border:2px solid #EA4335;border-radius:14px;font-family:system-ui;color:var(--aw-ink)"><h2>&#9888; Kh&ocirc;ng t&#7843;i &#273;&#432;&#7907;c aw-common.js</h2><p>File <b>aw-common.js</b> v&agrave; <b>aw-theme.css</b> ph&#7843;i n&#7857;m <b>c&ugrave;ng th&#432; m&#7909;c</b> v&#7899;i file HTML n&agrave;y tr&ecirc;n GitHub. Upload &#273;&#7911; ch&uacute;ng r&#7891;i t&#7843;i l&#7841;i trang.</p></div>';
   throw new Error('aw-common.js not loaded');
 }
 
@@ -1481,7 +1482,7 @@ document.getElementById('viewSentFb').onclick = function(){
           (item.suggestions && item.suggestions.length
             ? '<div style="font-size:.8rem;color:var(--aw-ink-2)"><b>Gợi ý đã gửi:</b> '+
                 item.suggestions.map(function(sg){
-                  return '<span style="background:#EDE6D3;border-radius:6px;padding:2px 8px;margin:2px;display:inline-block">'+
+                  return '<span style="background:var(--aw-bg);border-radius:6px;padding:2px 8px;margin:2px;display:inline-block">'+
                     AW.esc(sg.original||sg.type||'')+'</span>';
                 }).join('')+'</div>'
             : '')+
@@ -2789,7 +2790,7 @@ window.viewEssays=function(gkey, writeIdx){
     if(tr.dataset.key===gkey){ var b=tr.querySelector('.res-new'); if(b) b.remove(); }
   });
   function crit(name,val){var pct=val?Math.min(100,(parseFloat(val)/9)*100):0;
-    return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>'+name+'</span><b>'+(val||'—')+'</b></div><div style="height:6px;background:#E4DCC6;border-radius:4px"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#3774BD,#6A9AD6);border-radius:4px"></div></div></div>';}
+    return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>'+name+'</span><b>'+(val||'—')+'</b></div><div style="height:6px;background:var(--aw-border-2);border-radius:4px"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#3774BD,#6A9AD6);border-radius:4px"></div></div></div>';}
   var isTest = g.taskType==='test';   // Test Simulation: both parts in one attempt, no Google Doc
   var header='<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:nowrap">'+
     '<h2 style="margin:0;font-family:var(--aw-font-display);font-size:1.25rem;flex:1 1 auto;min-width:0;'+
@@ -2915,7 +2916,7 @@ window.printTeacherFeedback=function(){
   var w=window.open('','_blank');
   var base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
   var extra=['tsr-style','lx-style'].map(function(id){ var e=document.getElementById(id); return e?'<style>'+e.textContent+'</style>':''; }).join('');
-  w.document.write('<html><head><title>Writing App Feedback</title><link rel="stylesheet" href="'+base+'aw-theme.css">'+extra+'<style>body{font-family:var(--aw-font-body);max-width:720px;margin:30px auto;padding:0 20px;color:#14263F}h4{color:#3774BD;margin:16px 0 6px;font-size:.9rem}.rv-block{margin-top:14px;padding-top:14px;border-top:1px solid #E4DCC6}p{line-height:1.5;font-size:.9rem}</style></head><body><h1 style="color:#3774BD">ArticuWrite — Feedback</h1>'+el.innerHTML+'<p style="margin-top:30px;font-size:.75rem;color:#889">Generated by ArticuWrite · '+new Date().toLocaleString()+'</p></body></html>');
+  w.document.write('<html><head><title>Writing App Feedback</title><link rel="stylesheet" href="'+base+'aw-theme.css">'+extra+'<style>body{font-family:var(--aw-font-body);max-width:720px;margin:30px auto;padding:0 20px;color:var(--aw-ink)}h4{color:#3774BD;margin:16px 0 6px;font-size:.9rem}.rv-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-border-2)}p{line-height:1.5;font-size:.9rem}</style></head><body><h1 style="color:#3774BD">ArticuWrite — Feedback</h1>'+el.innerHTML+'<p style="margin-top:30px;font-size:.75rem;color:#889">Generated by ArticuWrite · '+new Date().toLocaleString()+'</p></body></html>');
   w.document.close(); setTimeout(function(){w.print();},400);
 };
 window.exportTeacherDoc=function(gkey, regenerate){
@@ -3047,7 +3048,7 @@ function loadTestList(){
     b.innerHTML='<div class="aw-table-wrap"><table class="aw-table"><thead><tr><th>Title</th><th>Part 1</th><th>Part 2</th><th>Deadline</th><th>Open until</th></tr></thead><tbody>'+
       _testRows.map(function(a,i){
         var t=a.test||{}, missing=!t.t1||!t.t2;
-        var state = a.isClosed ? ' <span class="aw-tag" style="background:#F1EBDB;color:#475467;font-size:.7rem;font-weight:700">Closed</span>'
+        var state = a.isClosed ? ' <span class="aw-tag" style="background:var(--aw-surface-2);color:#475467;font-size:.7rem;font-weight:700">Closed</span>'
                   : a.isLate ? ' <span class="aw-tag" style="background:#FFF1C7;color:#7A5A00;font-size:.7rem;font-weight:700">Late window</span>' : '';
         return '<tr class="aw-test-row" role="button" tabindex="0" style="cursor:pointer" data-i="'+i+'">'+
           '<td style="max-width:200px;white-space:normal"><b>'+AW.esc(a.topic||'Test')+'</b>'+state+'</td>'+
@@ -3158,7 +3159,7 @@ function openTestModal(a){
 /*── Clear Data status (ClearData.gs) ──*/
 function dataStatusBadge(st){
   if (st==='clearing') return ' <span class="aw-tag" style="background:#FFFAEB;color:#B54708;border:1px solid #FEDF89;font-size:.7rem;font-weight:700" title="Đang chuyển bài làm sang Google Docs">⏳ Clearing…</span>';
-  if (st==='cleared')  return ' <span class="aw-tag" style="background:#F1EBDB;color:#475467;border:1px solid #D0D5DD;font-size:.7rem;font-weight:700" title="Bài làm đã chuyển sang Google Docs, điểm vẫn trong Results">🗄 Data cleared</span>';
+  if (st==='cleared')  return ' <span class="aw-tag" style="background:var(--aw-surface-2);color:#475467;border:1px solid #D0D5DD;font-size:.7rem;font-weight:700" title="Bài làm đã chuyển sang Google Docs, điểm vẫn trong Results">🗄 Data cleared</span>';
   return '';
 }
 
@@ -3948,7 +3949,7 @@ function showResetModal(){
       '<div style="background:var(--aw-surface);border-radius:16px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden">'+
         '<div style="background:#B42318;color:#fff;padding:16px 20px;font-weight:800;font-size:1.05rem">⚠️ Bước 1 / 3 — Xác nhận hành động</div>'+
         '<div style="padding:20px 22px">'+
-          '<p style="margin:0 0 12px;font-size:.95rem;font-weight:600;color:#14263F">Bạn sắp xoá toàn bộ dữ liệu bài làm của tất cả sinh viên.</p>'+
+          '<p style="margin:0 0 12px;font-size:.95rem;font-weight:600;color:var(--aw-ink)">Bạn sắp xoá toàn bộ dữ liệu bài làm của tất cả sinh viên.</p>'+
           '<p style="margin:0 0 16px;font-size:.87rem;color:var(--aw-ink-2);line-height:1.6">'+
             'Đây là thao tác <b>không thể hoàn tác</b> qua giao diện. '+
             'Dữ liệu được <b>sao lưu vào Google Sheet</b> trước khi xoá — '+

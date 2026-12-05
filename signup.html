@@ -7,6 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3774BD">
 <title>Writing App</title>
+<script>try{if(localStorage.getItem('aw_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="aw-theme.css">
 <style>
   .aw-modal-bg{position:fixed;inset:0;background:rgba(20,38,63,.45);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
@@ -40,6 +41,7 @@
       <h1>Write. <br>Revise. <br><em>Improve.</em></h1>
       <p class="aw-hero-text">Write a Task 1 or Task 2 essay, get a band score with line-by-line feedback, then revise it up to three times. In class, your teacher reads along and marks it live.</p>
       <img class="aw-hero-art" src="art-write.jpg" width="735" height="401" alt="" decoding="async">
+      <img class="aw-hero-art aw-art-dk" src="art-write-dark.png" width="735" height="401" alt="" decoding="async" loading="lazy">
       <div class="aw-hero-stats">
         <div><b>3</b><span>Attempts</span></div>
         <div><b>AI</b><span>Band &amp; feedback</span></div>
@@ -49,6 +51,7 @@
   </aside>
 
   <main class="aw-split-form">
+    <div class="aw-theme-corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><button type="button" class="aw-switch" role="switch" data-theme-switch aria-label="Dark mode" title="Dark mode" aria-checked="false"></button></div>
     <div class="aw-form-box">
       <div id="brand" hidden></div>
       <h2>Create your account</h2>
