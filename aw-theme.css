@@ -443,7 +443,7 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 }
 @media(min-width:901px) and (max-height:780px){ .aw-hero-stats{display:none} .aw-hero-art{max-height:26vh} }
 @media(max-width:900px){
-  /* phone: logo, title and a small picture instead of the paragraph, so the form is on the first screen */
+  /* phone: logo, label and title only, so the form is on the first screen */
   .aw-split{grid-template-columns:minmax(0,1fr)}
   .aw-hero{display:block;padding:16px 18px 6px}
   .aw-hero>div:not(.aw-hero-brand){margin-top:12px}
@@ -452,8 +452,7 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
   .aw-hero-pill{font-size:.72rem;padding:5px 12px;box-shadow:none}
   .aw-hero h1{font-size:1.9rem;line-height:1.1;margin:10px 0 6px;letter-spacing:-.03em}
   .aw-hero h1 br{display:none}
-  .aw-hero-text,.aw-hero-stats{display:none}
-  .aw-hero-art{height:84px;width:auto;max-width:100%;max-height:none;margin:4px 0 0;object-fit:contain;object-position:left center}
+  .aw-hero-text,.aw-hero-stats,.aw-hero-art{display:none}
   .aw-split-form{padding:16px 16px 36px;align-items:flex-start}
   .aw-form-box h2{font-size:1.6rem;margin-top:0}
 }
