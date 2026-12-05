@@ -345,7 +345,7 @@
     return out.join(' ');
   };
 
-  var LV_COL = { A1: '#888', A2: '#16825B', B1: '#5661E0', B2: '#B7791F', C1: '#E8730C', C2: '#D93025' };
+  var LV_COL = { A1: '#888', A2: '#16825B', B1: '#3774BD', B2: '#B7791F', C1: '#E8730C', C2: '#D93025' };
   function lvTag(lv) { return lv ? '<span class="lx-lv" style="color:' + (LV_COL[lv] || '#667') + ';border-color:' + (LV_COL[lv] || '#667') + '55">' + lv + '</span>' : ''; }
 
   function levelComment(p) {
@@ -414,13 +414,13 @@
   if (typeof document !== 'undefined' && !document.getElementById('lx-style')) {
     var st = document.createElement('style'); st.id = 'lx-style';
     st.textContent =
-      '.lx{font-size:.88rem;line-height:1.55;color:var(--aw-ink,#1E2142)}' +
-      '.lx-h{margin:0 0 8px;color:var(--aw-primary,#5661E0);font-size:.95rem}' +
-      '.lx-ai{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--aw-surface-2,#F3F4FE)}' +
+      '.lx{font-size:.88rem;line-height:1.55;color:var(--aw-ink,#14263F)}' +
+      '.lx-h{margin:0 0 8px;color:var(--aw-primary,#3774BD);font-size:.95rem}' +
+      '.lx-ai{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:var(--aw-surface-2,#F1EBDB)}' +
       '.lx-p{margin:0 0 10px}' +
       '.lx-sec{margin:10px 0 0}.lx-sec>b{display:block;margin-bottom:5px;font-size:.84rem}' +
       '.lx-chips{display:flex;flex-wrap:wrap;gap:6px}' +
-      '.lx-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--aw-surface-2,#F3F4FE);font-size:.8rem;cursor:help}' +
+      '.lx-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--aw-surface-2,#F1EBDB);font-size:.8rem;cursor:help}' +
       '.lx-chip.lx-ok{background:#EAF6EF;color:#14633F}' +
       '.lx-lv{display:inline-block;margin-left:4px;padding:0 5px;border:1px solid;border-radius:6px;font-size:.66rem;font-weight:700;line-height:1.5;vertical-align:1px}' +
       '.lx-band{margin-left:4px;font-size:.7rem;color:var(--aw-ink-3,#5F6485)}' +

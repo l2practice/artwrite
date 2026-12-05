@@ -171,7 +171,7 @@ function renderTrQuestion(){
   var total    = _trBatch.length;
   var dirLabel = q.direction==='en2vi' ? 'Dịch sang Tiếng Việt' : 'Dịch sang Tiếng Anh';
   var dirBadge = q.direction==='en2vi' ? 'EN → VI' : 'VI → EN';
-  var dirColor = q.direction==='en2vi' ? 'var(--aw-primary)' : '#8B5CF6';
+  var dirColor = q.direction==='en2vi' ? 'var(--aw-primary)' : '#9C5B1E';
 
   c.innerHTML =
     '<button class="aw-btn aw-btn-ghost" id="trQBack" style="margin-bottom:10px;padding:6px 14px">← All sets</button>'+
@@ -319,7 +319,7 @@ function showTrFeedback(item, answer, result){
       '<b style="font-size:.72rem;color:var(--aw-ink-3);display:block;margin-bottom:3px">ĐÁP ÁN MẪU</b>'+
       AW.esc(item.modelAnswer)+
     '</div>'+
-    (item.pattern ? '<div style="font-size:.78rem;color:#8B5CF6;margin-top:8px">💡 Pattern: <b>'+AW.esc(item.pattern)+'</b></div>' : '')+
+    (item.pattern ? '<div style="font-size:.78rem;color:#1F5FA6;margin-top:8px">💡 Pattern: <b>'+AW.esc(item.pattern)+'</b></div>' : '')+
     (result.missedTargets&&result.missedTargets.length ?
       '<div style="font-size:.76rem;color:var(--aw-danger);margin-top:6px">Từ chưa dùng: '+AW.esc(result.missedTargets.join(', '))+'</div>' : '');
 

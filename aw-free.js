@@ -727,7 +727,7 @@ function buildUI(){
   ui.addEventListener('pointermove', e => { if (!G) return; if (G.kind === 'resize') resizeMove(e); else if (G.fromUi) onMove(e); });
   ui.addEventListener('pointerup', e => { if (!G) return; if (G.kind === 'resize'){ G = null; clearBadges(); changed(); } else if (G.fromUi) onUp(e); });
   band = document.createElement('div'); band.className = 'aw-flband'; band.style.display = 'none'; document.body.appendChild(band);
-  lassoEl = document.createElementNS(NS, 'svg'); lassoEl.setAttribute('class', 'aw-fllasso'); lassoEl.innerHTML = '<path d="" fill="rgba(86,97,224,.12)" stroke="#5661E0" stroke-width="1.5" stroke-dasharray="5 4"/>'; lassoEl.style.display = 'none'; document.body.appendChild(lassoEl);
+  lassoEl = document.createElementNS(NS, 'svg'); lassoEl.setAttribute('class', 'aw-fllasso'); lassoEl.innerHTML = '<path d="" fill="rgba(55,116,189,.12)" stroke="#3774BD" stroke-width="1.5" stroke-dasharray="5 4"/>'; lassoEl.style.display = 'none'; document.body.appendChild(lassoEl);
   window.addEventListener('scroll', paintSel, true); window.addEventListener('resize', paintSel);
 }
 function resizeMove(e){
@@ -1157,7 +1157,7 @@ function panelHtml(){
   const grp = (rows, label) => '<div class="aw-rb-grp">' + rows.map(r => '<div class="aw-rb-row">' + r + '</div>').join('') + '<div class="aw-rb-lbl">' + label + '</div></div>';
   const tools = [['type', 'Type — click the board and write (Esc)'], ['select', 'Select, move and resize'], ['text', 'Text box — drag a box anywhere and type'], ['pen', 'Pen'], ['hl', 'Highlighter'], ['eraser', 'Eraser — removes a whole stroke']];
   const sw = COLOURS.map(c => '<button type="button" class="aw-tcolor-sw" data-fs="' + c + '" style="background:' + c + '" title="Colour"></button>').join('') + '<label class="aw-tcolor-sw aw-cust" title="Other colour"><input type="color" id="flCust" value="#3366cc">+</label>';
-  const fl = FILLS.map(c => c === 'none' ? '<button type="button" class="aw-tcolor-sw" data-ff="none" style="background:#fff;color:#888;font-size:.7rem;font-weight:700" title="No fill">✕</button>' : '<button type="button" class="aw-tcolor-sw" data-ff="' + c + '" style="background:' + c + '" title="Fill"></button>').join('');
+  const fl = FILLS.map(c => c === 'none' ? '<button type="button" class="aw-tcolor-sw" data-ff="none" style="background:var(--aw-surface);color:#888;font-size:.7rem;font-weight:700" title="No fill">✕</button>' : '<button type="button" class="aw-tcolor-sw" data-ff="' + c + '" style="background:' + c + '" title="Fill"></button>').join('');
   return grp([tools.map(t => b('', 'data-fl-tool="' + t[0] + '"', TOOL_ICONS[t[0]], t[1])).join('')], 'Tools') +
     grp([b('aw-rb-big aw-fpanel-btn', 'data-panel="shapes"', TOOL_ICONS.shapes + '<span>Shapes</span>', 'Shapes, brackets, arrows, maths figures') + b('aw-rb-big aw-fpanel-btn', 'data-panel="syms"', TOOL_ICONS.syms + '<span>Symbols</span>', 'Word classes and syntax labels (N, V, NP, AdvP …)')], 'Insert') +
     '<div class="aw-rb-grp" id="flStyle"><div class="aw-rb-row"><span class="aw-rb-hint">Colour</span>' + sw + '</div><div class="aw-rb-row"><span class="aw-rb-hint">Fill</span>' + fl + '</div><div class="aw-rb-lbl">Colour &amp; fill</div></div>' +

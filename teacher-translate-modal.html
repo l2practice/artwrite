@@ -1436,7 +1436,7 @@ function renderResults() {
             '</div>'+
             '<div style="display:flex;flex-wrap:wrap;gap:4px">'+
               mw.map(function(w){
-                return '<span style="background:#fff;border:1px solid #F59E0B;color:#7A5000;border-radius:4px;padding:2px 8px;font-size:.76rem;font-weight:600">'+VM.esc(w)+'</span>';
+                return '<span style="background:var(--aw-surface);border:1px solid #F59E0B;color:#7A5000;border-radius:4px;padding:2px 8px;font-size:.76rem;font-weight:600">'+VM.esc(w)+'</span>';
               }).join('')+
             '</div>'+
           '</div>';
@@ -1513,7 +1513,7 @@ function renderHWBook(){
         }
         tbody.innerHTML = rows.map(function(a){
           var modeLabel = a.mode==='homework'?'📝 HW':'🖥️ IC';
-          var modeColor = a.mode==='homework'?'var(--vm-primary)':'#8B5CF6';
+          var modeColor = a.mode==='homework'?'var(--vm-primary)':'#9C5B1E';
           var wc = (a.vocab||[]).length;
           var cls = state.classes.find(function(cl){return cl.classId===a.classId;});
           var clsDisplayed = cls?cls.className:a.classId;
@@ -1777,7 +1777,7 @@ function trGenItems(){
     document.getElementById('trItemsTbody').innerHTML = items.map(function(it,i){
       var tw  = (it.targetWords||[]).join(', ');
       var dir = it.direction==='en2vi'?'EN→VI':'VI→EN';
-      var col = it.direction==='en2vi'?'var(--aw-primary)':'#8B5CF6';
+      var col = it.direction==='en2vi'?'var(--aw-primary)':'#9C5B1E';
       return '<tr>'+
         '<td style="color:var(--aw-ink-3);font-size:.75rem">'+(i+1)+'</td>'+
         '<td><span style="font-size:.7rem;font-weight:700;color:'+col+'">'+dir+'</span>'+(it.isTreasure?' 💎':'')+'</td>'+
