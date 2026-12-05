@@ -2618,7 +2618,7 @@ function renderResults(){
     : '';
   box.innerHTML='<div class="res-layout"><div class="res-main">'+tiles+taskCard+
       '<div class="res-list"><div class="res-grid">'+
-        '<div class="res-head">'+sortHd('Student','name')+sortHd('Attempts, best in color','bestResult')+'<span title="Change from the first to the last attempt">+/−</span>'+
+        '<div class="res-head">'+sortHd('Student','studentId')+sortHd('Attempts, best in color','bestResult')+'<span title="Change from the first to the last attempt">+/−</span>'+
           '<span class="res-scores res-scores-hd"><span>'+(rows.every(function(r){return r.taskType==='task1';})?'TA':'TR')+'</span><span>CC</span><span>LR</span><span>GR</span><span>All</span></span><span></span></div>'+
         body+
       '</div></div>'+
