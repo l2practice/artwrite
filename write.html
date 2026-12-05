@@ -76,6 +76,12 @@
                      repeating-linear-gradient(180deg,transparent 0,transparent 33px,var(--aw-border-2) 33px,var(--aw-border-2) 34px);
     background-attachment:local;background-position:0 14px}
   .aw-editor:focus{box-shadow:inset 0 0 0 2px var(--aw-primary-lt)}
+  @media (max-width:700px){
+    /* phone: the margin rule moves left (44px -> 30px) and the page gives the text more room */
+    .aw-editor{padding:14px 16px 24px 46px;
+      background-image:linear-gradient(90deg,transparent 30px,#F6C9C0 30px,#F6C9C0 32px,transparent 32px),
+                       repeating-linear-gradient(180deg,transparent 0,transparent 33px,var(--aw-border-2) 33px,var(--aw-border-2) 34px)}
+  }
   /* nothing inside the essay may float over the page */
   .aw-editor *{position:static!important;float:none!important;transform:none!important;max-width:100%}
   .aw-editor img,.aw-editor iframe,.aw-editor svg,.aw-editor video,.aw-editor object,.aw-editor embed,.aw-editor canvas,.aw-editor dialog,.aw-editor button,.aw-editor input{display:none!important}

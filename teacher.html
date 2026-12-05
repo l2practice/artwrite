@@ -1026,9 +1026,9 @@ function showLive(){
           '<option value="studentId">Sort: Student ID</option>'+
           '<option value="words">Sort: Words</option>'+
         '</select>'+
-        '<div style="display:flex;gap:2px;background:var(--aw-surface-2);border-radius:8px;padding:3px">'+
-          '<button class="aw-btn" id="viewGrid" style="padding:5px 12px;font-size:.8rem">▦ Grid</button>'+
-          '<button class="aw-btn" id="viewList" style="padding:5px 12px;font-size:.8rem">☰ List</button>'+
+        '<div style="display:inline-flex;gap:2px;background:var(--aw-surface-2);border-radius:999px;padding:3px">'+
+          '<button class="aw-btn" id="viewGrid" style="padding:0 14px;min-height:30px;font-size:.8rem;background:transparent;color:var(--aw-ink-2)">▦ Grid</button>'+
+          '<button class="aw-btn" id="viewList" style="padding:0 14px;min-height:30px;font-size:.8rem;background:transparent;color:var(--aw-ink-2)">☰ List</button>'+
         '</div>'+
         '<span style="font-size:.82rem;color:var(--aw-ink-3)">'+(AW.firebaseOn?'Live':'Refreshes every 10 s')+'. Click a student to view and mark up.</span>'+
         '<button id="openBoardBtn" class="aw-btn aw-btn-primary" style="margin-left:auto;padding:5px 14px;font-size:.8rem" title="Look at a board of this class (view only); close it to go back to observing">🖥 Open board</button>'+
@@ -1184,10 +1184,10 @@ function showLive(){
       });
     };
     function setView(v){ liveView=v;
-      document.getElementById('viewGrid').style.background=v==='grid'?'var(--aw-primary)':'';
-      document.getElementById('viewGrid').style.color=v==='grid'?'#fff':'';
-      document.getElementById('viewList').style.background=v==='list'?'var(--aw-primary)':'';
-      document.getElementById('viewList').style.color=v==='list'?'#fff':'';
+      document.getElementById('viewGrid').style.background=v==='grid'?'var(--aw-primary)':'transparent';
+      document.getElementById('viewGrid').style.color=v==='grid'?'#fff':'var(--aw-ink-2)';
+      document.getElementById('viewList').style.background=v==='list'?'var(--aw-primary)':'transparent';
+      document.getElementById('viewList').style.color=v==='list'?'#fff':'var(--aw-ink-2)';
       renderLive();
     }
     document.getElementById('viewGrid').onclick=function(){setView('grid');};
