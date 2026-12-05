@@ -133,9 +133,12 @@
   .p-pop:after{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:var(--aw-primary-dk)}
   .aw-rev-bg{position:fixed;inset:0;background:rgba(30,33,66,.45);z-index:600;display:none;align-items:flex-start;justify-content:center;padding:30px 20px;overflow-y:auto}
   .aw-rev-bg.show{display:flex}
-  .aw-rev-x{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:620;width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:var(--aw-ink);font-size:1.7rem;line-height:1;cursor:pointer;box-shadow:var(--aw-shadow);display:none}
-  .aw-rev-bg.show .aw-rev-x{display:block}
-  @media (max-width:700px){ .aw-rev-bg{padding:64px 10px 20px} .aw-rev-modal{padding:20px 16px} }
+  .aw-rev-wrap{position:relative;width:100%;max-width:720px}
+  .aw-rev-xw{position:sticky;top:10px;height:0;z-index:620;text-align:right}
+  .aw-rev-x{position:relative;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:none;background:var(--aw-surface-2);color:var(--aw-ink);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:var(--aw-shadow-sm)}
+  .aw-rev-x:hover{background:var(--aw-primary-lt)}
+  .aw-rev-modal{position:relative}
+  @media (max-width:700px){ .aw-rev-bg{padding:20px 10px} .aw-rev-modal{padding:20px 16px} }
   .aw-rev-modal{background:#fff;border-radius:24px;width:100%;max-width:720px;box-shadow:var(--aw-shadow-lg);padding:28px}
   .aw-rev-modal .rv-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
   .aw-rev-modal .rv-band{flex:0 0 72px;width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#5661E0,#7C84EE);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(86,97,224,.28)}
@@ -153,7 +156,7 @@
 </head>
 <body>
 <div id="app"></div>
-<div class="aw-rev-bg" id="reviewModal"><button type="button" class="aw-rev-x" id="reviewX" aria-label="Close" onclick="closeReview()">×</button><div class="aw-rev-modal" id="reviewModalBody"></div></div>
+<div class="aw-rev-bg" id="reviewModal"><div class="aw-rev-wrap"><div class="aw-rev-xw"><button type="button" class="aw-rev-x" id="reviewX" aria-label="Close" onclick="closeReview()">×</button></div><div class="aw-rev-modal" id="reviewModalBody"></div></div></div>
 <div class="aw-rev-bg" id="discussModal"><div class="aw-rev-modal dm-body" style="max-width:480px"></div></div>
 
 <script src="aw-common.js"></script>
