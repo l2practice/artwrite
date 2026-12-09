@@ -39,6 +39,10 @@ service cloud.firestore {
       allow update: if owns(resource.data) && unchanged('teacherUid');
       allow delete: if false;
     }
+    // A teacher's own settings (address of their AI-detection server). Nobody else reads or writes it.
+    match /teacherSettings/{uid} {
+      allow read, write: if isMe(uid) && isTeacher();
+    }
     // Library: a copy of the library Sheet written by Apps Script (fbLibrarySync).
     // Everyone signed in reads it; the access rules with Student IDs are teachers' only.
     match /library/{id} {

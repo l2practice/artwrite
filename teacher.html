@@ -2800,6 +2800,20 @@ function saveResRow(row, key, notes, btn){
    Settings. It is an indicator, never proof: its authors say it must not decide about individuals. */
 var AI_DET_KEY='aw_ai_detector_url';
 function aiDetUrl(){ try{ return (localStorage.getItem(AI_DET_KEY)||'').trim().replace(/\/+$/,''); }catch(e){ return ''; } }
+/* The address also lives on the teacher's account (teacherSettings/{uid}) so a new device picks it up.
+   localStorage stays the fast copy. Resolves true when this device's copy changed. */
+function aiDetSync(){
+  return AW.api('teacher.getAiServer',{}).then(function(res){
+    if(!res||!res.success) return false;
+    var remote=((res.data&&res.data.url)||'').trim().replace(/\/+$/,''), local=aiDetUrl();
+    if(remote && remote!==local){ try{ localStorage.setItem(AI_DET_KEY,remote); }catch(e){} return true; }
+    if(!remote && local) AW.api('teacher.setAiServer',{url:local});   // this device had one first: put it on the account
+    return false;
+  }).catch(function(){ return false; });
+}
+function aiDetPush(url){
+  return AW.api('teacher.setAiServer',{url:url}).then(function(res){ return !!(res&&res.success); }).catch(function(){ return false; });
+}
 function aiDetBand(p){   // p = probability of AI, 0..1
   if(p>=0.7) return {c:'#B42318', t:'Likely AI'};
   if(p>=0.4) return {c:'#9A6700', t:'Unclear'};
@@ -2858,6 +2872,7 @@ window.runAiDetect=function(i){
   var text=(window._rvEssays||{})[i]; if(!box) return;
   if(!text){ AW.toast('Bài viết chưa tải xong hoặc không có nội dung.','warn'); return; }
   if(!aiDetUrl()){
+    aiDetSync().then(function(ch){ if(ch) window.runAiDetect(i); });
     box.innerHTML='<div class="aidet-warn">Chưa cài địa chỉ máy chủ AI detection. Vào <b>Settings → AI detection server</b> để nhập (hướng dẫn nằm ở đó).</div>'; return;
   }
   if(btn) btn.disabled=true;
@@ -3932,7 +3947,7 @@ function showSettings(){
         '<h3 style="margin:0">AI detection server</h3>'+
         '<div id="adStatus">'+(aiDetUrl()?'<span style="color:var(--aw-writing);font-weight:700;font-size:.82rem">✓ Đã cài</span>':'<span style="color:var(--aw-ink-3);font-size:.82rem">Chưa cài</span>')+'</div>'+
       '</div>'+
-      '<p style="color:var(--aw-ink-2);font-size:.88rem;margin:0 0 12px">Địa chỉ máy chủ <b>DetectorScope</b> (Google DeepMind, mã nguồn mở) do bạn tự chạy. Nút <b>🔎 AI detect</b> trong bài Homework sẽ gửi bài viết thẳng tới máy chủ này. Địa chỉ lưu trên thiết bị này.</p>'+
+      '<p style="color:var(--aw-ink-2);font-size:.88rem;margin:0 0 12px">Địa chỉ máy chủ <b>DetectorScope</b> (Google DeepMind, mã nguồn mở) do bạn tự chạy. Nút <b>🔎 AI detect</b> trong bài Homework sẽ gửi bài viết thẳng tới máy chủ này. Địa chỉ lưu theo tài khoản giáo viên, máy nào đăng nhập cũng dùng được.</p>'+
       '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">'+
         '<input class="aw-input" id="adIn" name="ai_server_url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://mac-mini-m4.xxxx.ts.net" value="'+AW.esc(aiDetUrl())+'" style="flex:1;min-width:220px">'+
         '<button class="aw-btn aw-btn-primary" id="adSave" style="padding:9px 18px">Save</button>'+
@@ -4011,14 +4026,17 @@ function showSettings(){
 
   // AI detection server
   var adIn=document.getElementById('adIn');
+  if(!window._aiDetSynced){ window._aiDetSynced=true; aiDetSync().then(function(ch){ if(ch) showSettings(); }); }
   document.getElementById('adSave').onclick=function(){
     var v=adIn.value.trim().replace(/\/+$/,'');
     if(!/^https?:\/\/[^\s]+$/i.test(v)){ AW.toast('Nhập địa chỉ bắt đầu bằng https://','warn'); return; }
     try{ localStorage.setItem(AI_DET_KEY,v); }catch(e){}
-    AW.toast('Đã lưu ✓','ok'); showSettings();
+    aiDetPush(v).then(function(okAcc){
+      AW.toast(okAcc?'Đã lưu vào tài khoản ✓':'Đã lưu trên máy này. Chưa lưu được vào tài khoản (cần cập nhật Firestore rules).',okAcc?'ok':'warn'); showSettings();
+    });
   };
   var adClear=document.getElementById('adClear');
-  if(adClear) adClear.onclick=function(){ try{ localStorage.removeItem(AI_DET_KEY); }catch(e){} AW.toast('Đã xoá.','ok'); showSettings(); };
+  if(adClear) adClear.onclick=function(){ try{ localStorage.removeItem(AI_DET_KEY); }catch(e){} aiDetPush('').then(function(){ AW.toast('Đã xoá.','ok'); showSettings(); }); };
   document.getElementById('adTest').onclick=function(){
     var r=document.getElementById('adTestResult'), v=adIn.value.trim().replace(/\/+$/,'');
     if(!v){ r.innerHTML='<span style="color:var(--aw-danger)">Nhập địa chỉ trước.</span>'; return; }

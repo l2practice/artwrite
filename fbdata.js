@@ -292,6 +292,20 @@ async function getRoster(p) {
   return ok(rows.map(s => ({ studentId: s.studentId, name: s.name, email: s.email || '', phone: s.phone || '',
                              birthdate: s.birthdate || '' })));
 }
+// The teacher's AI-detection server address, kept on the account so every device they sign in on has it.
+async function aiServerGet() {
+  const t = await teacher();
+  const d = await fs.doc('teacherSettings/' + t.uid).get();
+  return ok({ url: d.exists ? str(d.data().aiServerUrl) : '' });
+}
+async function aiServerSet(p) {
+  const t = await teacher();
+  const url = str(p.url).trim().replace(/\/+$/, '');
+  if (url && !/^https?:\/\/[^\s]+$/i.test(url)) return fail('Invalid address.');
+  await fs.doc('teacherSettings/' + t.uid).set({ aiServerUrl: url.slice(0, 300), updatedAt: Date.now() }, { merge: true });
+  return ok();
+}
+
 async function archiveStudent(p) {
   if (!p.studentId) return fail('Missing studentId.');
   const t = await teacher();
@@ -1208,6 +1222,7 @@ const ACTIONS = {
   'class.create': classCreate, 'class.list': classList, 'class.get': classGet, 'class.roster': getRoster,
   'class.archive': classArchive, 'class.setAiEnabled': classSetAiEnabled, 'class.listArchived': classListArchived,
   'student.archive': archiveStudent,
+  'teacher.getAiServer': aiServerGet, 'teacher.setAiServer': aiServerSet,
   'write.saveResult': saveResult, 'write.getAssignments': getAssignments, 'write.getPrompt': getPrompt,
   'write.getLibrary': getLibrary,
   'notes.get': notesGet, 'notes.save': notesSave,
