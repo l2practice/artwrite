@@ -2795,47 +2795,61 @@ function saveResRow(row, key, notes, btn){
 }
 // view essays + feedback. writeIdx: specific attempt index, or -1/undefined = all
 /*──────── AI detection (homework) ────────
-   The teacher's own SlopTotal server (open source, MIT) scores the essay; the browser
-   talks to it directly, so the essay goes nowhere else. The address is set in Settings.
-   It is an indicator, never proof: see the notice in the card. */
+   The teacher's own DetectorScope server (Google DeepMind + UPenn, open source) scores the essay and
+   says which phrases pushed it towards "AI"; the browser talks to it directly. The address is set in
+   Settings. It is an indicator, never proof: its authors say it must not decide about individuals. */
 var AI_DET_KEY='aw_ai_detector_url';
 function aiDetUrl(){ try{ return (localStorage.getItem(AI_DET_KEY)||'').trim().replace(/\/+$/,''); }catch(e){ return ''; } }
-function aiDetBand(score){
-  if(score>=55) return {c:'#B42318', bg:'#FDECEA', t:'Likely AI'};
-  if(score>=45) return {c:'#9A6700', bg:'#FFF3D6', t:'Suspicious'};
-  if(score>=25) return {c:'#3774BD', bg:'#E3EDF8', t:'Low risk'};
-  return {c:'#16825B', bg:'#DDF3EA', t:'Looks human-written'};
+function aiDetBand(p){   // p = probability of AI, 0..1
+  if(p>=0.7) return {c:'#B42318', t:'Likely AI'};
+  if(p>=0.4) return {c:'#9A6700', t:'Unclear'};
+  return {c:'#16825B', t:'Looks human-written'};
 }
 function aiDetCall(text){
   var base=aiDetUrl();
   if(!base) return Promise.reject({code:'nourl'});
-  var ctl=('AbortController' in window)?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); }, 150000);
+  var ctl=('AbortController' in window)?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); }, 240000);
   return fetch(base+'/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text}),signal:ctl?ctl.signal:undefined})
     .then(function(r){ clearTimeout(to); if(!r.ok) return r.text().then(function(t){ throw {code:'http',status:r.status,msg:t.slice(0,200)}; }); return r.json(); })
     .catch(function(e){ clearTimeout(to); if(e&&e.code) throw e; throw {code:(e&&e.name==='AbortError')?'timeout':'net',msg:String(e&&e.message||e)}; });
 }
-function aiDetCardHtml(rep, meta){
-  var sc=Math.round(rep.overall_score||0), b=aiDetBand(sc), eng=(rep.engine_results||[]).slice().sort(function(a,b){return b.score-a.score;});
-  var short=(rep.word_count||0)<80, lang=rep.language_support&&rep.language_support!=='supported';
-  var rows=eng.slice(0,6).map(function(e){
-    var pc=Math.round(e.score*100);
-    return '<div class="aidet-eng" title="'+AW.esc(e.details||'')+'"><span>'+AW.esc(e.engine_name)+'</span><i><em style="width:'+pc+'%;background:'+(pc>=65?'#B42318':pc>=40?'#C58A00':'#16825B')+'"></em></i><b>'+pc+'%</b></div>';
+/* the essay with the phrases that pushed the detector towards "AI" shaded */
+function aiDetMarked(rep){
+  var tk=rep.tokens||[], sc=rep.token_scores||[], mx=0, i;
+  for(i=0;i<sc.length;i++) if(sc[i]>mx) mx=sc[i];
+  if(!mx) return AW.esc(tk.join(''));
+  return tk.map(function(t,i){
+    var v=sc[i]/mx;
+    if(v<0.12) return AW.esc(t);
+    return '<mark class="aidet-mk" style="background:rgba(197,138,0,'+(0.18+0.5*Math.min(1,v)).toFixed(2)+')">'+AW.esc(t)+'</mark>';
   }).join('');
+}
+function aiDetCardHtml(rep, meta){
+  var p=rep.p_ai||0, pc=Math.round(p*100), b=aiDetBand(p), feats=rep.features||[];
+  var pos=feats.filter(function(f){return f.importance>=0.01;}).slice(0,5), neg=feats.filter(function(f){return f.importance<=-0.01;}).slice(-3).reverse();
+  var mxi=Math.max.apply(null,feats.map(function(f){return Math.abs(f.importance);}).concat([0.01]));
+  function row(f){
+    var good=f.importance<0, w=Math.round(Math.abs(f.importance)/mxi*100);
+    return '<div class="aidet-eng"><span title="'+AW.esc(f.description)+'">'+AW.esc(f.description)+'</span><i><em style="width:'+w+'%;background:'+(good?'#16825B':'#B25640')+'"></em></i><b style="color:'+(good?'#16825B':'#B25640')+'">'+(good?'−':'+')+Math.abs(f.importance).toFixed(2)+'</b></div>';
+  }
+  var short=(rep.words||0)<80;
   return '<div class="aidet">'+
     '<div class="aidet-head"><span class="aidet-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M12 8.5l1.2 2.3 2.3 1.2-2.3 1.2L12 15.5l-1.2-2.3L8.5 12l2.3-1.2z"/></svg></span><b>AI detection</b></div>'+
     '<div class="aidet-body">'+
-      '<div class="aidet-score" style="color:'+b.c+'"><span class="aidet-num">'+sc+'</span><small>/100</small><div class="aidet-cap">AI score — higher means more AI-like</div></div>'+
+      '<div class="aidet-score" style="color:'+b.c+'"><span class="aidet-num">'+pc+'</span><small>%</small><div class="aidet-cap">chance the detector assigns to &ldquo;written by AI&rdquo;</div></div>'+
       '<div class="aidet-leg">'+
         '<div><span>Verdict</span><b><i class="aidet-dot" style="background:'+b.c+'"></i>'+AW.esc(b.t)+'</b></div>'+
-        '<div><span>Detectors flagging AI</span><b>'+(rep.engines_flagged||0)+' of '+(rep.engines_total||eng.length)+'</b></div>'+
-        '<div><span>Words checked</span><b>'+(rep.word_count||'—')+'</b></div>'+
+        '<div><span>Signals for AI / for human</span><b>'+feats.filter(function(f){return f.importance>0;}).length+' / '+feats.filter(function(f){return f.importance<0;}).length+'</b></div>'+
+        '<div><span>Words checked</span><b>'+(rep.words||'—')+'</b></div>'+
       '</div>'+
     '</div>'+
-    (short?'<div class="aidet-warn">⚠ Bài ngắn (dưới 80 từ): điểm chỉ là tín hiệu rất yếu.</div>':'')+
-    (lang?'<div class="aidet-warn">⚠ Ngôn ngữ bài viết chưa được công cụ hỗ trợ đầy đủ ('+AW.esc(rep.language||'')+').</div>':'')+
-    (rows?'<details class="aidet-more"><summary>Điểm từng bộ phát hiện</summary>'+rows+'</details>':'')+
-    '<p class="aidet-note"><b>Chỉ là dấu hiệu tham khảo, không phải bằng chứng.</b> Công cụ này đo trên bài viết thật của người học tiếng Anh (TOEFL) và vẫn gắn nhầm khoảng 15% bài do người thật viết là &ldquo;Likely AI&rdquo;; bài đã qua công cụ &ldquo;humanizer&rdquo; chỉ bị phát hiện khoảng một nửa. Hãy đối chiếu với bản nháp, lịch sử bài và trao đổi trực tiếp với sinh viên trước khi kết luận.</p>'+
-    '<div class="aidet-foot"><button type="button" class="aw-btn aw-btn-ghost" data-aidet-dl="1">⤓ Download report</button><span>Model: SlopTotal · '+(meta&&meta.time?AW.esc(meta.time):'')+'</span></div>'+
+    (short?'<div class="aidet-warn">⚠ Bài ngắn (dưới 80 từ): kết quả chỉ là tín hiệu rất yếu.</div>':'')+
+    '<details class="aidet-more" open><summary>Cụm từ khiến máy nghi là AI (tô vàng)</summary><div class="aidet-essay">'+aiDetMarked(rep)+'</div></details>'+
+    ((pos.length||neg.length)?'<details class="aidet-more"><summary>Các dấu hiệu máy dựa vào</summary>'+
+      (pos.length?'<div class="aidet-sub">Nghiêng về AI</div>'+pos.map(row).join(''):'')+
+      (neg.length?'<div class="aidet-sub">Nghiêng về người viết</div>'+neg.map(row).join(''):'')+'</details>':'')+
+    '<p class="aidet-note"><b>Chỉ là dấu hiệu tham khảo, không phải bằng chứng.</b> Chính nhóm tác giả công cụ này ghi: nó là sản phẩm nghiên cứu, sai cả với bài do người thật viết, độ chính xác ngoài các lĩnh vực nó được huấn luyện chưa được chứng minh, và <b>không được dùng làm căn cứ quyết định về từng cá nhân (ví dụ liêm chính học thuật)</b>. Bài của người học tiếng Anh dễ bị nghi nhầm hơn. Hãy đối chiếu với bản nháp, lịch sử bài và trao đổi trực tiếp với sinh viên.</p>'+
+    '<div class="aidet-foot"><button type="button" class="aw-btn aw-btn-ghost" data-aidet-dl="1">⤓ Download report</button><span>'+AW.esc(rep.model||'DetectorScope')+' · '+(meta&&meta.time?AW.esc(meta.time):'')+'</span></div>'+
   '</div>';
 }
 window._aiDet={};
@@ -2847,7 +2861,7 @@ window.runAiDetect=function(i){
     box.innerHTML='<div class="aidet-warn">Chưa cài địa chỉ máy chủ AI detection. Vào <b>Settings → AI detection server</b> để nhập (hướng dẫn nằm ở đó).</div>'; return;
   }
   if(btn) btn.disabled=true;
-  box.innerHTML='<div class="aidet-wait"><span class="aw-spin aw-spin-dark"></span> Đang phân tích… (2–8 giây; nếu máy chủ đang “ngủ” có thể mất vài phút lần đầu)</div>';
+  box.innerHTML='<div class="aidet-wait"><span class="aw-spin aw-spin-dark"></span> Đang phân tích… (khoảng 10–40 giây; nếu máy chủ đang “ngủ” có thể mất vài phút lần đầu)</div>';
   var tok=window._rvTok;
   aiDetCall(text).then(function(rep){
     if(tok!==window._rvTok) return;
@@ -2857,7 +2871,7 @@ window.runAiDetect=function(i){
     var dl=box.querySelector('[data-aidet-dl]'); if(dl) dl.onclick=function(){ aiDetDownload(i); };
   }).catch(function(e){
     var m = e.code==='nourl' ? 'Chưa cài địa chỉ máy chủ.' :
-            e.code==='timeout' ? 'Máy chủ không trả lời (quá 150 giây). Có thể đang khởi động — thử lại sau ít phút.' :
+            e.code==='timeout' ? 'Máy chủ không trả lời (quá 4 phút). Có thể đang khởi động — thử lại sau ít phút.' :
             e.code==='http' ? 'Máy chủ báo lỗi '+e.status+(e.msg?': '+AW.esc(e.msg):'') :
             'Không kết nối được máy chủ AI detection. Kiểm tra địa chỉ trong Settings, và máy chủ phải cho phép trang này (CORS).';
     box.innerHTML='<div class="aidet-warn">⚠ '+m+'</div>';
@@ -2865,14 +2879,15 @@ window.runAiDetect=function(i){
 };
 function aiDetDownload(i){
   var d=window._aiDet[i]; if(!d) return;
-  var r=d.rep, b=aiDetBand(Math.round(r.overall_score||0));
-  var html='<!doctype html><meta charset="utf-8"><title>AI detection report</title><body style="font-family:system-ui;max-width:680px;margin:30px auto;line-height:1.55">'+
+  var r=d.rep, b=aiDetBand(r.p_ai||0);
+  var html='<!doctype html><meta charset="utf-8"><title>AI detection report</title><body style="font-family:system-ui;max-width:720px;margin:30px auto;line-height:1.55">'+
     '<h2>AI detection report</h2><p><b>'+AW.esc(d.who)+'</b> — '+AW.esc(d.topic)+' (attempt '+d.attempt+')<br>'+AW.esc(d.meta.time)+'</p>'+
-    '<p style="font-size:2rem;margin:0"><b>'+Math.round(r.overall_score)+'</b> / 100 — '+AW.esc(b.t)+'</p>'+
-    '<p>Detectors flagging AI: '+r.engines_flagged+' of '+r.engines_total+' · Words: '+r.word_count+'</p>'+
-    '<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Detector</th><th>Score</th><th>Verdict</th></tr>'+
-      (r.engine_results||[]).map(function(e){ return '<tr><td>'+AW.esc(e.engine_name)+'</td><td>'+Math.round(e.score*100)+'%</td><td>'+AW.esc(e.verdict)+'</td></tr>'; }).join('')+'</table>'+
-    '<p style="color:#555;font-size:.9rem"><b>Indicator only, not proof.</b> Non-native English writers are flagged more often than native writers; check drafts and talk to the student before drawing a conclusion.</p>';
+    '<p style="font-size:2rem;margin:0"><b>'+Math.round((r.p_ai||0)*100)+'%</b> chance of AI — '+AW.esc(b.t)+'</p>'+
+    '<p>Words: '+r.words+' · '+AW.esc(r.model||'')+'</p>'+
+    '<h3>Essay (shaded = phrases that pushed the detector towards AI)</h3><div style="white-space:pre-wrap;border:1px solid #ddd;padding:12px;border-radius:8px">'+aiDetMarked(r)+'</div>'+
+    '<h3>Signals</h3><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Effect</th><th>Signal</th></tr>'+
+      (r.features||[]).map(function(f){ return '<tr><td>'+(f.importance>0?'+':'−')+Math.abs(f.importance).toFixed(2)+'</td><td>'+AW.esc(f.description)+'</td></tr>'; }).join('')+'</table>'+
+    '<p style="color:#555;font-size:.9rem"><b>Indicator only, not proof.</b> The tool\'s authors state it makes mistakes on human-written text and must not be used as the basis for decisions about individuals such as academic integrity.</p>';
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   a.download='ai-detection-'+(d.who||'student').replace(/[^\w-]+/g,'_')+'-attempt'+d.attempt+'.html'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
@@ -3917,14 +3932,14 @@ function showSettings(){
         '<h3 style="margin:0">AI detection server</h3>'+
         '<div id="adStatus">'+(aiDetUrl()?'<span style="color:var(--aw-writing);font-weight:700;font-size:.82rem">✓ Đã cài</span>':'<span style="color:var(--aw-ink-3);font-size:.82rem">Chưa cài</span>')+'</div>'+
       '</div>'+
-      '<p style="color:var(--aw-ink-2);font-size:.88rem;margin:0 0 12px">Địa chỉ máy chủ <b>SlopTotal</b> (mã nguồn mở, MIT) do bạn tự chạy. Nút <b>🔎 AI detect</b> trong bài Homework sẽ gửi bài viết thẳng tới máy chủ này. Địa chỉ lưu trên thiết bị này.</p>'+
+      '<p style="color:var(--aw-ink-2);font-size:.88rem;margin:0 0 12px">Địa chỉ máy chủ <b>DetectorScope</b> (Google DeepMind, mã nguồn mở) do bạn tự chạy. Nút <b>🔎 AI detect</b> trong bài Homework sẽ gửi bài viết thẳng tới máy chủ này. Địa chỉ lưu trên thiết bị này.</p>'+
       '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">'+
         '<input class="aw-input" id="adIn" type="url" autocomplete="off" placeholder="https://tên-của-bạn-sloptotal.hf.space" value="'+AW.esc(aiDetUrl())+'" style="flex:1;min-width:220px">'+
         '<button class="aw-btn aw-btn-primary" id="adSave" style="padding:9px 18px">Save</button>'+
         (aiDetUrl()?'<button class="aw-btn aw-btn-ghost" id="adClear" style="padding:9px 14px">Remove</button>':'')+
       '</div>'+
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="aw-btn aw-btn-ghost" id="adTest" style="padding:7px 14px;font-size:.82rem">🔍 Test connection</button><span id="adTestResult" style="font-size:.82rem"></span></div>'+
-      '<p style="margin:10px 0 0;font-size:.78rem;color:var(--aw-ink-3)">Cần máy chủ có khoảng 12 GB RAM. Hướng dẫn tạo miễn phí trên Hugging Face Spaces nằm trong thư mục <code>ai-detector-space/</code> của repo. Kết quả chỉ là dấu hiệu tham khảo.</p>'+
+      '<p style="margin:10px 0 0;font-size:.78rem;color:var(--aw-ink-3)">Chạy được trên Hugging Face Space miễn phí (CPU 16 GB). Hướng dẫn nằm trong thư mục <code>ai-detector-space/</code> của repo (file HUONG-DAN.md). Kết quả chỉ là dấu hiệu tham khảo.</p>'+
     '</div>'+
     /* ── Account ── */
     '<div class="aw-card" style="padding:24px;max-width:600px;margin-bottom:16px">'+
@@ -4009,7 +4024,7 @@ function showSettings(){
     if(!v){ r.innerHTML='<span style="color:var(--aw-danger)">Nhập địa chỉ trước.</span>'; return; }
     r.innerHTML='<span class="aw-spin aw-spin-dark"></span>';
     fetch(v+'/health').then(function(x){ return x.json(); }).then(function(j){
-      r.innerHTML=(j&&j.status==='healthy')?'<span style="color:var(--aw-writing);font-weight:700">✓ Máy chủ hoạt động</span>':'<span style="color:var(--aw-danger)">Máy chủ trả lời lạ: '+AW.esc(JSON.stringify(j).slice(0,80))+'</span>';
+      r.innerHTML=(j&&j.status==='healthy')?'<span style="color:var(--aw-writing);font-weight:700">✓ Máy chủ hoạt động</span>':(j&&j.status==='loading')?'<span style="color:var(--aw-ink-3)">Máy chủ đang tải mô hình, thử lại sau 1–2 phút.</span>':'<span style="color:var(--aw-danger)">Máy chủ báo: '+AW.esc(JSON.stringify(j).slice(0,120))+'</span>';
     }).catch(function(){ r.innerHTML='<span style="color:var(--aw-danger)">Không kết nối được (sai địa chỉ, máy chủ đang khởi động, hoặc chưa cho phép trang này — CORS).</span>'; });
   };
 

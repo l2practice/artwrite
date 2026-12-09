@@ -1,12 +1,13 @@
 ---
-title: SlopTotal AI detector
+title: ArticuWrite AI detector
 emoji: 🔎
 colorFrom: blue
 colorTo: indigo
 sdk: docker
-app_port: 8000
+app_port: 7860
 pinned: false
 ---
 
 Máy chủ phát hiện văn bản do AI viết cho ArticuWrite (nút **AI detect** trong bài Homework).
-Chạy [SlopTotal](https://github.com/pablocaeg/sloptotal) (MIT) — hai file `README.md` và `Dockerfile` này là toàn bộ Space.
+Bọc [DetectorScope](https://github.com/google-deepmind/detectorscope) (Google DeepMind, Apache-2.0).
+Ba file `README.md`, `Dockerfile`, `app.py` này là toàn bộ Space.
