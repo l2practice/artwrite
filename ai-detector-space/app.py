@@ -106,12 +106,20 @@ def analyze(req: Req):
 
 
 # ── landing page + entry point (what a Gradio Space runs) ──
-import gradio as gr  # noqa: E402
+try:  # Gradio is only needed on a Hugging Face Space; on your own machine a plain page is enough
+    import gradio as gr  # noqa: E402
 
-with gr.Blocks(title="ArticuWrite AI detector") as _page:
-    gr.Markdown("### ArticuWrite AI detector\nThis Space only serves the API used by ArticuWrite "
-                "(`/health`, `POST /api/analyze`). Model: DetectorScope (Google DeepMind, Apache-2.0).")
-app = gr.mount_gradio_app(app, _page, path="/")
+    with gr.Blocks(title="ArticuWrite AI detector") as _page:
+        gr.Markdown("### ArticuWrite AI detector\nThis Space only serves the API used by ArticuWrite "
+                    "(`/health`, `POST /api/analyze`). Model: DetectorScope (Google DeepMind, Apache-2.0).")
+    app = gr.mount_gradio_app(app, _page, path="/")
+except ImportError:
+    from fastapi.responses import HTMLResponse
+
+    @app.get("/", response_class=HTMLResponse)
+    def _home():
+        return ("<h3>ArticuWrite AI detector</h3><p>API for ArticuWrite: <code>/health</code>, "
+                "<code>POST /api/analyze</code>. Model: DetectorScope (Google DeepMind, Apache-2.0).</p>")
 
 if __name__ == "__main__":
     import uvicorn
