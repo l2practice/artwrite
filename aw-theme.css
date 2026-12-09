@@ -603,3 +603,30 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 #classBar .aw-select{display:block}
 #classBar .aw-tag{padding:0 14px;font-size:.78rem;white-space:nowrap;gap:.35em}
 #classBar .aw-ai-toggle{padding:0 14px}
+
+/* ── AI detection card (teacher, homework) ── */
+.aidet{margin:10px 0 14px;border:1px solid var(--aw-border);border-radius:18px;padding:14px 16px;background:var(--aw-surface)}
+.aidet-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.aidet-ic{width:34px;height:34px;border-radius:10px;background:#FFF1C7;color:#B25640;display:grid;place-items:center}
+.aidet-ic svg{width:20px;height:20px}
+.aidet-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center;border:1px solid var(--aw-border-2);border-radius:14px;padding:14px 18px;background:var(--aw-bg)}
+.aidet-num{font-size:3.2rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.aidet-score small{font-size:1rem;font-weight:700;margin-left:4px;opacity:.7}
+.aidet-cap{font-size:.74rem;color:var(--aw-ink-3);margin-top:4px;font-weight:500;max-width:150px}
+.aidet-leg{display:flex;flex-direction:column;gap:7px;font-size:.84rem}
+.aidet-leg>div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.aidet-leg span{color:var(--aw-ink-2)}
+.aidet-leg b{display:inline-flex;align-items:center;gap:7px}
+.aidet-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.aidet-warn{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#FFF3D6;color:#7A5A00;font-size:.82rem;line-height:1.45}
+.aidet-wait{margin:10px 0;color:var(--aw-ink-3);font-size:.85rem;display:flex;align-items:center;gap:8px}
+.aidet-more{margin-top:10px;font-size:.82rem}
+.aidet-more summary{cursor:pointer;color:var(--aw-primary-tx);font-weight:600}
+.aidet-eng{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 42px;gap:10px;align-items:center;margin-top:7px}
+.aidet-eng span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aidet-eng i{display:block;height:6px;background:var(--aw-border-2);border-radius:4px;overflow:hidden}
+.aidet-eng em{display:block;height:100%;border-radius:4px}
+.aidet-eng b{text-align:right;font-variant-numeric:tabular-nums}
+.aidet-note{margin:12px 0 0;font-size:.78rem;line-height:1.5;color:var(--aw-ink-2)}
+.aidet-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:.74rem;color:var(--aw-ink-3);flex-wrap:wrap}
+@media(max-width:520px){.aidet-body{grid-template-columns:1fr}}
