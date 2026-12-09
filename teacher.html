@@ -2806,11 +2806,9 @@ function aiDetSync(){
   return AW.api('teacher.getAiServer',{}).then(function(res){
     if(!res||!res.success) return false;
     var remote=((res.data&&res.data.url)||'').trim().replace(/\/+$/,''), local=aiDetUrl();
-    var ch=false, d=res.data||{};
-    if(d.hi>d.lo && d.lo>0){ var cur=aiDetThr(); if(cur.hi!==d.hi||cur.lo!==d.lo){ try{ localStorage.setItem(AI_THR_KEY,JSON.stringify({hi:d.hi,lo:d.lo})); }catch(e){} ch=true; } }
     if(remote && remote!==local){ try{ localStorage.setItem(AI_DET_KEY,remote); }catch(e){} return true; }
     if(!remote && local) AW.api('teacher.setAiServer',{url:local});   // this device had one first: put it on the account
-    return ch;
+    return false;
   }).catch(function(){ return false; });
 }
 function aiDetPush(url){
@@ -2820,27 +2818,19 @@ function aiDetPush(url){
    label it, and the page suggests where "Likely AI" should start so known human texts stay below it. */
 var _aiCal=[];
 function aiDetCalHtml(){
-  var th=aiDetThr();
-  return '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:.86rem">🧪 Thử và hiệu chỉnh ngưỡng</summary>'+
-    '<p style="margin:8px 0;font-size:.8rem;color:var(--aw-ink-3)">Dán một bài bạn biết chắc là người viết (hoặc AI viết), bấm Chạy, gắn nhãn. Với vài bài người viết, trang sẽ gợi ý ngưỡng “Likely AI” cao hơn điểm của các bài đó.</p>'+
+  return '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:.86rem">🧪 Thử công cụ (người viết vs AI viết)</summary>'+
+    '<p style="margin:8px 0;font-size:.8rem;color:var(--aw-ink-3)">Dán một bài bạn biết chắc là người viết (hoặc AI viết), bấm Chạy, gắn nhãn. Chỉ để thử và so sánh điểm giữa bài người viết và bài AI viết, không dùng để kết luận về sinh viên.</p>'+
     '<textarea class="aw-input" id="calTx" rows="5" placeholder="Dán bài viết (từ 50 ký tự)…" style="width:100%;resize:vertical"></textarea>'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><select class="aw-input" id="calLb" style="width:auto"><option value="h">Người viết</option><option value="a">AI viết</option></select>'+
     '<button class="aw-btn aw-btn-ghost" id="calRun" style="padding:7px 14px;font-size:.82rem">▶ Chạy</button><span id="calSt" style="font-size:.8rem"></span></div>'+
     '<div id="calList"></div>'+
-    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:.82rem">Likely AI từ <input class="aw-input" id="calHi" type="number" min="1" max="100" value="'+Math.round(th.hi*100)+'" style="width:72px">% · Unclear từ <input class="aw-input" id="calLo" type="number" min="0" max="99" value="'+Math.round(th.lo*100)+'" style="width:72px">% '+
-    '<button class="aw-btn aw-btn-primary" id="calSave" style="padding:7px 14px;font-size:.82rem">Lưu ngưỡng</button><button class="aw-btn aw-btn-ghost" id="calReset" style="padding:7px 12px;font-size:.82rem">Mặc định</button></div>'+
     '</details>';
 }
 function aiDetCalDraw(){
   var box=document.getElementById('calList'); if(!box) return;
-  var h=_aiCal.filter(function(r){return r.l==='h';}), sug='';
-  if(h.length>=3){ var mx=Math.max.apply(null,h.map(function(r){return r.p;})); var v=Math.min(99,Math.ceil(mx*100)+5);
-    sug='<div style="margin-top:8px;font-size:.82rem">Điểm cao nhất của '+h.length+' bài người viết: <b>'+Math.round(mx*100)+'%</b>. Gợi ý “Likely AI” từ <b>'+v+'%</b> <button class="aw-btn aw-btn-ghost" id="calApply" data-v="'+v+'" style="padding:4px 10px;font-size:.78rem">Áp dụng</button></div>'; }
-  else sug='<div style="margin-top:8px;font-size:.78rem;color:var(--aw-ink-3)">Cần ít nhất 3 bài người viết để gợi ý ngưỡng.</div>';
+  var sug='';
   box.innerHTML=(_aiCal.length?'<div class="aw-table-wrap"><table class="aw-table"><thead><tr><th>Bài</th><th>Nhãn</th><th>Từ</th><th>% AI</th></tr></thead><tbody>'+
     _aiCal.map(function(r){ return '<tr><td>'+AW.esc(r.s)+'…</td><td>'+(r.l==='h'?'Người':'AI')+'</td><td>'+r.w+'</td><td><b>'+Math.round(r.p*100)+'%</b></td></tr>'; }).join('')+'</tbody></table></div>':'')+sug;
-  var ap=document.getElementById('calApply');
-  if(ap) ap.onclick=function(){ document.getElementById('calHi').value=ap.dataset.v; document.getElementById('calSave').click(); };
 }
 function aiDetCalWire(){
   var run=document.getElementById('calRun'); if(!run) return;
@@ -2854,24 +2844,6 @@ function aiDetCalWire(){
       st.textContent=''; document.getElementById('calTx').value=''; aiDetCalDraw();
     }).catch(function(){ st.innerHTML='<span style="color:var(--aw-danger)">Không kết nối được máy chủ.</span>'; }).then(function(){ run.disabled=false; });
   };
-  document.getElementById('calSave').onclick=function(){
-    var hi=Number(document.getElementById('calHi').value)/100, lo=Number(document.getElementById('calLo').value)/100;
-    if(!(hi>lo&&lo>=0&&hi<=1)){ AW.toast('“Likely AI” phải cao hơn “Unclear”.','warn'); return; }
-    try{ localStorage.setItem(AI_THR_KEY,JSON.stringify({hi:hi,lo:lo})); }catch(e){}
-    AW.api('teacher.setAiServer',{hi:hi,lo:lo}).then(function(r){ AW.toast(r&&r.success?'Đã lưu ngưỡng ✓':'Đã lưu trên máy này (chưa lưu được vào tài khoản).',r&&r.success?'ok':'warn'); });
-  };
-  document.getElementById('calReset').onclick=function(){
-    try{ localStorage.removeItem(AI_THR_KEY); }catch(e){}
-    document.getElementById('calHi').value=70; document.getElementById('calLo').value=40; AW.toast('Đã về mặc định 70% / 40% (trên máy này).','ok');
-  };
-}
-var AI_THR_KEY='aw_ai_thr';   // {hi, lo}: where "Likely AI" and "Unclear" start (0..1), set from the teacher's own checks
-function aiDetThr(){ try{ var j=JSON.parse(localStorage.getItem(AI_THR_KEY)||'null'); if(j&&j.hi>j.lo&&j.lo>=0&&j.hi<=1) return j; }catch(e){} return {hi:0.7,lo:0.4}; }
-function aiDetBand(p){   // p = probability of AI, 0..1
-  var th=aiDetThr();
-  if(p>=th.hi) return {c:'#B42318', t:'Likely AI'};
-  if(p>=th.lo) return {c:'#9A6700', t:'Unclear'};
-  return {c:'#16825B', t:'Looks human-written'};
 }
 function aiDetCall(text){
   var base=aiDetUrl();
@@ -2893,7 +2865,7 @@ function aiDetMarked(rep){
   }).join('');
 }
 function aiDetCardHtml(rep, meta){
-  var p=rep.p_ai||0, pc=Math.round(p*100), b=aiDetBand(p), feats=rep.features||[];
+  var feats=rep.features||[];
   var pos=feats.filter(function(f){return f.importance>=0.01;}).slice(0,5), neg=feats.filter(function(f){return f.importance<=-0.01;}).slice(-3).reverse();
   var mxi=Math.max.apply(null,feats.map(function(f){return Math.abs(f.importance);}).concat([0.01]));
   function row(f){
@@ -2903,14 +2875,10 @@ function aiDetCardHtml(rep, meta){
   var short=(rep.words||0)<80;
   return '<div class="aidet">'+
     '<div class="aidet-head"><span class="aidet-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M12 8.5l1.2 2.3 2.3 1.2-2.3 1.2L12 15.5l-1.2-2.3L8.5 12l2.3-1.2z"/></svg></span><b>AI detection</b></div>'+
-    '<div class="aidet-body">'+
-      '<div class="aidet-score" style="color:'+b.c+'"><span class="aidet-num">'+pc+'</span><small>%</small><div class="aidet-cap">chance the detector assigns to &ldquo;written by AI&rdquo;</div></div>'+
-      '<div class="aidet-leg">'+
-        '<div><span>Verdict</span><b><i class="aidet-dot" style="background:'+b.c+'"></i>'+AW.esc(b.t)+'</b></div>'+
-        '<div><span>Signals for AI / for human</span><b>'+feats.filter(function(f){return f.importance>0;}).length+' / '+feats.filter(function(f){return f.importance<0;}).length+'</b></div>'+
-        '<div><span>Words checked</span><b>'+(rep.words||'—')+'</b></div>'+
-      '</div>'+
-    '</div>'+
+    '<div class="aidet-body"><div class="aidet-leg" style="width:100%">'+
+      '<div><span>Words checked</span><b>'+(rep.words||'—')+'</b></div>'+
+      '<div style="display:block;color:var(--aw-ink-2);font-size:.82rem;line-height:1.5">Công cụ này <b>không đưa ra điểm hay kết luận</b>: thử với bài người viết và bài AI viết, nó cho điểm gần như giống nhau với văn nghị luận khuôn mẫu. Hãy dùng phần tô vàng bên dưới để đọc cùng bài, rồi đối chiếu bản nháp và hỏi sinh viên.</div>'+
+    '</div></div>'+
     (short?'<div class="aidet-warn">⚠ Bài ngắn (dưới 80 từ): kết quả chỉ là tín hiệu rất yếu.</div>':'')+
     '<details class="aidet-more" open><summary>Cụm từ khiến máy nghi là AI (tô vàng)</summary><div class="aidet-essay">'+aiDetMarked(rep)+'</div></details>'+
     ((pos.length||neg.length)?'<details class="aidet-more"><summary>Các dấu hiệu máy dựa vào</summary>'+
@@ -2948,10 +2916,9 @@ window.runAiDetect=function(i){
 };
 function aiDetDownload(i){
   var d=window._aiDet[i]; if(!d) return;
-  var r=d.rep, b=aiDetBand(r.p_ai||0);
+  var r=d.rep;
   var html='<!doctype html><meta charset="utf-8"><title>AI detection report</title><body style="font-family:system-ui;max-width:720px;margin:30px auto;line-height:1.55">'+
     '<h2>AI detection report</h2><p><b>'+AW.esc(d.who)+'</b> — '+AW.esc(d.topic)+' (attempt '+d.attempt+')<br>'+AW.esc(d.meta.time)+'</p>'+
-    '<p style="font-size:2rem;margin:0"><b>'+Math.round((r.p_ai||0)*100)+'%</b> chance of AI — '+AW.esc(b.t)+'</p>'+
     '<p>Words: '+r.words+' · '+AW.esc(r.model||'')+'</p>'+
     '<h3>Essay (shaded = phrases that pushed the detector towards AI)</h3><div style="white-space:pre-wrap;border:1px solid #ddd;padding:12px;border-radius:8px">'+aiDetMarked(r)+'</div>'+
     '<h3>Signals</h3><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Effect</th><th>Signal</th></tr>'+
