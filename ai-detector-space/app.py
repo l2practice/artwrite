@@ -36,6 +36,9 @@ def _load():
                 from detectorscope import AuditableDetector
                 _detector = AuditableDetector.from_pretrained(MODEL_ID)
                 _detector.eval()
+                # one real pass now, so "healthy" means ready: the weights are read from disk lazily,
+                # and the first essay should not be the one that waits for that
+                _detector("Warming up the detector with a short sentence so that the first real essay is quick to score.")
                 _state["status"] = "healthy"
             except Exception as e:                        # shown by /health so the teacher can see why
                 _state.update(status="error", error=str(e)[:300])
