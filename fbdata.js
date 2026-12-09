@@ -296,13 +296,23 @@ async function getRoster(p) {
 async function aiServerGet() {
   const t = await teacher();
   const d = await fs.doc('teacherSettings/' + t.uid).get();
-  return ok({ url: d.exists ? str(d.data().aiServerUrl) : '' });
+  const v = d.exists ? d.data() : {};
+  return ok({ url: str(v.aiServerUrl), hi: Number(v.aiHi) || 0, lo: Number(v.aiLo) || 0 });
 }
 async function aiServerSet(p) {
   const t = await teacher();
-  const url = str(p.url).trim().replace(/\/+$/, '');
-  if (url && !/^https?:\/\/[^\s]+$/i.test(url)) return fail('Invalid address.');
-  await fs.doc('teacherSettings/' + t.uid).set({ aiServerUrl: url.slice(0, 300), updatedAt: Date.now() }, { merge: true });
+  const upd = { updatedAt: Date.now() };
+  if (p.url !== undefined) {
+    const url = str(p.url).trim().replace(/\/+$/, '');
+    if (url && !/^https?:\/\/[^\s]+$/i.test(url)) return fail('Invalid address.');
+    upd.aiServerUrl = url.slice(0, 300);
+  }
+  if (p.hi !== undefined || p.lo !== undefined) {
+    const hi = Number(p.hi), lo = Number(p.lo);
+    if (!(hi > lo && lo >= 0 && hi <= 1)) return fail('Invalid thresholds.');
+    upd.aiHi = hi; upd.aiLo = lo;
+  }
+  await fs.doc('teacherSettings/' + t.uid).set(upd, { merge: true });
   return ok();
 }
 
