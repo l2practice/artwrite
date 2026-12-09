@@ -1,6 +1,9 @@
 """ArticuWrite AI-detection server: a thin web wrapper around DetectorScope
 (https://github.com/google-deepmind/detectorscope, Apache-2.0).
 
+Runs on a Hugging Face "Gradio" Space (the Docker SDK is paid): the Space starts `python app.py`,
+which serves this FastAPI app on port 7860 with a small Gradio landing page mounted at "/".
+
 POST /api/analyze  {"text": "...", "tau": 0.85?}  ->  p_ai, label, the features behind the
 decision (each with a plain-language description) and a per-token "AI phrase" strength
 the teacher's page uses to highlight the essay.
@@ -33,6 +36,9 @@ def _load():
                 from detectorscope import AuditableDetector
                 _detector = AuditableDetector.from_pretrained(MODEL_ID)
                 _detector.eval()
+                # one real pass now, so "healthy" means ready: the weights are read from disk lazily,
+                # and the first essay should not be the one that waits for that
+                _detector("Warming up the detector with a short sentence so that the first real essay is quick to score.")
                 _state["status"] = "healthy"
             except Exception as e:                        # shown by /health so the teacher can see why
                 _state.update(status="error", error=str(e)[:300])
@@ -97,3 +103,16 @@ def analyze(req: Req):
         "features": feats[:40],
         "model": "DetectorScope (Gemma-2-2b + sparse autoencoders)",
     }
+
+
+# ── landing page + entry point (what a Gradio Space runs) ──
+import gradio as gr  # noqa: E402
+
+with gr.Blocks(title="ArticuWrite AI detector") as _page:
+    gr.Markdown("### ArticuWrite AI detector\nThis Space only serves the API used by ArticuWrite "
+                "(`/health`, `POST /api/analyze`). Model: DetectorScope (Google DeepMind, Apache-2.0).")
+app = gr.mount_gradio_app(app, _page, path="/")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "7860")))
