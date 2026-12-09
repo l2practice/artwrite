@@ -3934,12 +3934,12 @@ function showSettings(){
       '</div>'+
       '<p style="color:var(--aw-ink-2);font-size:.88rem;margin:0 0 12px">Địa chỉ máy chủ <b>DetectorScope</b> (Google DeepMind, mã nguồn mở) do bạn tự chạy. Nút <b>🔎 AI detect</b> trong bài Homework sẽ gửi bài viết thẳng tới máy chủ này. Địa chỉ lưu trên thiết bị này.</p>'+
       '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">'+
-        '<input class="aw-input" id="adIn" type="url" autocomplete="off" placeholder="https://tên-của-bạn-sloptotal.hf.space" value="'+AW.esc(aiDetUrl())+'" style="flex:1;min-width:220px">'+
+        '<input class="aw-input" id="adIn" name="ai_server_url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://mac-mini-m4.xxxx.ts.net" value="'+AW.esc(aiDetUrl())+'" style="flex:1;min-width:220px">'+
         '<button class="aw-btn aw-btn-primary" id="adSave" style="padding:9px 18px">Save</button>'+
         (aiDetUrl()?'<button class="aw-btn aw-btn-ghost" id="adClear" style="padding:9px 14px">Remove</button>':'')+
       '</div>'+
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="aw-btn aw-btn-ghost" id="adTest" style="padding:7px 14px;font-size:.82rem">🔍 Test connection</button><span id="adTestResult" style="font-size:.82rem"></span></div>'+
-      '<p style="margin:10px 0 0;font-size:.78rem;color:var(--aw-ink-3)">Chạy được trên Hugging Face Space miễn phí (CPU 16 GB). Hướng dẫn nằm trong thư mục <code>ai-detector-space/</code> của repo (file HUONG-DAN.md). Kết quả chỉ là dấu hiệu tham khảo.</p>'+
+      '<p style="margin:10px 0 0;font-size:.78rem;color:var(--aw-ink-3)">Chạy trên Mac của bạn (HUONG-DAN-MAC.md) hoặc Hugging Face Space (HUONG-DAN.md), trong thư mục <code>ai-detector-space/</code> của repo. Kết quả chỉ là dấu hiệu tham khảo.</p>'+
     '</div>'+
     /* ── Account ── */
     '<div class="aw-card" style="padding:24px;max-width:600px;margin-bottom:16px">'+
