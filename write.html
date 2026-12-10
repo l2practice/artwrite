@@ -571,7 +571,26 @@ function insertPlain(text){
     r.setStartAfter(tn); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
   }
 }
-if (window.AWProc) AWProc.init(editor, 'aw_proc_' + MODE + '_' + TOPIC_ID);
+if (window.AWProc) AWProc.init(editor, 'aw_proc_' + MODE + '_' + TOPIC_ID, {
+  // the essay was opened in another tab: this one is covered until the student takes it back
+  onYield: function(){
+    if (writePhase !== 'editing') return;
+    if (document.getElementById('awTabCover')) return;
+    var d = document.createElement('div'); d.id = 'awTabCover';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,38,63,.78);display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div style="max-width:420px;background:var(--aw-surface,#fff);color:var(--aw-ink,#14263F);border-radius:16px;padding:24px;text-align:center;font-family:inherit">' +
+      '<h3 style="margin:0 0 8px">This essay is open in another tab</h3>' +
+      '<p style="margin:0 0 16px;font-size:.92rem;line-height:1.5">Keep writing in the other tab. Two tabs would overwrite each other\'s text.</p>' +
+      '<button type="button" id="awTabTake" class="aw-btn aw-btn-primary" style="padding:10px 18px">Write in this tab instead</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('awTabTake').onclick = function(){ AWProc.takeOver(); };
+  },
+  onResume: function(){
+    var d = document.getElementById('awTabCover'); if (d) d.remove();
+    try { var saved = localStorage.getItem(DRAFT_KEY); if (saved != null && writePhase === 'editing') editor.innerHTML = saved; } catch(e){}
+    if (writePhase === 'editing') editor.focus();
+  }
+});
 editor.addEventListener('paste', function(e){
   if (editor.getAttribute('contenteditable') !== 'true') return;
   var cd = e.clipboardData || window.clipboardData;

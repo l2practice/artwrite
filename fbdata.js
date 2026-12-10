@@ -491,7 +491,7 @@ function cleanProc(q) {
   const n = (k, mx) => { const x = Math.round(Number(q[k])); return isFinite(x) && x >= 0 ? Math.min(x, mx) : 0; };
   return { v: 1, act: n('act', 1000), wall: n('wall', 86400 * 3), typed: n('typed', 1e6), pasted: n('pasted', 1e6), pastes: n('pastes', 1e4),
            maxPaste: n('maxPaste', 1e6), dels: n('dels', 1e6), cuts: n('cuts', 1e5), away: n('away', 86400 * 3), awayN: n('awayN', 1e5),
-           maxAway: n('maxAway', 86400 * 3), tabs: Math.max(1, n('tabs', 50)), chars: n('chars', 1e6) };
+           maxAway: n('maxAway', 86400 * 3), swaps: n('swaps', 1e4), tabs: Math.max(1, n('tabs', 50)), chars: n('chars', 1e6) };
 }
 
 async function saveResult(p) {

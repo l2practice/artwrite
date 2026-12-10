@@ -8,17 +8,20 @@
 (function(){
   'use strict';
   var S=null, KEY='', editor=null, awaySince=0, saveT=0, chan=null, myId=Math.random().toString(36).slice(2,9);
+  var yielded=false, myClaim=0, opts={};
 
-  function blank(){ return { first:0, last:0, mins:{}, typed:0, pasted:0, pastes:0, maxPaste:0, dels:0, cuts:0, away:0, awayN:0, maxAway:0, tabs:[myId] }; }
+  function blank(){ return { first:0, last:0, mins:{}, typed:0, pasted:0, pastes:0, maxPaste:0, dels:0, cuts:0, away:0, awayN:0, maxAway:0, swaps:0, tabs:[myId] }; }
   function load(){
     try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.mins&&typeof j.mins==='object'){ if(!j.tabs||!j.tabs.indexOf) j.tabs=[]; if(j.tabs.indexOf(myId)<0) j.tabs.push(myId); return j; } }catch(e){}
     return blank();
   }
   function save(force){
+    if(yielded) return;   // a tab that gave way must not overwrite the active tab's record
     var now=Date.now(); if(!force && now-saveT<3000) return; saveT=now;
     try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   }
   function mark(){
+    if(yielded) return;
     var t=Date.now(); if(!S.first) S.first=t; S.last=t; S.mins[Math.floor(t/60000)]=1; save();
   }
   function awayStart(){ if(!awaySince) awaySince=Date.now(); }
@@ -27,8 +30,32 @@
     if(d>=5){ S.away+=d; S.awayN++; if(d>S.maxAway) S.maxAway=d; save(true); }
   }
 
-  function init(ed, key){
-    editor=ed; KEY=key; S=load();
+  function merge(o){
+    if(!o||!o.mins) return;
+    Object.keys(o.mins).forEach(function(m){ S.mins[m]=1; });
+    ['typed','pasted','pastes','maxPaste','dels','cuts','away','awayN','maxAway','swaps'].forEach(function(k){ S[k]=Math.max(S[k]||0,o[k]||0); });
+    if(o.first && (!S.first || o.first<S.first)) S.first=o.first;
+    if(o.last>S.last) S.last=o.last;
+    (o.tabs||[]).forEach(function(id){ if(S.tabs.indexOf(id)<0) S.tabs.push(id); });
+    save(true);
+  }
+  /* Only one tab may write a given essay: the newest tab wins, an older one is covered and read-only until the
+     student presses "Write in this tab" (which makes it the newest). Two tabs would overwrite each other's draft. */
+  function claim(){ myClaim=Date.now(); if(chan) chan.postMessage({k:KEY,id:myId,t:'claim',ts:myClaim}); }
+  function giveWay(){
+    if(yielded) return;
+    S.swaps=(S.swaps||0)+1; save(true);
+    if(chan) chan.postMessage({k:KEY,id:myId,t:'state',s:S});
+    yielded=true; if(opts.onYield) opts.onYield();
+  }
+  function takeOver(){
+    if(!yielded) return;
+    var fresh=load(); S=fresh;   // the other tab saved its record when it gave way
+    yielded=false; claim(); if(opts.onResume) opts.onResume();
+  }
+
+  function init(ed, key, o){
+    editor=ed; KEY=key; S=load(); opts=o||{};
     editor.addEventListener('beforeinput', function(e){
       var t=e.inputType||'';
       if(t==='insertText'){ S.typed+=(e.data||'').length||1; mark(); }
@@ -54,8 +81,13 @@
     try{
       chan=new BroadcastChannel('aw-write');
       var ping=function(){ chan.postMessage({k:KEY,id:myId}); };
-      chan.onmessage=function(m){ var d=m.data||{}; if(d.k===KEY && S.tabs.indexOf(d.id)<0){ S.tabs.push(d.id); save(true); } };
-      ping(); setInterval(ping,10000);
+      chan.onmessage=function(m){
+        var d=m.data||{}; if(d.k!==KEY || d.id===myId) return;
+        if(S.tabs.indexOf(d.id)<0){ S.tabs.push(d.id); save(true); }
+        if(d.t==='claim'){ if(d.ts>myClaim || (d.ts===myClaim && d.id>myId)) giveWay(); }
+        else if(d.t==='state' && !yielded){ merge(d.s); }
+      };
+      ping(); claim(); setInterval(ping,10000);
     }catch(e){}
   }
 
@@ -64,10 +96,10 @@
     if(!S) return null; awayEnd(); if(document.hidden||!document.hasFocus()) awayStart();
     var act=Object.keys(S.mins).length;
     return { v:1, act:act, wall:S.first?Math.round((Date.now()-S.first)/1000):0, typed:S.typed, pasted:S.pasted, pastes:S.pastes,
-             maxPaste:S.maxPaste, dels:S.dels, cuts:S.cuts, away:S.away, awayN:S.awayN, maxAway:S.maxAway,
+             maxPaste:S.maxPaste, dels:S.dels, cuts:S.cuts, away:S.away, awayN:S.awayN, maxAway:S.maxAway, swaps:S.swaps||0,
              tabs:Math.max(1,S.tabs.length), chars:+finalChars||0 };
   }
   function reset(){ if(!KEY) return; S=blank(); try{ localStorage.removeItem(KEY); }catch(e){} }
 
-  window.AWProc={ init:init, snapshot:snapshot, reset:reset };
+  window.AWProc={ init:init, snapshot:snapshot, reset:reset, takeOver:takeOver, isYielded:function(){ return yielded; } };
 })();

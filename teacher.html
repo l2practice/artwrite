@@ -3028,7 +3028,7 @@ function procPanelHtml(pr, essay){
   if(chars>=200 && typedShare<50) flags.push('Chỉ ~'+typedShare+'% ký tự trong bài là do gõ trực tiếp.');
   if(words>=150 && pr.act<3) flags.push('Bài '+words+' từ nhưng chỉ có '+pr.act+' phút gõ.');
   if(words>=150 && pr.dels<3) flags.push('Hầu như không xoá hay sửa gì ('+pr.dels+' lần).');
-  if(pr.tabs>1) flags.push('Mở '+pr.tabs+' tab viết cùng lúc.');
+  if(pr.tabs>1) flags.push('Mở bài ở '+pr.tabs+' tab viết khác nhau'+(pr.swaps?' (chuyển qua lại '+pr.swaps+' lần)':'')+'.');
   return head+
     '<div class="tl-stats proc-grid">'+
       tile(pr.act+' phút','gõ thật (số phút có thao tác viết)')+
