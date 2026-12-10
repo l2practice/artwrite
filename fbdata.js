@@ -485,6 +485,15 @@ async function deleteAssignment(p) {
     so two saves can never take the same number, and a re-sent save (same
     submissionId) is recognised instead of counted twice.                    */
 const MODES = ['free', 'homework', 'inclass', 'test'];
+// How the essay was written (aw-proc.js): a few counters, clamped and whitelisted; null when absent or malformed.
+function cleanProc(q) {
+  if (!q || typeof q !== 'object' || q.v !== 1) return null;
+  const n = (k, mx) => { const x = Math.round(Number(q[k])); return isFinite(x) && x >= 0 ? Math.min(x, mx) : 0; };
+  return { v: 1, act: n('act', 1000), wall: n('wall', 86400 * 3), typed: n('typed', 1e6), pasted: n('pasted', 1e6), pastes: n('pastes', 1e4),
+           maxPaste: n('maxPaste', 1e6), dels: n('dels', 1e6), cuts: n('cuts', 1e5), away: n('away', 86400 * 3), awayN: n('awayN', 1e5),
+           maxAway: n('maxAway', 86400 * 3), tabs: Math.max(1, n('tabs', 50)), chars: n('chars', 1e6) };
+}
+
 async function saveResult(p) {
   const u = await me();
   if (u.role !== 'student') return fail('Chỉ sinh viên mới nộp bài được.');
@@ -546,7 +555,7 @@ async function saveResult(p) {
       light.t2Band = p.t2Band != null ? p.t2Band : '';
     }
     tx.set(essayRef, { uid: u.uid, studentId: u.studentId, classId: u.classId, teacherUid: u.teacherUid || '',
-                       mode, topicId, timestamp: ts, essay: String(p.essay || ''), feedback: String(p.feedback || '') });
+                       mode, topicId, timestamp: ts, essay: String(p.essay || ''), feedback: String(p.feedback || ''), proc: cleanProc(p.proc) });
     const base = { studentId: u.studentId, name: u.name || '', classId: u.classId, teacherUid: u.teacherUid || '' };
     if (snap.exists) tx.update(progRef, Object.assign(base, { ['items.' + subId]: light }));
     else tx.set(progRef, Object.assign(base, { items: { [subId]: light }, tscore: {} }));
@@ -691,7 +700,7 @@ async function getAttemptDetail(p) {
     const e = es[i] && es[i].exists ? es[i].data() : {};
     return { attempt: i + 1, timestamp: r.timestamp, duration: r.duration, overall: r.aiGrading,
              tr: r.tr || '', cc: r.cc || '', lr: r.lr || '', gra: r.gra || '',
-             essay: e.essay || '', feedback: e.feedback || '' };
+             essay: e.essay || '', feedback: e.feedback || '', proc: e.proc || null };
   }));
 }
 
