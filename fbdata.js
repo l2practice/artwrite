@@ -297,7 +297,7 @@ async function aiServerGet() {
   const t = await teacher();
   const d = await fs.doc('teacherSettings/' + t.uid).get();
   const v = d.exists ? d.data() : {};
-  return ok({ url: str(v.aiServerUrl), hi: Number(v.aiHi) || 0, lo: Number(v.aiLo) || 0 });
+  return ok({ url: str(v.aiServerUrl), hi: Number(v.aiHi) || 0, lo: Number(v.aiLo) || 0, tpl: Array.isArray(v.tplIgnore) ? v.tplIgnore.map(str) : [] });
 }
 async function aiServerSet(p) {
   const t = await teacher();
@@ -312,8 +312,28 @@ async function aiServerSet(p) {
     if (!(hi > lo && lo >= 0 && hi <= 1)) return fail('Invalid thresholds.');
     upd.aiHi = hi; upd.aiLo = lo;
   }
+  if (Array.isArray(p.tpl)) upd.tplIgnore = p.tpl.map(x => str(x).trim().slice(0, 120)).filter(Boolean).slice(0, 200);
   await fs.doc('teacherSettings/' + t.uid).set(upd, { merge: true });
   return ok();
+}
+
+// One labelled essay for the "AI tells" scan: only the category rates and the teacher's own percentage, never the text.
+async function aiLabelSave(p) {
+  const t = await teacher();
+  const key = str(p.key).replace(/[^\w-]+/g, '_').slice(0, 160);
+  const label = Number(p.label);
+  if (!key || !(label >= 0 && label <= 100)) return fail('Invalid label.');
+  const x = {}; Object.keys(p.x || {}).slice(0, 20).forEach(k => { const v = Number((p.x || {})[k]); if (isFinite(v)) x[String(k).slice(0, 20)] = v; });
+  await fs.doc('aiScans/' + t.uid + '_' + key).set({
+    teacherUid: t.uid, label, source: str(p.source) === 'quillbot' ? 'quillbot' : 'me', x,
+    words: Number(p.words) || 0, rawPct: Number(p.rawPct) || 0, updatedAt: Date.now()
+  }, { merge: true });
+  return ok();
+}
+async function aiLabelList() {
+  const t = await teacher();
+  const qs = await fs.collection('aiScans').where('teacherUid', '==', t.uid).limit(500).get();
+  return ok(docs(qs).map(d => ({ key: d._id, label: d.label, source: d.source, x: d.x || {}, words: d.words || 0 })));
 }
 
 async function archiveStudent(p) {
@@ -1233,6 +1253,7 @@ const ACTIONS = {
   'class.archive': classArchive, 'class.setAiEnabled': classSetAiEnabled, 'class.listArchived': classListArchived,
   'student.archive': archiveStudent,
   'teacher.getAiServer': aiServerGet, 'teacher.setAiServer': aiServerSet,
+  'teacher.saveAiLabel': aiLabelSave, 'teacher.listAiLabels': aiLabelList,
   'write.saveResult': saveResult, 'write.getAssignments': getAssignments, 'write.getPrompt': getPrompt,
   'write.getLibrary': getLibrary,
   'notes.get': notesGet, 'notes.save': notesSave,

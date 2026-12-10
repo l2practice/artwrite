@@ -27,3 +27,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## AI-tells scan (`aw-aitells.js`)
+
+The categories and word lists of the AI-tells scan were written for this app after reading the pattern lists of Wikipedia's "Signs of AI writing" (WikiProject AI Cleanup, https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), **blader/humanizer** (MIT) and **brandonwise/humanizer** (MIT). No code was copied.

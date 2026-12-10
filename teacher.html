@@ -624,6 +624,7 @@
 <script src="aw-lexis.js"></script>
 <script src="aw-exam-review.js"></script>
 <script src="aw-teacher-ai.js"></script>
+<script src="aw-aitells.js"></script>
 <script>
 if (window.AW && !AW.renderTodaysWord) { AW.renderTodaysWord = function(){}; }
 if (window.AW && !AW.bumpLoginCount) { AW.bumpLoginCount = function(){}; }
@@ -2806,6 +2807,7 @@ function aiDetSync(){
   return AW.api('teacher.getAiServer',{}).then(function(res){
     if(!res||!res.success) return false;
     var remote=((res.data&&res.data.url)||'').trim().replace(/\/+$/,''), local=aiDetUrl();
+    if(res.data&&Array.isArray(res.data.tpl)&&res.data.tpl.length){ try{ localStorage.setItem(TPL_KEY,JSON.stringify(res.data.tpl)); }catch(e){} }
     if(remote && remote!==local){ try{ localStorage.setItem(AI_DET_KEY,remote); }catch(e){} return true; }
     if(!remote && local) AW.api('teacher.setAiServer',{url:local});   // this device had one first: put it on the account
     return false;
@@ -2927,6 +2929,88 @@ function aiDetDownload(i){
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   a.download='ai-detection-'+(d.who||'student').replace(/[^\w-]+/g,'_')+'-attempt'+d.attempt+'.html'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
+/* ── AI-tells scan (rule based, runs in the browser) ──────────────────────────────────────────
+   Marks stock phrases / vocabulary that language models over-use and reports the share of the essay marked.
+   The percentage means "how much of this essay is made of such phrases", not "how much was written by AI".
+   The teacher's own percentages (or Quillbot's) are stored per attempt (rates only, never the text); once there
+   are enough of them the page learns how much each category should count and shows an estimate in the teacher's terms. */
+var TPL_KEY='aw_tpl_ignore';
+function tellsIgnore(){ try{ var a=JSON.parse(localStorage.getItem(TPL_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+window._tellModel=undefined;
+function tellsModel(force){
+  if(window._tellModel!==undefined && !force) return Promise.resolve(window._tellModel);
+  return AW.api('teacher.listAiLabels',{}).then(function(res){
+    var rows=(res&&res.success?res.data:[]).map(function(r){ return {x:r.x||{}, y:r.label}; });
+    window._tellRows=rows; window._tellModel=AWTells.fit(rows)||null; return window._tellModel;
+  }).catch(function(){ window._tellModel=null; return null; });
+}
+function tellsCardHtml(rep, text, est, model){
+  var chips=AWTells.CATS.filter(function(c){ return rep.catCount[c.id]>0; }).map(function(c){
+    return '<span class="tl-chip">'+AW.esc(c.label)+' <b>'+rep.catCount[c.id]+'</b></span>'; }).join('');
+  return '<div class="aidet">'+
+    '<div class="aidet-head"><b>AI tells</b><span style="color:var(--aw-ink-3);font-size:.78rem;margin-left:8px">cụm từ khuôn mẫu giống văn AI</span></div>'+
+    '<div class="tl-stats">'+
+      '<div><b>'+rep.pct+'%</b><span>số từ được tô vàng ('+rep.markedWords+'/'+rep.words+')</span></div>'+
+      '<div><b>'+rep.phrases+'</b><span>cụm từ</span></div>'+
+      '<div><b>'+rep.sentPct+'%</b><span>câu có cụm tô vàng ('+rep.hitSentences+'/'+rep.sentences+')</span></div>'+
+    '</div>'+
+    (rep.ignoredSpans?'<div class="aidet-sub" style="text-transform:none">Đã bỏ qua '+rep.ignoredSpans+' cụm template của bạn (tô xám, không tính vào %).</div>':'')+
+    (chips?'<div class="tl-chips">'+chips+'</div>':'<div class="aidet-sub">Không tìm thấy cụm nào.</div>')+
+    '<div class="aidet-essay" style="margin-top:10px">'+AWTells.markedHtml(text,rep)+'</div>'+
+    (est!=null?'<div class="tl-est">Ước lượng theo cách bạn chấm: <b>~'+est+'%</b> <span>(sai số trung bình ±'+model.mae+' điểm, tính trên '+model.n+' bài bạn đã lưu; nếu chỉ đoán trung bình thì sai ±'+model.baseline+')</span></div>'
+      :'<div class="tl-est" style="color:var(--aw-ink-3)">Chưa đủ dữ liệu để học cách bạn chấm'+(window._tellRows?' ('+window._tellRows.length+'/12 bài đã lưu)':'')+'. Lưu số % của bạn hoặc của Quillbot ở dưới sau mỗi bài.</div>')+
+    '<div class="tl-save"><label>% bài này do AI viết theo bạn / Quillbot</label>'+
+      '<input class="aw-input" type="number" min="0" max="100" step="1" data-tl="val" style="width:84px">'+
+      '<select class="aw-input" data-tl="src" style="width:auto"><option value="me">Tôi chấm</option><option value="quillbot">Quillbot</option></select>'+
+      '<button class="aw-btn aw-btn-primary" data-tl="save" style="padding:7px 14px;font-size:.82rem">Lưu</button><span data-tl="st" style="font-size:.8rem"></span></div>'+
+    '<p class="aidet-note"><b>Đây là danh sách thói quen viết, không phải kết luận.</b> Sinh viên học template IELTS dùng nhiều cụm giống hệt (<i>Moreover, In conclusion, plays a crucial role</i>…). Hãy bỏ các cụm template của lớp trong Settings và đối chiếu với bản nháp.</p>'+
+  '</div>';
+}
+window.runTells=function(i){
+  var box=document.getElementById('tells_'+i); var text=(window._rvEssays||{})[i]; if(!box) return;
+  if(!text){ AW.toast('Bài viết chưa tải xong hoặc không có nội dung.','warn'); return; }
+  var g=findResult(window._rvGkey)||{};
+  var curMode=(document.querySelector('.aw-tab.active')||{}).dataset&&document.querySelector('.aw-tab.active').dataset.mode||'homework';
+  var key=[curMode,g.studentId,g.topicId,i].join('_');
+  var rep=AWTells.scan(text,{ignore:tellsIgnore()});
+  box.innerHTML='<div class="aidet-wait"><span class="aw-spin aw-spin-dark"></span></div>';
+  tellsModel().then(function(model){
+    var est=model?AWTells.predict(model,rep.catPct):null;
+    box.innerHTML=tellsCardHtml(rep,text,est,model);
+    var save=box.querySelector('[data-tl=save]'), val=box.querySelector('[data-tl=val]'), st=box.querySelector('[data-tl=st]');
+    save.onclick=function(){
+      var v=Number(val.value); if(val.value===''||!(v>=0&&v<=100)){ st.innerHTML='<span style="color:var(--aw-danger)">Nhập số 0–100.</span>'; return; }
+      save.disabled=true;
+      AW.api('teacher.saveAiLabel',{key:key,label:v,source:box.querySelector('[data-tl=src]').value,x:rep.catPct,words:rep.words,rawPct:rep.pct}).then(function(r){
+        if(r&&r.success){ st.innerHTML='<span style="color:var(--aw-writing)">Đã lưu ✓</span>'; tellsModel(true); }
+        else st.innerHTML='<span style="color:var(--aw-danger)">Chưa lưu được (cần cập nhật Firestore rules).</span>';
+      }).catch(function(){ st.innerHTML='<span style="color:var(--aw-danger)">Chưa lưu được.</span>'; }).then(function(){ save.disabled=false; });
+    };
+  });
+};
+function tellsSettingsHtml(){
+  return '<div class="aw-card" style="padding:24px;max-width:600px;margin-bottom:16px">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">AI tells: template bỏ qua</h3></div>'+
+    '<p style="color:var(--aw-ink-2);font-size:.88rem;margin:0 0 10px">Mỗi dòng một cụm template của lớp (ví dụ <i>First and foremost</i>, <i>As a result</i>). Các cụm này bị loại khỏi phép tính: không tô vàng và không tính vào số từ. Lưu theo tài khoản.</p>'+
+    '<textarea class="aw-input" id="tplTx" rows="6" style="width:100%;resize:vertical" placeholder="First and foremost&#10;As a result&#10;In conclusion">'+AW.esc(tellsIgnore().join('\n'))+'</textarea>'+
+    '<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="aw-btn aw-btn-primary" id="tplSave" style="padding:8px 16px">Save</button><span id="tplSt" style="font-size:.82rem"></span></div>'+
+    '<div id="tellsModelInfo" style="margin-top:10px;font-size:.8rem;color:var(--aw-ink-3)"></div>'+
+  '</div>';
+}
+function tellsSettingsWire(){
+  var b=document.getElementById('tplSave'); if(!b) return;
+  b.onclick=function(){
+    var list=document.getElementById('tplTx').value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).slice(0,200);
+    try{ localStorage.setItem(TPL_KEY,JSON.stringify(list)); }catch(e){}
+    AW.api('teacher.setAiServer',{tpl:list}).then(function(r){ document.getElementById('tplSt').innerHTML=(r&&r.success)?'<span style="color:var(--aw-writing)">Đã lưu vào tài khoản ✓</span>':'<span style="color:var(--aw-ink-3)">Đã lưu trên máy này (chưa lưu được vào tài khoản).</span>'; });
+  };
+  tellsModel().then(function(m){
+    var el=document.getElementById('tellsModelInfo'); if(!el) return;
+    var n=(window._tellRows||[]).length;
+    el.textContent= m ? ('Đã học từ '+n+' bài bạn lưu: sai số trung bình ±'+m.mae+' điểm (đoán trung bình sẽ sai ±'+m.baseline+').') : ('Đã lưu '+n+' bài có nhãn. Cần ít nhất 12 bài để ứng dụng học cách bạn chấm.');
+  });
+}
+
 window.viewEssays=function(gkey, writeIdx){
   var g=findResult(gkey); if(!g){ AW.toast('Không tìm thấy bài viết này.','err'); return; }
   window._rvGkey = gkey;
@@ -2962,11 +3046,13 @@ window.viewEssays=function(gkey, writeIdx){
           '<h4 style="margin:0">Attempt '+(i+1)+' — Band '+(x.overall||'—')+'</h4>'+
           '<span style="display:flex;gap:6px;flex:0 0 auto">'+
             (curMode==='homework' && !isTest ? '<button class="aw-btn aw-btn-ghost" id="aidetBtn_'+i+'" onclick="runAiDetect('+i+')" title="Ước lượng bài này có phải do AI viết không" style="padding:4px 12px;font-size:.78rem">🔎 AI detect</button>' : '')+
+            (curMode==='homework' && !isTest ? '<button class="aw-btn aw-btn-ghost" id="tellsBtn_'+i+'" onclick="runTells('+i+')" title="Tô các cụm từ khuôn mẫu giống văn AI và cho biết chiếm bao nhiêu %" style="padding:4px 12px;font-size:.78rem">🧾 AI tells</button>' : '')+
             '<button class="aw-btn aw-btn-ghost" onclick="deleteAttempt('+i+')" title="Xoá lượt này để sinh viên làm lại" '+
               'style="padding:4px 12px;font-size:.78rem;color:#D93025;border-color:#F3C2BD">Delete attempt</button>'+
           '</span>'+
         '</div>'+
         '<div id="aidet_'+i+'"></div>'+
+        '<div id="tells_'+i+'"></div>'+
         (x.timestamp?'<div style="font-size:.76rem;color:var(--aw-ink-3);margin:-4px 0 8px">🗓 '+AW.fmtDate(x.timestamp)+'</div>':'')+
         (isTest?'':
         '<div style="display:flex;align-items:center;gap:14px;margin:8px 0 14px">'+
@@ -3978,6 +4064,7 @@ function showSettings(){
       '<p style="margin:10px 0 0;font-size:.78rem;color:var(--aw-ink-3)">Chạy trên Mac của bạn (HUONG-DAN-MAC.md) hoặc Hugging Face Space (HUONG-DAN.md), trong thư mục <code>ai-detector-space/</code> của repo. Kết quả chỉ là dấu hiệu tham khảo.</p>'+
     aiDetCalHtml()+
     '</div>'+
+    tellsSettingsHtml()+
     /* ── Account ── */
     '<div class="aw-card" style="padding:24px;max-width:600px;margin-bottom:16px">'+
     '<h3 style="margin:0 0 6px">Account</h3>'+
@@ -4049,6 +4136,7 @@ function showSettings(){
   // AI detection server
   var adIn=document.getElementById('adIn');
   aiDetCalWire();
+  tellsSettingsWire();
   if(!window._aiDetSynced){ window._aiDetSynced=true; aiDetSync().then(function(ch){ if(ch) showSettings(); }); }
   document.getElementById('adSave').onclick=function(){
     var v=adIn.value.trim().replace(/\/+$/,'');
