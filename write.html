@@ -231,6 +231,7 @@
 <script src="aw-cefr.js"></script>
 <script src="aw-lexis.js"></script>
 <script src="aw-grader.js"></script>
+<script src="aw-proc.js"></script>
 <script>
 // Safety shim: if aw-common.js is an older cached copy without groqKey,
 // define it here so a missing helper can never blank the page.
@@ -378,6 +379,7 @@ content.innerHTML =
         '<button type="button" class="aw-mini" id="copyEssay">'+AW.icon('copy')+'Copy</button>' +
         '<button type="button" class="aw-mini" id="openNotes">'+AW.icon('pen')+'Notes</button>' +
       '</div>' +
+      '<div style="margin:4px 2px 0;font-size:.7rem;color:var(--aw-ink-3)">Your writing process (typing time, pastes, edits) is recorded for your teacher.</div>' +
       '<div class="aw-actions">' +
         '<button class="aw-btn aw-btn-ghost" id="pauseBtn" title="Save your draft and continue later">'+AW.icon('save')+'Save</button>' +
         '<button class="aw-btn aw-btn-primary" id="gradeBtn">'+(AW_AI_ON?'AI feedback':'Submit')+'</button>' +
@@ -569,6 +571,7 @@ function insertPlain(text){
     r.setStartAfter(tn); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
   }
 }
+if (window.AWProc) AWProc.init(editor, 'aw_proc_' + MODE + '_' + TOPIC_ID);
 editor.addEventListener('paste', function(e){
   if (editor.getAttribute('contenteditable') !== 'true') return;
   var cd = e.clipboardData || window.clipboardData;
@@ -641,6 +644,7 @@ window.pauseWriting = function(){
 // clear draft after successful submission
 window.clearDraft = function(){
   try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(TIMER_KEY); } catch(e){}
+  if (window.AWProc) AWProc.reset();
   var t = document.getElementById('timer'); if (t) t.style.display = 'none';   // the attempt is in: its clock is done
 };
 
@@ -1185,6 +1189,7 @@ function newSubmissionId(){
 function saveResultSafe(payload){
   if (!_submissionId) _submissionId = newSubmissionId();
   payload.submissionId = _submissionId;
+  if (!payload.proc && window.AWProc) payload.proc = AWProc.snapshot(String(payload.essay || '').length);
   payload.taskType = payload.taskType || TASK_TYPE;
   var tries = 0;
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }

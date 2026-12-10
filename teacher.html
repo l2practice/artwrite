@@ -3011,6 +3011,39 @@ function tellsSettingsWire(){
   });
 }
 
+/* ── Writing process panel (data from aw-proc.js, teacher only) ──────────────────────────────────
+   "Active minutes" = minutes in which the student actually typed/deleted/pasted, so reading the board, other tabs or
+   a second tab/device do not distort it; time away from the writing tab is shown on its own line. */
+function procPanelHtml(pr, essay){
+  var head='<div class="proc"><div class="aidet-head"><b>⏱ Quá trình viết</b><span style="color:var(--aw-ink-3);font-size:.78rem;margin-left:8px">chỉ giáo viên thấy</span></div>';
+  if(!pr) return head+'<div class="aidet-sub" style="text-transform:none">Không có dữ liệu (bài nộp trước khi có tính năng này, hoặc nộp từ trang khác).</div></div>';
+  var words=AW.wordCount(essay||''), chars=pr.chars||(essay||'').length||1;
+  var min=function(sec){ return sec>=60?(Math.round(sec/6)/10)+' phút':sec+' giây'; };
+  var pasteShare=Math.min(100,Math.round(pr.pasted*100/chars)), typedShare=Math.min(100,Math.round(pr.typed*100/chars));
+  var wpm=pr.act>0?Math.round(words/pr.act):null;
+  var tile=function(v,l){ return '<div><b>'+v+'</b><span>'+l+'</span></div>'; };
+  var flags=[];
+  if(pasteShare>=40 || pr.maxPaste>=300) flags.push('Dán '+pasteShare+'% độ dài bài ('+pr.pastes+' lần, lần lớn nhất '+pr.maxPaste+' ký tự).');
+  if(words>=100 && wpm!=null && wpm>70) flags.push('Tốc độ ~'+wpm+' từ mỗi phút gõ thật, nhanh hơn mức gõ thông thường.');
+  if(chars>=200 && typedShare<50) flags.push('Chỉ ~'+typedShare+'% ký tự trong bài là do gõ trực tiếp.');
+  if(words>=150 && pr.act<3) flags.push('Bài '+words+' từ nhưng chỉ có '+pr.act+' phút gõ.');
+  if(words>=150 && pr.dels<3) flags.push('Hầu như không xoá hay sửa gì ('+pr.dels+' lần).');
+  if(pr.tabs>1) flags.push('Mở '+pr.tabs+' tab viết cùng lúc.');
+  return head+
+    '<div class="tl-stats proc-grid">'+
+      tile(pr.act+' phút','gõ thật (số phút có thao tác viết)')+
+      tile(min(pr.wall),'từ lúc bắt đầu viết đến khi nộp')+
+      tile(min(pr.away),'rời tab/cửa sổ ('+pr.awayN+' lần'+(pr.maxAway?', lâu nhất '+min(pr.maxAway):'')+')')+
+      tile(pr.pastes+' lần dán','tổng '+pr.pasted+' ký tự (~'+pasteShare+'% bài)')+
+      tile(pr.typed+' ký tự gõ','xoá/sửa '+pr.dels+' lần')+
+      tile(wpm==null?'—':wpm+' từ/phút','tốc độ trên phút gõ thật')+
+    '</div>'+
+    (flags.length?'<div class="proc-flags"><b>Điểm nên xem lại</b> (không phải kết luận):<ul>'+flags.map(function(f){return '<li>'+AW.esc(f)+'</li>';}).join('')+'</ul></div>'
+      :'<div class="aidet-sub" style="text-transform:none">Không có điểm bất thường rõ trong quá trình viết.</div>')+
+    '<p class="aidet-note">Thời gian tính theo <b>phút có thao tác viết</b>, nên việc xem Interactive Board, mở thêm tab hoặc đăng nhập hai nơi không làm số này tăng giảm. Chỉ ghi nhận trên trang viết này: nếu sinh viên soạn ở nơi khác rồi dán vào thì sẽ hiện ở mục dán.</p>'+
+  '</div>';
+}
+
 window.viewEssays=function(gkey, writeIdx){
   var g=findResult(gkey); if(!g){ AW.toast('Không tìm thấy bài viết này.','err'); return; }
   window._rvGkey = gkey;
@@ -3052,6 +3085,7 @@ window.viewEssays=function(gkey, writeIdx){
           '</span>'+
         '</div>'+
         '<div id="aidet_'+i+'"></div>'+
+        '<div id="proc_'+i+'"></div>'+
         '<div id="tells_'+i+'"></div>'+
         (x.timestamp?'<div style="font-size:.76rem;color:var(--aw-ink-3);margin:-4px 0 8px">🗓 '+AW.fmtDate(x.timestamp)+'</div>':'')+
         (isTest?'':
@@ -3080,6 +3114,7 @@ window.viewEssays=function(gkey, writeIdx){
         var el = document.getElementById('detail_'+i);
         if (!el) return;
         window._rvEssays[i] = d.essay || '';
+        var _pe=document.getElementById('proc_'+i); if(_pe) _pe.innerHTML=procPanelHtml(d.proc, d.essay);
         var fb=null; try{ fb=d.feedback?AW.sanitizeFb(JSON.parse(d.feedback)):null; }catch(e){}
         if (fb && fb.test){
           el.innerHTML = AW.testReviewHtml(fb, { prefix:'tvt'+i, teacher:true });
