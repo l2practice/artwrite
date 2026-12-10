@@ -634,3 +634,17 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 .aidet-essay{margin-top:8px;padding:12px;border-radius:12px;background:var(--aw-bg);font-size:.88rem;line-height:1.75;white-space:pre-wrap}
 .aidet-mk{color:inherit;border-radius:4px;padding:1px 0}
 .aidet-sub{margin:10px 0 2px;font-size:.74rem;font-weight:700;color:var(--aw-ink-3);text-transform:uppercase;letter-spacing:.04em}
+
+/* AI-tells scan */
+.tl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.tl-stats>div{background:var(--aw-bg);border:1px solid var(--aw-border-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.tl-stats b{font-size:1.5rem;letter-spacing:-.02em;line-height:1.1}
+.tl-stats span{font-size:.74rem;color:var(--aw-ink-3);line-height:1.3}
+.tl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tl-chip{font-size:.76rem;padding:3px 9px;border-radius:999px;background:var(--aw-bg);border:1px solid var(--aw-border-2)}
+mark.tl-m{background:rgba(245,196,60,.55);color:inherit;border-radius:3px;padding:1px 0}
+mark.tl-i{background:rgba(128,128,128,.22);color:inherit;border-radius:3px;padding:1px 0}
+.tl-est{margin:10px 0;font-size:.86rem;line-height:1.5}.tl-est span{color:var(--aw-ink-3);font-size:.78rem}
+.tl-save{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:.82rem}
+.tl-save label{flex:1 1 100%;color:var(--aw-ink-2);font-weight:600}
+@media(max-width:520px){.tl-stats{grid-template-columns:1fr}}

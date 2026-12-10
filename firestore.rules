@@ -43,6 +43,14 @@ service cloud.firestore {
     match /teacherSettings/{uid} {
       allow read, write: if isMe(uid) && isTeacher();
     }
+    // The teacher's own labelled essays for the AI-tells scan (category rates + their percentage, no text).
+    match /aiScans/{id} {
+      allow read: if owns(resource.data);
+      allow create: if isTeacher() && request.resource.data.teacherUid == request.auth.uid
+                    && id.matches(request.auth.uid + '_.*');
+      allow update: if owns(resource.data) && unchanged('teacherUid');
+      allow delete: if owns(resource.data);
+    }
     // Library: a copy of the library Sheet written by Apps Script (fbLibrarySync).
     // Everyone signed in reads it; the access rules with Student IDs are teachers' only.
     match /library/{id} {
