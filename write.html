@@ -572,6 +572,7 @@ function insertPlain(text){
   }
 }
 if (window.AWProc) AWProc.init(editor, 'aw_proc_' + MODE + '_' + TOPIC_ID, {
+  isBlocked: function(t){ return pasteBlocked(t); },
   // the essay was opened in another tab: this one is covered until the student takes it back
   onYield: function(){
     if (writePhase !== 'editing') return;
@@ -591,12 +592,37 @@ if (window.AWProc) AWProc.init(editor, 'aw_proc_' + MODE + '_' + TOPIC_ID, {
     if (writePhase === 'editing') editor.focus();
   }
 });
+/* Homework: no pasting from outside. Text cut or copied inside the editor itself may still be moved around. */
+var _edClip = '';
+function _rememberClip(){ try { _edClip = String(window.getSelection() || '').trim(); } catch(e){ _edClip = ''; } }
+editor.addEventListener('copy', _rememberClip);
+editor.addEventListener('cut', _rememberClip);
+function pasteBlocked(text){
+  if (MODE !== 'homework') return false;
+  var t = String(text || '').trim();
+  return !!t && t !== _edClip;
+}
+function pasteNotice(){
+  if (document.getElementById('awPasteNote')) return;
+  var d = document.createElement('div'); d.id = 'awPasteNote';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,38,63,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML = '<div role="alertdialog" aria-modal="true" style="max-width:440px;background:var(--aw-surface,#fff);color:var(--aw-ink,#14263F);border-radius:16px;padding:24px;font-family:inherit">' +
+    '<h3 style="margin:0 0 10px">Không dán được trong bài Homework</h3>' +
+    '<p style="margin:0 0 18px;font-size:.95rem;line-height:1.6">Bạn nên tự viết bài để hiểu rõ và ghi nhớ các cấu trúc câu. Việc sao chép và dán bài viết chỉ mang tính đối phó, giúp bạn hoàn thành bài tập nhưng không giúp bạn thực sự tiến bộ trong kỹ năng Writing.</p>' +
+    '<div style="text-align:right"><button type="button" id="awPasteOk" class="aw-btn aw-btn-primary" style="padding:9px 20px">OK</button></div></div>';
+  document.body.appendChild(d);
+  var close = function(){ d.remove(); try { editor.focus(); } catch(e){} };
+  document.getElementById('awPasteOk').onclick = close;
+  document.getElementById('awPasteOk').focus();
+}
 editor.addEventListener('paste', function(e){
   if (editor.getAttribute('contenteditable') !== 'true') return;
   var cd = e.clipboardData || window.clipboardData;
   if (!cd) return;
   e.preventDefault();
-  insertPlain(cd.getData('text/plain') || cd.getData('text'));
+  var txt = cd.getData('text/plain') || cd.getData('text');
+  if (pasteBlocked(txt)) { pasteNotice(); return; }
+  insertPlain(txt);
 });
 editor.addEventListener('drop', function(e){
   if (editor.getAttribute('contenteditable') !== 'true') return;
@@ -605,6 +631,7 @@ editor.addEventListener('drop', function(e){
   e.preventDefault();
   var text = dt.getData('text/plain');
   if (!text) return;
+  if (pasteBlocked(text)) { pasteNotice(); return; }
   if (document.caretRangeFromPoint) {
     var r = document.caretRangeFromPoint(e.clientX, e.clientY), sel = window.getSelection();
     if (r) { sel.removeAllRanges(); sel.addRange(r); }
