@@ -10,7 +10,7 @@
   var S=null, KEY='', editor=null, awaySince=0, saveT=0, chan=null, myId=Math.random().toString(36).slice(2,9);
   var yielded=false, myClaim=0, opts={};
 
-  function blank(){ return { first:0, last:0, mins:{}, typed:0, pasted:0, pastes:0, maxPaste:0, dels:0, cuts:0, away:0, awayN:0, maxAway:0, swaps:0, tabs:[myId] }; }
+  function blank(){ return { first:0, last:0, mins:{}, typed:0, pasted:0, pastes:0, maxPaste:0, dels:0, cuts:0, away:0, awayN:0, maxAway:0, swaps:0, blocked:0, blockedChars:0, tabs:[myId] }; }
   function load(){
     try{ var j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.mins&&typeof j.mins==='object'){ if(!j.tabs||!j.tabs.indexOf) j.tabs=[]; if(j.tabs.indexOf(myId)<0) j.tabs.push(myId); return j; } }catch(e){}
     return blank();
@@ -33,7 +33,7 @@
   function merge(o){
     if(!o||!o.mins) return;
     Object.keys(o.mins).forEach(function(m){ S.mins[m]=1; });
-    ['typed','pasted','pastes','maxPaste','dels','cuts','away','awayN','maxAway','swaps'].forEach(function(k){ S[k]=Math.max(S[k]||0,o[k]||0); });
+    ['typed','pasted','pastes','maxPaste','dels','cuts','away','awayN','maxAway','swaps','blocked','blockedChars'].forEach(function(k){ S[k]=Math.max(S[k]||0,o[k]||0); });
     if(o.first && (!S.first || o.first<S.first)) S.first=o.first;
     if(o.last>S.last) S.last=o.last;
     (o.tabs||[]).forEach(function(id){ if(S.tabs.indexOf(id)<0) S.tabs.push(id); });
@@ -64,12 +64,14 @@
     }, true);
     editor.addEventListener('compositionend', function(e){ S.typed+=(e.data||'').length; mark(); }, true);
     editor.addEventListener('paste', function(e){
-      var cd=e.clipboardData||window.clipboardData, n=0;
-      try{ n=((cd&&(cd.getData('text/plain')||cd.getData('text')))||'').length; }catch(x){}
+      var cd=e.clipboardData||window.clipboardData, n=0, txt='';
+      try{ txt=(cd&&(cd.getData('text/plain')||cd.getData('text')))||''; n=txt.length; }catch(x){}
+      if(opts.isBlocked && opts.isBlocked(txt)){ S.blocked++; S.blockedChars+=n; save(true); return; }   // refused by the page: nothing entered the essay
       S.pastes++; S.pasted+=n; if(n>S.maxPaste) S.maxPaste=n; mark();
     }, true);
     editor.addEventListener('drop', function(e){
-      var n=0; try{ n=((e.dataTransfer&&e.dataTransfer.getData('text/plain'))||'').length; }catch(x){}
+      var n=0, txt=''; try{ txt=(e.dataTransfer&&e.dataTransfer.getData('text/plain'))||''; n=txt.length; }catch(x){}
+      if(n && opts.isBlocked && opts.isBlocked(txt)){ S.blocked++; S.blockedChars+=n; save(true); return; }
       if(n){ S.pastes++; S.pasted+=n; if(n>S.maxPaste) S.maxPaste=n; mark(); }
     }, true);
     document.addEventListener('visibilitychange', function(){ document.hidden?awayStart():awayEnd(); });
@@ -96,7 +98,7 @@
     if(!S) return null; awayEnd(); if(document.hidden||!document.hasFocus()) awayStart();
     var act=Object.keys(S.mins).length;
     return { v:1, act:act, wall:S.first?Math.round((Date.now()-S.first)/1000):0, typed:S.typed, pasted:S.pasted, pastes:S.pastes,
-             maxPaste:S.maxPaste, dels:S.dels, cuts:S.cuts, away:S.away, awayN:S.awayN, maxAway:S.maxAway, swaps:S.swaps||0,
+             maxPaste:S.maxPaste, dels:S.dels, cuts:S.cuts, away:S.away, awayN:S.awayN, maxAway:S.maxAway, swaps:S.swaps||0, blocked:S.blocked||0, blockedChars:S.blockedChars||0,
              tabs:Math.max(1,S.tabs.length), chars:+finalChars||0 };
   }
   function reset(){ if(!KEY) return; S=blank(); try{ localStorage.removeItem(KEY); }catch(e){} }
