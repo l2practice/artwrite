@@ -592,13 +592,13 @@ if (window.AWProc) AWProc.init(editor, 'aw_proc_' + MODE + '_' + TOPIC_ID, {
     if (writePhase === 'editing') editor.focus();
   }
 });
-/* Homework: no pasting from outside. Text cut or copied inside the editor itself may still be moved around. */
+/* Homework and In-class Practice: no pasting from outside. Text cut or copied inside the editor itself may still be moved around. */
 var _edClip = '';
 function _rememberClip(){ try { _edClip = String(window.getSelection() || '').trim(); } catch(e){ _edClip = ''; } }
 editor.addEventListener('copy', _rememberClip);
 editor.addEventListener('cut', _rememberClip);
 function pasteBlocked(text){
-  if (MODE !== 'homework') return false;
+  if (MODE !== 'homework' && MODE !== 'inclass') return false;
   var t = String(text || '').trim();
   return !!t && t !== _edClip;
 }
@@ -607,7 +607,7 @@ function pasteNotice(){
   var d = document.createElement('div'); d.id = 'awPasteNote';
   d.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,38,63,.6);display:flex;align-items:center;justify-content:center;padding:20px';
   d.innerHTML = '<div role="alertdialog" aria-modal="true" style="max-width:440px;background:var(--aw-surface,#fff);color:var(--aw-ink,#14263F);border-radius:16px;padding:24px;font-family:inherit">' +
-    '<h3 style="margin:0 0 10px">Không dán được trong bài Homework</h3>' +
+    '<h3 style="margin:0 0 10px">Không dán được trong bài này</h3>' +
     '<p style="margin:0 0 18px;font-size:.95rem;line-height:1.6">Bạn nên tự viết bài để hiểu rõ và ghi nhớ các cấu trúc câu. Việc sao chép và dán bài viết chỉ mang tính đối phó, giúp bạn hoàn thành bài tập nhưng không giúp bạn thực sự tiến bộ trong kỹ năng Writing.</p>' +
     '<div style="text-align:right"><button type="button" id="awPasteOk" class="aw-btn aw-btn-primary" style="padding:9px 20px">OK</button></div></div>';
   document.body.appendChild(d);
