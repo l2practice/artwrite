@@ -654,3 +654,12 @@ mark.tl-i{background:rgba(128,128,128,.22);color:inherit;border-radius:3px;paddi
 .proc-flags{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(245,196,60,.16);font-size:.82rem;line-height:1.5}
 .proc-flags ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:520px){.proc-grid{grid-template-columns:1fr 1fr}}
+
+/* band description, one row per criterion */
+.bd{display:flex;flex-direction:column;gap:6px;text-align:left}
+.bd-intro{font-size:.9rem;line-height:1.5;margin-bottom:2px}
+.bd-row{display:grid;grid-template-columns:38px 30px minmax(0,1fr);gap:8px;align-items:baseline;font-size:.86rem;line-height:1.45}
+.bd-k{font-weight:800;letter-spacing:.02em;color:var(--aw-ink)}
+.bd-s{font-weight:700;font-variant-numeric:tabular-nums;color:var(--aw-accent,#3774BD)}
+.bd-t{color:var(--aw-ink-2)}
+@media(max-width:520px){.bd-row{grid-template-columns:34px 28px minmax(0,1fr);font-size:.82rem}}

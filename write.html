@@ -1854,7 +1854,7 @@ function renderFeedback(r){
   var html =
     (r.scores
       ? '<div class="aw-band"><div class="aw-band-circ"><div class="aw-band-num">'+(r.overall||'—')+'</div><div class="aw-band-lbl">BAND</div></div>' +
-          '<div><b>'+AW.esc(r.band_description||'Overall Band')+'</b></div></div>'
+          '<div style="min-width:0;flex:1">'+(r.band_description?AW.bandDescHtml(AW.syncOverall(r.band_description,r.overall)):'<b>Overall Band</b>')+'</div></div>'
       : '<div class="aw-band">'+AW.doneBadge(72)+'<div><b style="font-size:1.2rem;color:#16825B">Done</b><div style="font-size:.82rem;color:var(--aw-ink-3)">'+AW.esc(AW.doneSub(r))+'</div></div></div>') +
     (s.TR!=null ? crit('Task Response', s.TR) : '') + (s.CC!=null ? crit('Coherence & Cohesion', s.CC) : '') +
     (s.LR!=null ? crit('Lexical Resource', s.LR) : '') + (s.GRA!=null ? crit('Grammar', s.GRA) : '');
@@ -1897,7 +1897,7 @@ function renderFeedback(r){
         : AW.doneBadge(60))+
       '<div style="flex:1;min-width:0">'+
         (r.scores
-          ? '<div style="font-weight:700;font-size:.92rem;color:var(--aw-ink);margin-bottom:4px">'+AW.esc(r.band_description||'AI Grading Complete')+'</div>'
+          ? '<div style="font-size:.92rem;color:var(--aw-ink);margin-bottom:4px">'+(r.band_description?AW.bandDescHtml(AW.syncOverall(r.band_description,r.overall)):'<b>AI Grading Complete</b>')+'</div>'
           : '<div style="font-weight:800;font-size:1.15rem;color:#16825B;line-height:1.1;margin-bottom:3px">Done</div>')+
         '<div style="font-size:.76rem;color:var(--aw-ink-3);display:flex;flex-wrap:wrap;gap:4px 10px">'+
           [[c1label,'TR'],['CC','CC'],['LR','LR'],['GRA','GRA']].filter(function(p){ return s[p[1]]!=null; }).map(function(p){

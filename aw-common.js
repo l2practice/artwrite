@@ -286,6 +286,21 @@
     return String(text).replace(/((?:overall(?:\s+band)?|band\s+overall|điểm\s+tổng(?:\s+thể)?|tổng\s+điểm)[^0-9\n]{0,24}?)(\d(?:[.,]\d)?)(?!\d)/gi,
       function (m, pre, num) { return pre + shown; });
   };
+  /* The AI's band description is one run-on paragraph: "TR (5.0): … LR (6.0): … GRA (5.0): … CC (5.0): …".
+     Show it as one line per criterion (also for feedback saved earlier). Text without those labels is shown as is. */
+  AW.bandDescHtml = function (text) {
+    var t = String(text || '').trim(); if (!t) return '';
+    var re = /\b(TR|TA|CC|LR|GRA)\s*\(\s*(\d(?:[.,]\d)?)\s*\)\s*:\s*/g, m, hits = [];
+    while ((m = re.exec(t))) hits.push({ k: m[1], s: m[2].replace(',', '.'), at: m.index, end: re.lastIndex });
+    if (!hits.length) return AW.esc(t);
+    var out = '', intro = t.slice(0, hits[0].at).trim();
+    if (intro) out += '<div class="bd-intro">' + AW.esc(intro) + '</div>';
+    hits.forEach(function (h, i) {
+      var body = t.slice(h.end, i + 1 < hits.length ? hits[i + 1].at : t.length).trim().replace(/[.;\s]+$/, '');
+      out += '<div class="bd-row"><b class="bd-k">' + h.k + '</b><span class="bd-s">' + h.s + '</span><span class="bd-t">' + AW.esc(body) + '</span></div>';
+    });
+    return '<div class="bd">' + out + '</div>';
+  };
   AW.wordCount = function (text) {
     var t = (text || '').replace(/<[^>]*>/g, ' ').trim();
     return t ? t.split(/\s+/).length : 0;
