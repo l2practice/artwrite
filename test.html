@@ -90,6 +90,17 @@
         <p class="hint">Để trống = 250 (Task 2) / 150 (Task 1). Nhập đúng số GV đặt cho bài pre-test nếu có.</p>
       </div>
     </div>
+    <div class="row" style="margin:12px 0">
+      <div>
+        <label>Chỉ chấm ngẫu nhiên N bài (để trống = chấm tất cả)</label>
+        <input id="sampleN" type="number" min="1" placeholder="VD: 20">
+      </div>
+      <div>
+        <label>Seed lấy mẫu (để trống = tự tạo)</label>
+        <input id="sampleSeed" type="number" min="1" placeholder="tự tạo">
+      </div>
+    </div>
+    <p class="hint" style="margin:-4px 0 10px">Cùng seed + cùng danh sách bài thì luôn chọn đúng cùng N bài, nên ghi seed vào bài báo. Khi chạy tiếp, các bài đã chấm dở luôn được giữ, phần còn thiếu mới bốc thêm.</p>
     <label class="check"><input type="checkbox" id="noCache" checked>Chạy lại bước 1 (tìm lỗi) ở mỗi lần chấm</label>
     <p class="hint" style="margin-left:22px">Bật: mỗi lần chấm là một lần chấm độc lập hoàn toàn (khuyến nghị để đo độ tin cậy).
       Tắt: giống app — cùng một bài dùng lại danh sách lỗi của lần trước, chỉ bước cho điểm chạy lại.</p>
@@ -345,7 +356,7 @@ function checkpoint(tag) { if (dirty > 0 && results.length) downloadCsv(tag); }
   $('restoreBtn').onclick = function () {
     var c = st.cfg || {};
     $('runs').value = c.runs || 3; $('delay').value = (c.delay || 0) / 1000; $('model').value = c.model || ''; $('noCache').checked = !!c.noCache;
-    $('taskType').value = c.taskType || 'task2'; $('minWords').value = c.minWords || ''; $('prompt').value = c.prompt || ''; $('aiNotes').value = c.aiNotes || '';
+    $('taskType').value = c.taskType || 'task2'; $('minWords').value = c.minWords || ''; $('prompt').value = c.prompt || ''; $('aiNotes').value = c.aiNotes || ''; $('sampleN').value = c.sampleN || ''; $('sampleSeed').value = c.seed || '';
     essaysEl.innerHTML = ''; st.items.forEach(function (it) { addEssay(it.name, it.text); });
     prevMap = {}; st.results.forEach(function (r) { var ok = (r.runs || []).filter(function (x) { return !x.error; }); if (ok.length) prevMap[r.name] = { name: r.name, words: r.words, runs: ok, errors: [] }; });
     prevCfg = { model: c.model || 'auto', noCache: c.noCache ? 'yes' : 'no', taskType: c.taskType, minWords: String(c.minWords || 'IELTS') };
@@ -371,6 +382,18 @@ $('run').onclick = async function(){
     return { name: d.querySelector('.e-name').value.trim() || ('Bai_' + (i+1)), text: d.querySelector('.e-text').value.trim() };
   }).filter(function(x){ return x.text.length > 50; });
   if (!items.length) { alert('Cần ít nhất 1 bài viết (trên 50 ký tự)'); return; }
+  // random sample (reproducible): essays already started in an earlier file stay in, the rest is drawn with the seed
+  var sampleN = parseInt($('sampleN').value, 10) || 0, poolN = items.length, seed = 0;
+  if (sampleN > 0 && sampleN < items.length) {
+    seed = parseInt($('sampleSeed').value, 10) || (1 + Math.floor(Math.random() * 999999999));
+    $('sampleSeed').value = seed;
+    var rnd = (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(seed);
+    var byName = items.slice().sort(function (x, y) { return x.name < y.name ? -1 : x.name > y.name ? 1 : 0; });
+    var keep = byName.filter(function (x) { return prevMap[x.name]; }), rest = byName.filter(function (x) { return !prevMap[x.name]; });
+    for (var q = rest.length - 1; q > 0; q--) { var j = Math.floor(rnd() * (q + 1)), tmp = rest[q]; rest[q] = rest[j]; rest[j] = tmp; }
+    items = keep.concat(rest.slice(0, Math.max(0, sampleN - keep.length))).sort(function (x, y) { return x.name < y.name ? -1 : x.name > y.name ? 1 : 0; });
+  } else { sampleN = 0; }
+  runCfg.pool = poolN; runCfg.sampleN = sampleN || ''; runCfg.seed = seed || '';
 
   // resuming: the settings must match the earlier file, or the runs would not be comparable
   if (prevCfg) {
@@ -382,13 +405,14 @@ $('run').onclick = async function(){
   stopped = false; results = []; dirty = 0; running = true; setStatus('');
   var waitIdx = 0, sinceDl = 0;
   $('run').style.display = 'none'; $('stop').style.display = ''; $('csv').style.display = 'none';
+  var sampleLog = sampleN ? ' (mẫu ngẫu nhiên ' + items.length + '/' + poolN + ' bài, seed ' + seed + ')' : '';
   $('log').textContent = 'Bắt đầu: ' + items.length + ' bài × ' + runs + ' lần · model ' + (runCfg.model || 'tự động') +
-    ' · bước 1 ' + (runCfg.noCache ? 'chạy lại mỗi lần' : 'dùng lại') + '.';
+    ' · bước 1 ' + (runCfg.noCache ? 'chạy lại mỗi lần' : 'dùng lại') + '.' + sampleLog;
 
   try { if (AW.lexisLoad) await AW.lexisLoad(); } catch (e) { log('⚠ Không tải được dữ liệu collocation — chỉ gửi dữ liệu CEFR.'); }
   AW.setTestMode({ model: runCfg.model, noCache: runCfg.noCache });
   if (auto) wakeOn();
-  var cfgSaved = { runs: runs, delay: delay, model: runCfg.model, noCache: runCfg.noCache, taskType: runCfg.taskType, minWords: minW || '', prompt: prompt, aiNotes: aiNotes };
+  var cfgSaved = { runs: runs, delay: delay, model: runCfg.model, noCache: runCfg.noCache, taskType: runCfg.taskType, minWords: minW || '', prompt: prompt, aiNotes: aiNotes, sampleN: sampleN || '', seed: seed || '' };
 
   var quotaStreak = 0, quotaStop = false;
   var have = {}, total = 0, done = 0;
@@ -528,11 +552,11 @@ function render(){
 
 function downloadSummary(){
   if (!lastIcc) return;
-  var rows = [['Criterion','Essays','Runs','MeanRunsPerEssay','ICC1_1','CI95_low','CI95_high','ICC1_k','MeanSD','Model','Step1Rerun','TaskType']];
+  var rows = [['Criterion','Essays','Runs','MeanRunsPerEssay','ICC1_1','CI95_low','CI95_high','ICC1_k','MeanSD','Model','Step1Rerun','TaskType','SamplePool','SampleN','SampleSeed']];
   CRIT.concat(['overall']).forEach(function (k) {
     var r = lastIcc[k]; if (!r) return;
     rows.push([k, r.n, r.runs, r.k.toFixed(2), r.icc1.toFixed(4), r.lo.toFixed(4), r.hi.toFixed(4), r.iccK == null ? '' : r.iccK.toFixed(4), (r.sdMean == null ? '' : r.sdMean.toFixed(4)),
-               runCfg.model || 'auto', runCfg.noCache ? 'yes' : 'no', runCfg.taskType || '']);
+               runCfg.model || 'auto', runCfg.noCache ? 'yes' : 'no', runCfg.taskType || '', runCfg.pool || '', runCfg.sampleN || '', runCfg.seed || '']);
   });
   var csv = rows.map(function (r) { return r.join(','); }).join('\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
@@ -542,12 +566,12 @@ function downloadSummary(){
 /*──────── CSV: one row per grading run, ready for ICC / agreement analysis ────────*/
 function downloadCsv(tag){
   var rows = [['Essay','Run','Words','TR','CC','LR','GRA','Overall','ModelsUsed','GrammarErrors','VocabErrors','Typos',
-               'ForcedModel','Step1Rerun','TaskType','MinWords','TeacherNotes','Timestamp','Error']];
+               'ForcedModel','Step1Rerun','TaskType','MinWords','TeacherNotes','Timestamp','Error','SamplePool','SampleN','SampleSeed']];
   results.forEach(function(rec){
     rec.runs.forEach(function(run, i){
       rows.push([rec.name, i+1, rec.words, run.TR, run.CC, run.LR, run.GRA, run.overall, run.models, run.gra, run.lr, run.typos,
                  runCfg.model || 'auto', runCfg.noCache ? 'yes' : 'no', runCfg.taskType, runCfg.minWords || 'IELTS', runCfg.notes,
-                 run.time, run.error || '']);
+                 run.time, run.error || '', runCfg.pool || '', runCfg.sampleN || '', runCfg.seed || '']);
     });
   });
   var csv = rows.map(function(r){
