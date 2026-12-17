@@ -2445,6 +2445,7 @@ function showResults(){
       '<button class="aw-btn aw-btn-ghost" id="clearFilters" style="padding:8px 12px">Clear</button>'+
       '<button class="aw-btn aw-btn-accent" id="exportResults" style="padding:8px 14px" title="Export exactly what is shown: task, date range, task type, search">Export</button>'+
       '<button class="aw-btn aw-btn-ghost" id="exportAllResults" style="padding:8px 14px" title="Export every result of this class in this mode, all dates">Export all</button>'+
+      '<button class="aw-btn aw-btn-ghost" id="exportAiVs" style="padding:8px 14px" title="CSV so sánh điểm AI và điểm bạn chấm tay (Homework, In-class, Free), để phân tích">AI vs GV (CSV)</button>'+
       '<span id="resCount" style="font-size:.85rem;color:var(--aw-ink-3)"></span>';
   }
 
@@ -2491,6 +2492,7 @@ function showResults(){
         runExport(this,{ mode:_mode, class:curClass(), topicId:_loadedTopicId||'', days:_loadedDays||0,
                          taskType:ftt?ftt.value:'', q:srch?srch.value.trim():'' });
       };}
+      var expAi=document.getElementById('exportAiVs'); if(expAi) expAi.onclick=function(){ window.exportAiVsTeacher(this); };
       var expAll=document.getElementById('exportAllResults');
       if(expAll){ expAll.onclick=function(){ runExport(this,{ mode:_mode, class:curClass(), all:true }); }; }
     },0);
@@ -3044,6 +3046,75 @@ function procPanelHtml(pr, essay){
     '<p class="aidet-note">Thời gian tính theo <b>phút có thao tác viết</b>, nên việc xem Interactive Board, mở thêm tab hoặc đăng nhập hai nơi không làm số này tăng giảm. Chỉ ghi nhận trên trang viết này: nếu sinh viên soạn ở nơi khác rồi dán vào thì sẽ hiện ở mục dán.</p>'+
   '</div>';
 }
+
+/* ── Export AI vs teacher scores (CSV, for analysis) ────────────────────────────────────────
+   One row per student × task that the teacher has scored by hand. The teacher's per-criterion scores are stored per
+   task and apply to the LAST attempt at the time of marking, so each row pairs them with the AI scores of the last attempt.
+   Extra columns come from the AI feedback saved with that attempt (typing slips, error counts, models). No names, no essay text. */
+function csvCell(v){ v=(v==null?'':String(v)); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function num(v){ var x=parseFloat(v); return isFinite(x)?x:null; }
+window.exportAiVsTeacher=function(btn){
+  var cls=curClass(); if(!cls){ AW.toast('Chọn lớp trước.','warn'); return; }
+  var anon=confirm('Ẩn danh mã sinh viên trong file (S001, S002…)?\n\nOK = ẩn danh (khuyến nghị cho nghiên cứu)\nHủy = giữ mã sinh viên');
+  var old=btn.textContent; btn.disabled=true; btn.textContent='⏳ 0%';
+  var modes=['homework','inclass','free'];
+  Promise.all(modes.map(function(m){ return AW.api('teacher.getResults',{class:cls,mode:m}).then(function(r){ return {mode:m,data:(r&&r.data)||[]}; }); })).then(function(parts){
+    var items=[];
+    parts.forEach(function(pt){ pt.data.forEach(function(g){
+      var ts=g.teacherScore; if(!ts) return;
+      var t={tr:num(ts.tr),cc:num(ts.cc),lr:num(ts.lr),gra:num(ts.gra),overall:num(ts.overall)};
+      if(t.tr==null&&t.cc==null&&t.lr==null&&t.gra==null&&t.overall==null) return;
+      var w=(g.writes||[]).slice(); if(!w.length) return;
+      items.push({mode:pt.mode,g:g,t:t,last:w[w.length-1],n:w.length,gradedAt:ts.gradedAt||''});
+    }); });
+    if(!items.length){ AW.toast('Chưa có bài nào được bạn chấm tay để so sánh.','warn',4000); return; }
+    var ids=Array.from(new Set(items.map(function(x){return x.g.studentId;}))).sort();
+    var anonMap={}; ids.forEach(function(id,i){ anonMap[id]='S'+String(i+1).padStart(3,'0'); });
+    var done=0, rows=[];
+    function detail(it){
+      return AW.api('teacher.getAttemptDetail',{studentId:it.g.studentId,topicId:it.g.topicId,mode:it.mode}).then(function(r){
+        var d=(r&&r.data||[]); var last=d[d.length-1]||{}; var fb=null; try{ fb=last.feedback?JSON.parse(last.feedback):null; }catch(e){}
+        it.words=AW.wordCount(last.essay||''); it.fb=fb;
+      }).catch(function(){ it.words=''; it.fb=null; }).then(function(){ done++; btn.textContent='⏳ '+Math.round(done*100/items.length)+'%'; });
+    }
+    var q=items.slice(), workers=[];
+    function work(){ var it=q.shift(); return it?detail(it).then(work):Promise.resolve(); }
+    for(var k=0;k<4;k++) workers.push(work());
+    return Promise.all(workers).then(function(){
+      var cols=['student','class','mode','topic_id','task_type','attempts_total','words_last','marked_at','last_attempt_time',
+        'ai_tr','ai_cc','ai_lr','ai_gra','ai_overall','gv_tr','gv_cc','gv_lr','gv_gra','gv_overall',
+        'diff_tr','diff_cc','diff_lr','diff_gra','diff_overall','ai_typing_slips','ai_grammar_errors','ai_vocab_issues','models_used'];
+      var out=[cols.join(',')];
+      var stats={tr:[],cc:[],lr:[],gra:[],overall:[]};
+      items.forEach(function(it){
+        var l=it.last, fb=it.fb||{};
+        var ai={tr:num(l.tr),cc:num(l.cc),lr:num(l.lr),gra:num(l.gra),overall:num(l.overall)};
+        var diff=function(k){ return (ai[k]!=null&&it.t[k]!=null)?+(ai[k]-it.t[k]).toFixed(2):''; };
+        ['tr','cc','lr','gra','overall'].forEach(function(k){ if(ai[k]!=null&&it.t[k]!=null) stats[k].push(ai[k]-it.t[k]); });
+        out.push([
+          anon?anonMap[it.g.studentId]:it.g.studentId, it.g.class||cls, it.mode, it.g.topicId, it.g.taskType||'', it.n, it.words,
+          it.gradedAt, l.timestamp||'',
+          ai.tr,ai.cc,ai.lr,ai.gra,ai.overall, it.t.tr,it.t.cc,it.t.lr,it.t.gra,it.t.overall,
+          diff('tr'),diff('cc'),diff('lr'),diff('gra'),diff('overall'),
+          fb.typo_count!=null?fb.typo_count:'', Array.isArray(fb.gra_errors)?fb.gra_errors.length:'', Array.isArray(fb.lr_issues)?fb.lr_issues.length:'',
+          Array.isArray(fb.models_used)?fb.models_used.join('>'):''
+        ].map(csvCell).join(','));
+      });
+      var blob=new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='ai-vs-teacher_'+cls+'_'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+      var lines=['Đã xuất '+items.length+' bài (AI − giảng viên):'];
+      [['tr','TR'],['cc','CC'],['lr','LR'],['gra','GRA'],['overall','Overall']].forEach(function(p){
+        var d=stats[p[0]]; if(!d.length) return;
+        var bias=d.reduce(function(a,b){return a+b;},0)/d.length, mae=d.reduce(function(a,b){return a+Math.abs(b);},0)/d.length;
+        var ex=d.filter(function(x){return Math.abs(x)<0.01;}).length*100/d.length, w1=d.filter(function(x){return Math.abs(x)<=1.001;}).length*100/d.length;
+        lines.push(p[1]+' (n='+d.length+'): lệch trung bình '+(bias>=0?'+':'')+bias.toFixed(2)+', sai số tuyệt đối '+mae.toFixed(2)+', giống hệt '+ex.toFixed(0)+'%, trong ±1: '+w1.toFixed(0)+'%');
+      });
+      alert(lines.join('\n'));
+    });
+  }).catch(function(e){ AW.toast('Xuất thất bại: '+(e.message||''),'err',4000); }).then(function(){ btn.disabled=false; btn.textContent=old; });
+};
 
 window.viewEssays=function(gkey, writeIdx){
   var g=findResult(gkey); if(!g){ AW.toast('Không tìm thấy bài viết này.','err'); return; }
