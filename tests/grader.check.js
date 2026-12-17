@@ -150,5 +150,20 @@ const bad = (status, message) => ({ ok:false, status, json: async () => ({ error
   t = run(() => ok(JSON.stringify({ typo_count: 1, gra_errors:[{sentenceIndex:0,wrong:'succesful',correct:'successful',explanation_vi:'Lỗi chính tả của từ.',severity:'error',type:'word_form'},{sentenceIndex:0,wrong:'trend have',correct:'trend has',explanation_vi:'Chia động từ.',severity:'error',type:'subject_verb_agreement'}] })));
   fin = await t.gradeWith({ writing: 'The succesful trend have more disadvantages.', question:'q', attempt:1, taskType:'task2', writingType:'sentences' });
   assert.deepEqual(fin.gra_errors.map(e => e.wrong), ['trend have']); assert.equal(fin.typo_count, 2);
+  // the result names the models that answered (step 1, step 2)
+  t = run((u, o, n) => n === 1 ? bad(503, 'x') : ok(GOOD));
+  r = await t.grade(); assert.deepEqual(Array.from(r.models_used), ['gemini-3.5-flash-lite', 'gemini-3.5-flash']);
+  // test mode: one forced model, never another one, never Groq
+  t = run((u) => /groq/.test(u) ? { ok:true, status:200, json: async () => ({ choices:[{ message:{ content: GOOD } }] }) } : bad(503, 'x'), 'gsk_x');
+  t.win.AW.setTestMode({ model:'gemini-3.6-flash' });
+  await assert.rejects(t.grade(), /gemini-3\.6-flash không phản hồi/);
+  assert(t.calls.every(c => /gemini-3\.6-flash:/.test(c)));
+  t = run(() => ok(GOOD)); t.win.AW.setTestMode({ model:'gemini-3.6-flash' });
+  r = await t.grade(); assert.deepEqual(Array.from(r.models_used), ['gemini-3.6-flash', 'gemini-3.6-flash']);
+  // step 1 is reused for the same text by default; test mode noCache runs it again
+  t = run(() => ok(GOOD));
+  await t.grade(); r = await t.grade(); assert.equal(t.calls.length, 3); assert.equal(r.models_used[0], 'step1-reused');
+  t = run(() => ok(GOOD)); t.win.AW.setTestMode({ noCache:true });
+  await t.grade(); await t.grade(); assert.equal(t.calls.length, 4);
   console.log('grader self-check: all passed');
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

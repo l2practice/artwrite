@@ -329,6 +329,9 @@
       if (!/^(overloaded|empty)/.test(g.err || '')) break;   // quota / retired model: waiting seconds will not help
     }
 
+    // a reliability test must keep one rater: never switch to another model
+    if (_test.model) throw new Error('Model ' + _test.model + ' không phản hồi (' + (g.err || 'lỗi') + ').');
+
     // -- Groq fallback: every Gemini model was busy, over quota or too slow --
     if (window.AW && AW.toast) AW.toast('⏳ Gemini đang bận — đang chuyển sang AI dự phòng…', 'err', 4000);
     var groqKey = (window.AW && AW.groqKey) ? AW.groqKey.get() : '';
@@ -351,7 +354,7 @@
      and no "new" errors appearing in an unchanged text). */
   var _step1 = { p: '', v: null };
   async function runStep1(prompt, key, schema) {
-    if (_step1.p === prompt && _step1.v) return JSON.parse(JSON.stringify(_step1.v));
+    if (!_test.noCache && _step1.p === prompt && _step1.v) { _used.push('step1-reused'); return JSON.parse(JSON.stringify(_step1.v)); }
     var a = await callAI(prompt, key, schema);
     _step1 = { p: prompt, v: JSON.parse(JSON.stringify(a)) };
     return a;
@@ -380,6 +383,11 @@
   }
 
   var GEMINI_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+  /* Reliability test (test.html only — the student app never sets these):
+     model   = grade with this one Gemini model, no fallback to others or to Groq
+     noCache = run step 1 again on every call instead of reusing its last error list */
+  var _test = { model:'', noCache:false };
+  var _used = [];   // models that answered during the current AW.grade call, in order
   var GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   // Gemini 3.x: do NOT override temperature/topK/topP (causes empty responses)
   function buildGenerationConfig(modelName, schema) {
@@ -396,9 +404,9 @@
      Groq fallback while the other models were free. A wrong key or no network
      throws at once: no other model would fix that.                         */
   async function geminiPass(geminiKey, prompt, schema) {
-    var err = '';
-    for (var mi = 0; mi < GEMINI_MODELS.length; mi++) {
-      var modelName = GEMINI_MODELS[mi], resp, useSchema = !!schema && !_schemaOff;
+    var err = '', models = _test.model ? [_test.model] : GEMINI_MODELS;
+    for (var mi = 0; mi < models.length; mi++) {
+      var modelName = models[mi], resp, useSchema = !!schema && !_schemaOff;
       var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 60000);
       try {
         resp = await fetch(GEMINI_BASE + modelName + ':generateContent?key=' + geminiKey, {
@@ -414,7 +422,7 @@
         var data = await resp.json().catch(function(){ return {}; });
         var parts = (((data.candidates||[])[0]||{}).content||{}).parts;
         var raw = parts && parts[0] ? parts[0].text : '';
-        if (raw) return { raw: raw };
+        if (raw) { _used.push(modelName); return { raw: raw }; }
         err = 'empty'; continue;
       }
       var body = await resp.json().catch(function(){ return {}; });
@@ -581,6 +589,7 @@
         var groqRaw  = ((groqData.choices||[])[0]||{}).message;
         groqRaw = groqRaw ? groqRaw.content : '';
         if (!groqRaw) throw new Error('Groq trả về rỗng. Thử lại sau.');
+        _used.push('groq:' + groqModel);
         return parseAiJson(groqRaw, 'Groq');
       }
       var groqErr = await groqResp.json().catch(function(){return{};});
@@ -657,7 +666,12 @@
   AW.gradeFinish = finish;   // used by tests/grader.check.js
 
   // Public API
-  AW.grade          = function (payload, key) { return gradeWithGemini(payload, key).then(function (r) { return finish(r, payload); }); };   // Gemini → Groq fallback
+  AW.grade          = function (payload, key) {   // Gemini → Groq fallback
+    _used = [];
+    return gradeWithGemini(payload, key).then(function (r) { r = finish(r, payload); r.models_used = _used.slice(); return r; });
+  };
+  AW.setTestMode    = function (o) { o = o || {}; _test = { model: String(o.model || ''), noCache: !!o.noCache }; };   // test.html only
+  AW.GEMINI_MODELS  = GEMINI_MODELS.slice();
   AW.gradeGroq      = gradeWithGroq;     // direct Groq grading
   AW.gradeNormalise = normaliseScores;   // used by test.html
 

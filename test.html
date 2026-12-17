@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- App icon: SVG data URI — no file, no extra request, no 404 -->
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#3774BD">
-<title>Writing App</title>
+<title>Grading Reliability Test · ArticuWrite</title>
 <script>try{if(localStorage.getItem('aw_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="aw-theme.css">
 <style>
@@ -15,15 +14,18 @@
   .wrap{max-width:1150px;margin:0 auto;padding:28px 22px 60px}
   h1{font-family:var(--aw-font-display);font-size:1.7rem;margin:0 0 4px;color:var(--aw-primary)}
   .sub{color:var(--aw-ink-2);margin:0 0 22px;font-size:.92rem;line-height:1.6}
-  .card{background:var(--aw-surface);border:none;border-radius:20px;box-shadow:var(--aw-shadow);padding:20px 22px;margin-bottom:16px;box-shadow:var(--aw-shadow-sm)}
+  .card{background:var(--aw-surface);border:none;border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:var(--aw-shadow-sm)}
   .card h3{margin:0 0 10px;font-size:1rem;font-family:var(--aw-font-display)}
   label{display:block;font-size:.82rem;font-weight:600;color:var(--aw-ink-2);margin-bottom:5px}
   input,textarea,select{width:100%;border:1px solid var(--aw-border);border-radius:8px;padding:9px 11px;
-    font-family:var(--aw-font-body);font-size:.9rem;box-sizing:border-box;outline:none}
-  input:focus,textarea:focus{border-color:var(--aw-primary)}
+    font-family:var(--aw-font-body);font-size:.9rem;box-sizing:border-box;outline:none;background:var(--aw-surface);color:var(--aw-ink)}
+  input[type=checkbox]{width:auto;margin-right:6px}
+  input:focus,textarea:focus,select:focus{border-color:var(--aw-primary)}
   textarea{resize:vertical;line-height:1.55}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
   .row>div{flex:1;min-width:150px}
+  .hint{font-size:.76rem;color:var(--aw-ink-3);margin:5px 0 0;line-height:1.5}
+  .check{display:flex;align-items:center;font-weight:500;margin-top:12px}
   .essay{border:1px solid var(--aw-border-2);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--aw-surface-2)}
   .essay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   .essay-head b{font-size:.88rem}
@@ -32,27 +34,27 @@
   th,td{border:1px solid var(--aw-border-2);padding:7px 9px;text-align:center}
   th{background:var(--aw-primary);color:#fff;font-weight:600;font-size:.78rem}
   td.name{text-align:left;font-weight:600;max-width:210px;word-break:break-word}
-  tr.sd td{background:#FFFDF5;font-weight:600}
+  tr.sd td{background:var(--aw-surface-2);font-weight:600}
   .ok{color:var(--aw-writing)} .warn{color:#B8860B} .bad{color:var(--aw-danger)}
   .log{font-family:ui-monospace,monospace;font-size:.76rem;background:#14263F;color:#B8E6C0;
-    border-radius:8px;padding:12px;max-height:190px;overflow-y:auto;white-space:pre-wrap;margin-top:12px}
+    border-radius:8px;padding:12px;max-height:220px;overflow-y:auto;white-space:pre-wrap;margin-top:12px}
   .note{background:#FFF8EC;border:1px solid #F0D9A0;border-radius:10px;padding:12px 14px;font-size:.83rem;
     color:#6B5417;line-height:1.55;margin-bottom:16px}
   .bar{height:7px;background:var(--aw-surface-2);border-radius:4px;overflow:hidden;margin-top:10px}
   .bar div{height:100%;width:0;background:linear-gradient(90deg,#3774BD,#6A9AD6);transition:width .3s}
+  .meta{font-size:.76rem;color:var(--aw-ink-3);margin:4px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Grading Reliability Test</h1>
-  <p class="sub">Chấm lặp mỗi bài nhiều lần bằng <b>đúng prompt và cấu hình mà sinh viên đang dùng</b>
-    (qua <code>aw-grader.js</code>), rồi đo độ dao động của điểm. Dùng để kiểm chứng độ tin cậy của công cụ
-    trước khi đưa số liệu vào báo cáo.</p>
+  <p class="sub">Chấm lặp mỗi bài nhiều lần bằng <b>đúng quy trình chấm của sinh viên</b> (<code>aw-grader.js</code>,
+    kèm dữ liệu từ vựng CEFR và collocation như <code>write.html</code>), khóa một model, rồi xuất CSV để phân tích độ tin cậy.</p>
 
   <div class="note">
-    <b>⚠️ Lưu ý trước khi chạy:</b> mỗi lần chấm là một lệnh gọi Gemini bằng API key của bạn.
-    <b>5 bài × 3 lần = 15 lệnh gọi.</b> Free tier có giới hạn theo phút — nếu gặp lỗi 429, giảm số bài
-    hoặc tăng khoảng nghỉ. Trang này không đọc và không ghi bất kỳ dữ liệu sinh viên nào.
+    <b>⚠️ Trước khi chạy:</b> mỗi lần chấm = <b>2 lệnh gọi Gemini</b> (bước 1 tìm lỗi, bước 2 cho điểm) bằng API key của bạn.
+    60 bài × 3 lần = 360 lệnh gọi — nên chia nhiều lượt nhỏ. Gặp lỗi quota, trang tự chờ 60 giây rồi thử lại một lần.
+    Trang này không đọc và không ghi dữ liệu sinh viên trên hệ thống. <b>Tải CSV sau mỗi lượt</b> — đóng tab là mất kết quả.
   </div>
 
   <div class="card">
@@ -67,31 +69,61 @@
         <input id="runs" type="number" min="2" max="10" value="3">
       </div>
       <div>
-        <label>Nghỉ giữa 2 lệnh (giây)</label>
-        <input id="delay" type="number" min="0" max="30" value="4">
+        <label>Nghỉ giữa 2 lần chấm (giây)</label>
+        <input id="delay" type="number" min="0" max="60" value="6">
       </div>
     </div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:2">
+        <label>Model chấm</label>
+        <select id="model"></select>
+        <p class="hint">Nghiên cứu: chọn <b>một model cố định</b> và dùng nó cho mọi lượt. Nếu model đó lỗi, lần chấm bị ghi lỗi chứ không chuyển sang model khác.</p>
+      </div>
+      <div>
+        <label>Loại đề</label>
+        <select id="taskType"><option value="task2">Task 2 (essay)</option><option value="task1">Task 1 (report)</option></select>
+      </div>
+      <div>
+        <label>Số từ tối thiểu</label>
+        <input id="minWords" type="number" min="0" placeholder="chuẩn IELTS">
+        <p class="hint">Để trống = 250 (Task 2) / 150 (Task 1). Nhập đúng số GV đặt cho bài pre-test nếu có.</p>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="noCache" checked>Chạy lại bước 1 (tìm lỗi) ở mỗi lần chấm</label>
+    <p class="hint" style="margin-left:22px">Bật: mỗi lần chấm là một lần chấm độc lập hoàn toàn (khuyến nghị để đo độ tin cậy).
+      Tắt: giống app — cùng một bài dùng lại danh sách lỗi của lần trước, chỉ bước cho điểm chạy lại.</p>
     <div style="margin-top:12px">
-      <label>Đề bài (dùng chung cho mọi bài dưới)</label>
-      <textarea id="prompt" rows="2" placeholder="Nowadays, many people use the Internet to get medical advice instead of going to see a doctor. Why is this? Do you think it is a positive or negative development?"></textarea>
+      <label>Đề bài (dùng chung cho mọi bài trong lượt này)</label>
+      <textarea id="prompt" rows="2" placeholder="Dán đúng đề bài pre-test…"></textarea>
     </div>
     <div style="margin-top:12px">
       <label>Teacher's Notes for AI (tuỳ chọn — để trống nếu muốn đo prompt gốc)</label>
-      <textarea id="aiNotes" rows="2" placeholder="VD: Bài này cho phép dùng thì hiện tại đơn để kể chuyện…"></textarea>
+      <textarea id="aiNotes" rows="2"></textarea>
     </div>
   </div>
 
   <div class="card">
-    <h3>2. Bài viết mẫu</h3>
+    <h3>2. Bài viết</h3>
+    <div class="row" style="margin-bottom:12px">
+      <div style="flex:3">
+        <label>Nhập nhiều bài từ file CSV</label>
+        <input id="csvIn" type="file" accept=".csv,text/csv">
+        <p class="hint">Dòng đầu là tiêu đề. Cột 1 = mã bài (VD: L1_SV05), cột 2 = toàn bộ bài viết. Xuất từ Google Sheets: File ▸ Download ▸ CSV.</p>
+      </div>
+      <div style="flex:0 0 auto">
+        <button class="aw-btn aw-btn-ghost" id="clearEssays" style="padding:7px 16px">Xoá hết</button>
+      </div>
+    </div>
+    <p class="meta" id="essayCount"></p>
     <div id="essays"></div>
-    <button class="aw-btn aw-btn-ghost" id="addEssay" style="padding:7px 16px">+ Add essay</button>
+    <button class="aw-btn aw-btn-ghost" id="addEssay" style="padding:7px 16px">+ Thêm bài</button>
   </div>
 
   <div class="card">
     <h3>3. Chạy</h3>
-    <button class="aw-btn aw-btn-primary" id="run" style="padding:11px 26px">▶ Start repeated grading</button>
-    <button class="aw-btn aw-btn-ghost" id="stop" style="padding:11px 20px;display:none">■ Stop</button>
-    <button class="aw-btn aw-btn-accent" id="csv" style="padding:11px 20px;display:none">Download CSV</button>
+    <button class="aw-btn aw-btn-primary" id="run" style="padding:11px 26px">▶ Bắt đầu chấm lặp</button>
+    <button class="aw-btn aw-btn-ghost" id="stop" style="padding:11px 20px;display:none">■ Dừng</button>
+    <button class="aw-btn aw-btn-accent" id="csv" style="padding:11px 20px;display:none">⤓ Tải CSV</button>
     <div class="bar"><div id="bar"></div></div>
     <div class="log" id="log">Sẵn sàng.</div>
   </div>
@@ -104,173 +136,238 @@
       <span class="warn">■ 0.25–0.5 chấp nhận được</span> ·
       <span class="bad">■ &gt; 0.5 kém ổn định</span>
     </p>
+    <div id="summary"></div>
     <div id="tables"></div>
   </div>
 </div>
 
 <script src="aw-common.js"></script>
+<script src="aw-cefr.js"></script>
+<script src="aw-lexis.js"></script>
 <script src="aw-grader.js"></script>
 <script>
-if (!window.AW || !AW.grade) {
-  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:30px;border:2px solid #EA4335;border-radius:14px;font-family:system-ui"><h2>&#9888; Thiếu file</h2><p><b>aw-common.js</b>, <b>aw-grader.js</b> và <b>aw-theme.css</b> phải nằm cùng thư mục với test.html.</p></div>';
+if (!window.AW || !AW.grade || !AW.setTestMode) {
+  document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:30px;border:2px solid #EA4335;border-radius:14px;font-family:system-ui"><h2>&#9888; Thiếu file</h2><p><b>aw-common.js</b>, <b>aw-cefr.js</b>, <b>aw-lexis.js</b>, <b>aw-grader.js</b> (bản có <code>AW.setTestMode</code>) và <b>aw-theme.css</b> phải nằm cùng thư mục với test.html.</p></div>';
   throw new Error('deps missing');
 }
 
 var CRIT = ['TR','CC','LR','GRA'];
-var essaysEl = document.getElementById('essays');
-var results = [];   // [{name, runs:[{TR,CC,LR,GRA,overall}], errors:[]}]
+var $ = function (id) { return document.getElementById(id); };
+var essaysEl = $('essays');
+var results = [];   // [{name, words, runs:[{TR,CC,LR,GRA,overall,models,gra,lr,typos,time}], errors:[]}]
+var runCfg = {};    // settings of the current/last run, written into every CSV row
 var stopped = false;
+
+/*──────── model list (from the grader, so it never drifts) ────────*/
+$('model').innerHTML = AW.GEMINI_MODELS.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('') +
+  '<option value="">Tự động như app (đổi model khi bận — không dùng cho nghiên cứu)</option>';
 
 /*──────── essay inputs ────────*/
 function addEssay(name, text){
-  var i = essaysEl.children.length + 1;
   var d = document.createElement('div');
   d.className = 'essay';
   d.innerHTML =
-    '<div class="essay-head"><b>Bài ' + i + '</b>' +
-      '<button class="del">Delete</button></div>' +
-    '<input class="e-name" placeholder="Tên/mã bài (VD: SV01 - band 6 mẫu)" value="' + (name||'') + '" style="margin-bottom:8px">' +
-    '<textarea class="e-text" rows="5" placeholder="Dán toàn bộ bài viết của sinh viên vào đây…">' + (text||'') + '</textarea>';
+    '<div class="essay-head"><b></b><button class="del">Xoá</button></div>' +
+    '<input class="e-name" placeholder="Mã bài (VD: L1_SV05)" style="margin-bottom:8px">' +
+    '<textarea class="e-text" rows="4" placeholder="Dán toàn bộ bài viết của sinh viên vào đây…"></textarea>';
+  d.querySelector('.e-name').value = name || '';
+  d.querySelector('.e-text').value = text || '';
   d.querySelector('.del').onclick = function(){ d.remove(); renumber(); };
   essaysEl.appendChild(d);
+  renumber();
 }
 function renumber(){
-  Array.prototype.forEach.call(essaysEl.children, function(d, i){
-    d.querySelector('.essay-head b').textContent = 'Bài ' + (i+1);
-  });
+  Array.prototype.forEach.call(essaysEl.children, function(d, i){ d.querySelector('.essay-head b').textContent = 'Bài ' + (i+1); });
+  $('essayCount').textContent = essaysEl.children.length + ' bài';
 }
-document.getElementById('addEssay').onclick = function(){ addEssay(); };
+$('addEssay').onclick = function(){ addEssay(); };
+$('clearEssays').onclick = function(){ if (confirm('Xoá tất cả bài trong danh sách?')) { essaysEl.innerHTML = ''; addEssay(); } };
 addEssay();
+
+/* CSV with quoted fields: an essay keeps its commas, quotes and line breaks */
+function parseCSV(t) {
+  var rows = [], row = [], f = '', q = false;
+  t = String(t).replace(/^\ufeff/, '');
+  for (var i = 0; i < t.length; i++) {
+    var c = t[i];
+    if (q) {
+      if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && t[i+1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+$('csvIn').onchange = function (e) {
+  var file = e.target.files[0]; if (!file) return;
+  var fr = new FileReader();
+  fr.onload = function () {
+    var rows = parseCSV(fr.result).slice(1).filter(function (r) { return r.length >= 2 && r[1].trim(); });
+    if (!rows.length) { alert('Không đọc được bài nào. Cột 1 = mã bài, cột 2 = bài viết, dòng đầu là tiêu đề.'); return; }
+    // drop the empty starter box, keep anything the teacher already typed
+    Array.prototype.slice.call(essaysEl.children).forEach(function (d) {
+      if (!d.querySelector('.e-text').value.trim() && !d.querySelector('.e-name').value.trim()) d.remove();
+    });
+    rows.forEach(function (r) { addEssay(r[0].trim(), r[1].trim()); });
+    AW.toast ? AW.toast('Đã nhập ' + rows.length + ' bài', 'ok') : null;
+    e.target.value = '';
+  };
+  fr.readAsText(file, 'utf-8');
+};
 
 /*──────── stats ────────*/
 function mean(a){ return a.reduce(function(x,y){return x+y;},0) / a.length; }
 function sd(a){
   if (a.length < 2) return 0;
   var m = mean(a);
-  // population SD — we have every run, not a sample of them
-  return Math.sqrt(mean(a.map(function(v){ return (v-m)*(v-m); })));
+  return Math.sqrt(mean(a.map(function(v){ return (v-m)*(v-m); })));   // population SD: every run, not a sample
 }
 function sdClass(v){ return v <= 0.25 ? 'ok' : (v <= 0.5 ? 'warn' : 'bad'); }
-
-function log(msg){
-  var el = document.getElementById('log');
-  el.textContent += '\n' + msg;
-  el.scrollTop = el.scrollHeight;
-}
+function log(msg){ var el = $('log'); el.textContent += '\n' + msg; el.scrollTop = el.scrollHeight; }
 function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
+/* the same vocabulary data write.html sends with a student's essay */
+function vocabFor(text, prompt) {
+  var v = '';
+  try { if (AW.analyseVocabulary) v = AW.cefrSummary(AW.analyseVocabulary(text)); } catch (e) {}
+  try { if (AW.lexisReady && AW.lexisReady()) v += '\n' + AW.lexisSummary(AW.lexisAnalyse(text, { prompt: prompt })); } catch (e) {}
+  return v;
+}
+function countErrors(list) { return (list || []).filter(function (e) { return e && e.severity !== 'upgrade'; }).length; }
+
 /*──────── run ────────*/
-document.getElementById('run').onclick = async function(){
-  var key = document.getElementById('key').value.trim();
-  var prompt = document.getElementById('prompt').value.trim();
-  var aiNotes = document.getElementById('aiNotes').value.trim();
-  var runs = parseInt(document.getElementById('runs').value, 10) || 3;
-  var delay = (parseInt(document.getElementById('delay').value, 10) || 0) * 1000;
+$('run').onclick = async function(){
+  var key = $('key').value.trim(), prompt = $('prompt').value.trim(), aiNotes = $('aiNotes').value.trim();
+  var runs = parseInt($('runs').value, 10) || 3;
+  var delay = (parseInt($('delay').value, 10) || 0) * 1000;
+  var minW = parseInt($('minWords').value, 10) || 0;
+  runCfg = { model: $('model').value, noCache: $('noCache').checked, taskType: $('taskType').value, minWords: minW,
+             promptText: prompt, notes: aiNotes ? 'yes' : 'no' };
 
   if (!key) { alert('Nhập Gemini API key'); return; }
   if (!prompt) { alert('Nhập đề bài'); return; }
+  if (!runCfg.model && !confirm('Chế độ "Tự động" có thể chấm mỗi lần bằng một model khác nhau. Vẫn chạy?')) return;
 
   var items = Array.prototype.map.call(essaysEl.children, function(d, i){
-    return { name: d.querySelector('.e-name').value.trim() || ('Bài ' + (i+1)),
-             text: d.querySelector('.e-text').value.trim() };
+    return { name: d.querySelector('.e-name').value.trim() || ('Bai_' + (i+1)), text: d.querySelector('.e-text').value.trim() };
   }).filter(function(x){ return x.text.length > 50; });
-
   if (!items.length) { alert('Cần ít nhất 1 bài viết (trên 50 ký tự)'); return; }
 
-  stopped = false;
-  results = [];
-  document.getElementById('run').style.display = 'none';
-  document.getElementById('stop').style.display = '';
-  document.getElementById('csv').style.display = 'none';
-  document.getElementById('log').textContent = 'Bắt đầu: ' + items.length + ' bài × ' + runs + ' lần = ' + (items.length*runs) + ' lệnh gọi.';
+  stopped = false; results = [];
+  $('run').style.display = 'none'; $('stop').style.display = ''; $('csv').style.display = 'none';
+  $('log').textContent = 'Bắt đầu: ' + items.length + ' bài × ' + runs + ' lần · model ' + (runCfg.model || 'tự động') +
+    ' · bước 1 ' + (runCfg.noCache ? 'chạy lại mỗi lần' : 'dùng lại') + '.';
+
+  try { if (AW.lexisLoad) await AW.lexisLoad(); } catch (e) { log('⚠ Không tải được dữ liệu collocation — chỉ gửi dữ liệu CEFR.'); }
+  AW.setTestMode({ model: runCfg.model, noCache: runCfg.noCache });
 
   var total = items.length * runs, done = 0;
-
-  for (var i = 0; i < items.length && !stopped; i++) {
-    var rec = { name: items[i].name, runs: [], errors: [] };
-    results.push(rec);
-    for (var r = 1; r <= runs && !stopped; r++) {
-      try {
-        // identical call path to the student app — attempt:1 keeps the prompt constant
-        var res = await AW.grade({ writing: items[i].text, question: prompt, attempt: 1, aiNotes: aiNotes }, key);
-        var s = res.scores || {};
-        rec.runs.push({ TR:s.TR, CC:s.CC, LR:s.LR, GRA:s.GRA, overall:res.overall });
-        log('✓ ' + rec.name + ' · lần ' + r + ' → ' + CRIT.map(function(k){return k+':'+s[k];}).join(' ') + ' | Overall ' + res.overall);
-      } catch (e) {
-        rec.errors.push(e.message || String(e));
-        log('✗ ' + rec.name + ' · lần ' + r + ' → ' + (e.message || e));
+  try {
+    for (var i = 0; i < items.length && !stopped; i++) {
+      var it = items[i];
+      var rec = { name: it.name, words: AW.wordCount(it.text), runs: [], errors: [] };
+      results.push(rec);
+      var payload = { writing: it.text, question: prompt, attempt: 1, aiNotes: aiNotes, vocabSummary: vocabFor(it.text, prompt),
+                      taskType: runCfg.taskType, minWords: minW, writingType: 'full_essay' };
+      for (var r = 1; r <= runs && !stopped; r++) {
+        var res = null, lastErr = null;
+        for (var tryNo = 0; tryNo < 2 && !res; tryNo++) {
+          try { res = await AW.grade(payload, key); }
+          catch (e) {
+            lastErr = e;
+            var msg = (e && e.message) || String(e);
+            if (tryNo === 0 && /quota|429|không phản hồi|ngẽn|timeout/i.test(msg) && !/API key/i.test(msg)) {
+              log('… ' + rec.name + ' · lần ' + r + ': ' + msg + ' — chờ 60 giây rồi thử lại');
+              await sleep(60000);
+            } else break;
+          }
+        }
+        if (res) {
+          var s = res.scores || {};
+          rec.runs.push({ TR:s.TR, CC:s.CC, LR:s.LR, GRA:s.GRA, overall:res.overall,
+            models:(res.models_used || []).join('+'), gra:countErrors(res.gra_errors), lr:countErrors(res.lr_issues),
+            typos:res.typo_count != null ? res.typo_count : '', time:new Date().toISOString() });
+          log('✓ ' + rec.name + ' · lần ' + r + ' → ' + CRIT.map(function(k){return k+':'+s[k];}).join(' ') +
+              ' | Overall ' + res.overall + ' | ' + (res.models_used || []).join('+'));
+        } else {
+          var em = (lastErr && lastErr.message) || String(lastErr);
+          rec.errors.push(em); rec.runs.push({ error: em, time: new Date().toISOString() });
+          log('✗ ' + rec.name + ' · lần ' + r + ' → ' + em);
+        }
+        done++;
+        $('bar').style.width = Math.round(done/total*100) + '%';
+        render();
+        if (results.length) $('csv').style.display = '';
+        if (delay && !(i === items.length-1 && r === runs)) await sleep(delay);
       }
-      done++;
-      document.getElementById('bar').style.width = Math.round(done/total*100) + '%';
-      render();
-      if (delay && !(i === items.length-1 && r === runs)) await sleep(delay);
     }
+  } finally {
+    AW.setTestMode({});   // back to normal grading
   }
-
   log(stopped ? '— Đã dừng —' : '— Xong —');
-  document.getElementById('run').style.display = '';
-  document.getElementById('stop').style.display = 'none';
-  if (results.some(function(r){ return r.runs.length; })) document.getElementById('csv').style.display = '';
+  $('run').style.display = ''; $('stop').style.display = 'none';
 };
-
-document.getElementById('stop').onclick = function(){ stopped = true; log('Đang dừng sau lệnh hiện tại…'); };
+$('stop').onclick = function(){ stopped = true; log('Đang dừng sau lần chấm hiện tại…'); };
 
 /*──────── render ────────*/
+function scored(rec) { return rec.runs.filter(function (x) { return !x.error; }); }
 function render(){
-  var box = document.getElementById('tables');
-  document.getElementById('resCard').style.display = '';
-  box.innerHTML = results.map(function(rec){
-    if (!rec.runs.length) {
-      return '<p style="font-size:.85rem"><b>' + AW.esc(rec.name) + '</b> — <span class="bad">không có kết quả</span></p>';
-    }
-    var head = '<tr><th class="name" style="text-align:left">' + AW.esc(rec.name) + '</th>' +
-      rec.runs.map(function(_, i){ return '<th>Lần ' + (i+1) + '</th>'; }).join('') +
-      '<th>TB</th><th>Min–Max</th><th>SD</th></tr>';
+  $('resCard').style.display = '';
+  // across essays: mean SD per criterion, share of essays with the same overall on every run
+  var full = results.filter(function (rec) { return scored(rec).length >= 2; });
+  if (full.length) {
+    var same = full.filter(function (rec) { var o = scored(rec).map(function (x) { return x.overall; }); return o.every(function (v) { return v === o[0]; }); }).length;
+    $('summary').innerHTML = '<table><tr><th class="name" style="text-align:left">Toàn bộ (' + full.length + ' bài có ≥ 2 lần chấm)</th>' +
+      CRIT.concat(['overall']).map(function (k) { return '<th>' + (k === 'overall' ? 'Overall' : k) + '</th>'; }).join('') + '</tr>' +
+      '<tr><td class="name">SD trung bình</td>' + CRIT.concat(['overall']).map(function (k) {
+        var v = mean(full.map(function (rec) { return sd(scored(rec).map(function (x) { return x[k]; }).filter(function (n) { return typeof n === 'number'; })); }));
+        return '<td class="' + sdClass(v) + '">' + v.toFixed(3) + '</td>';
+      }).join('') + '</tr></table>' +
+      '<p class="meta">Cùng một Overall ở mọi lần chấm: ' + same + '/' + full.length + ' bài (' + Math.round(same / full.length * 100) + '%).</p>';
+  }
+  $('tables').innerHTML = results.map(function(rec){
+    var ok = scored(rec);
+    if (!ok.length) return '<p style="font-size:.85rem"><b>' + AW.esc(rec.name) + '</b> — <span class="bad">không có kết quả</span></p>';
+    var head = '<tr><th class="name" style="text-align:left">' + AW.esc(rec.name) + ' · ' + rec.words + ' từ</th>' +
+      ok.map(function(_, i){ return '<th>Lần ' + (i+1) + '</th>'; }).join('') + '<th>TB</th><th>Min–Max</th><th>SD</th></tr>';
     var rows = CRIT.concat(['overall']).map(function(k){
-      var vals = rec.runs.map(function(x){ return x[k]; }).filter(function(v){ return typeof v === 'number'; });
+      var vals = ok.map(function(x){ return x[k]; }).filter(function(v){ return typeof v === 'number'; });
       if (!vals.length) return '';
       var s = sd(vals);
-      return '<tr' + (k==='overall' ? ' class="sd"' : '') + '>' +
-        '<td class="name">' + (k==='overall' ? 'Overall' : k) + '</td>' +
-        rec.runs.map(function(x){ return '<td>' + (x[k] != null ? x[k] : '—') + '</td>'; }).join('') +
-        '<td>' + mean(vals).toFixed(2) + '</td>' +
-        '<td>' + Math.min.apply(null, vals) + '–' + Math.max.apply(null, vals) + '</td>' +
+      return '<tr' + (k==='overall' ? ' class="sd"' : '') + '><td class="name">' + (k==='overall' ? 'Overall' : k) + '</td>' +
+        ok.map(function(x){ return '<td>' + (x[k] != null ? x[k] : '—') + '</td>'; }).join('') +
+        '<td>' + mean(vals).toFixed(2) + '</td><td>' + Math.min.apply(null, vals) + '–' + Math.max.apply(null, vals) + '</td>' +
         '<td class="' + sdClass(s) + '">' + s.toFixed(3) + '</td></tr>';
     }).join('');
-    var err = rec.errors.length
-      ? '<p style="font-size:.78rem;color:var(--aw-danger);margin:4px 0 0">' + rec.errors.length + ' lệnh lỗi</p>' : '';
-    return '<table>' + head + rows + '</table>' + err;
+    var models = '<tr><td class="name" style="font-weight:400">Model</td>' + ok.map(function (x) { return '<td style="font-size:.7rem">' + AW.esc(x.models) + '</td>'; }).join('') + '<td colspan="3"></td></tr>';
+    var err = rec.errors.length ? '<p style="font-size:.78rem;color:var(--aw-danger);margin:4px 0 0">' + rec.errors.length + ' lần chấm lỗi</p>' : '';
+    return '<table>' + head + rows + models + '</table>' + err;
   }).join('<div style="height:18px"></div>');
 }
 
-/*──────── CSV ────────*/
-document.getElementById('csv').onclick = function(){
-  var rows = [['Essay','Criterion','Run','Score']];
+/*──────── CSV: one row per grading run, ready for ICC / agreement analysis ────────*/
+$('csv').onclick = function(){
+  var rows = [['Essay','Run','Words','TR','CC','LR','GRA','Overall','ModelsUsed','GrammarErrors','VocabErrors','Typos',
+               'ForcedModel','Step1Rerun','TaskType','MinWords','TeacherNotes','Timestamp','Error']];
   results.forEach(function(rec){
     rec.runs.forEach(function(run, i){
-      CRIT.concat(['overall']).forEach(function(k){
-        if (run[k] != null) rows.push([rec.name, k, i+1, run[k]]);
-      });
-    });
-  });
-  rows.push([]);
-  rows.push(['Essay','Criterion','Mean','Min','Max','SD']);
-  results.forEach(function(rec){
-    CRIT.concat(['overall']).forEach(function(k){
-      var vals = rec.runs.map(function(x){ return x[k]; }).filter(function(v){ return typeof v === 'number'; });
-      if (vals.length) {
-        rows.push([rec.name, k, mean(vals).toFixed(3),
-                   Math.min.apply(null, vals), Math.max.apply(null, vals), sd(vals).toFixed(4)]);
-      }
+      rows.push([rec.name, i+1, rec.words, run.TR, run.CC, run.LR, run.GRA, run.overall, run.models, run.gra, run.lr, run.typos,
+                 runCfg.model || 'auto', runCfg.noCache ? 'yes' : 'no', runCfg.taskType, runCfg.minWords || 'IELTS', runCfg.notes,
+                 run.time, run.error || '']);
     });
   });
   var csv = rows.map(function(r){
-    return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(',');
+    return r.map(function(c){ return '"' + String(c == null ? '' : c).replace(/"/g,'""') + '"'; }).join(',');
   }).join('\n');
   var blob = new Blob(['\ufeff' + csv], { type:'text/csv;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'ArticuWrite_Reliability_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.download = 'ArticuWrite_Reliability_' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.csv';
   a.click();
 };
 </script>
