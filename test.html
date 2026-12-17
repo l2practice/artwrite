@@ -114,6 +114,14 @@
         <button class="aw-btn aw-btn-ghost" id="clearEssays" style="padding:7px 16px">Xoá hết</button>
       </div>
     </div>
+    <div class="row" style="margin-bottom:12px">
+      <div style="flex:3">
+        <label>Chạy tiếp: nhập file CSV kết quả đã tải trước đó (tuỳ chọn)</label>
+        <input id="prevIn" type="file" accept=".csv,text/csv">
+        <p class="hint">Bài nào đã có đủ số lần chấm trong file này sẽ được bỏ qua; bài còn thiếu chỉ chấm nốt các lần còn lại. File CSV tải cuối cùng sẽ gồm cả kết quả cũ và mới. Dùng cùng model và cùng cấu hình như lần trước.</p>
+        <p class="meta" id="prevInfo"></p>
+      </div>
+    </div>
     <p class="meta" id="essayCount"></p>
     <div id="essays"></div>
     <button class="aw-btn aw-btn-ghost" id="addEssay" style="padding:7px 16px">+ Thêm bài</button>
@@ -220,6 +228,32 @@ $('csvIn').onchange = function (e) {
   fr.readAsText(file, 'utf-8');
 };
 
+/* Resume: results of an earlier run (the CSV this page produced). Rows with an error are dropped so they are graded again. */
+var prevMap = {}, prevCfg = null;
+function num(v){ var x = parseFloat(v); return isFinite(x) ? x : undefined; }
+$('prevIn').onchange = function (e) {
+  var file = e.target.files[0]; prevMap = {}; prevCfg = null; $('prevInfo').textContent = '';
+  if (!file) return;
+  var fr = new FileReader();
+  fr.onload = function () {
+    var rows = parseCSV(fr.result.replace(/^\ufeff/, ''));
+    var head = rows[0] || [], ix = function (n) { return head.indexOf(n); };
+    if (ix('Essay') < 0 || ix('Run') < 0 || ix('Overall') < 0) { alert('File này không phải CSV kết quả của trang test (thiếu cột Essay / Run / Overall).'); e.target.value = ''; return; }
+    var ok = 0, bad = 0;
+    rows.slice(1).forEach(function (r) {
+      if (!r[ix('Essay')]) return;
+      if (r[ix('Error')]) { bad++; return; }
+      var name = r[ix('Essay')], rec = prevMap[name] || (prevMap[name] = { name: name, words: num(r[ix('Words')]) || 0, runs: [], errors: [] });
+      rec.runs.push({ TR: num(r[ix('TR')]), CC: num(r[ix('CC')]), LR: num(r[ix('LR')]), GRA: num(r[ix('GRA')]), overall: num(r[ix('Overall')]),
+        models: r[ix('ModelsUsed')] || '', gra: num(r[ix('GrammarErrors')]), lr: num(r[ix('VocabErrors')]), typos: r[ix('Typos')] === '' ? '' : num(r[ix('Typos')]), time: r[ix('Timestamp')] || '' });
+      if (!prevCfg) prevCfg = { model: r[ix('ForcedModel')], noCache: r[ix('Step1Rerun')], taskType: r[ix('TaskType')], minWords: r[ix('MinWords')] };
+      ok++;
+    });
+    $('prevInfo').textContent = 'Đã nạp ' + Object.keys(prevMap).length + ' bài, ' + ok + ' lần chấm hợp lệ' + (bad ? ' (' + bad + ' lần lỗi sẽ được chấm lại)' : '') + '.';
+  };
+  fr.readAsText(file, 'utf-8');
+};
+
 /*──────── stats ────────*/
 function mean(a){ return a.reduce(function(x,y){return x+y;},0) / a.length; }
 function sd(a){
@@ -258,6 +292,12 @@ $('run').onclick = async function(){
   }).filter(function(x){ return x.text.length > 50; });
   if (!items.length) { alert('Cần ít nhất 1 bài viết (trên 50 ký tự)'); return; }
 
+  // resuming: the settings must match the earlier file, or the runs would not be comparable
+  if (prevCfg) {
+    var cur = { model: runCfg.model || 'auto', noCache: runCfg.noCache ? 'yes' : 'no', taskType: runCfg.taskType, minWords: String(runCfg.minWords || 'IELTS') };
+    var diff = ['model', 'noCache', 'taskType', 'minWords'].filter(function (k) { return String(prevCfg[k]) !== String(cur[k]); });
+    if (diff.length && !confirm('Cấu hình khác file cũ ở: ' + diff.join(', ') + '.\nChạy tiếp với cấu hình khác thì các lần chấm không so sánh được với nhau. Vẫn chạy?')) return;
+  }
   stopped = false; results = [];
   $('run').style.display = 'none'; $('stop').style.display = ''; $('csv').style.display = 'none';
   $('log').textContent = 'Bắt đầu: ' + items.length + ' bài × ' + runs + ' lần · model ' + (runCfg.model || 'tự động') +
@@ -266,15 +306,21 @@ $('run').onclick = async function(){
   try { if (AW.lexisLoad) await AW.lexisLoad(); } catch (e) { log('⚠ Không tải được dữ liệu collocation — chỉ gửi dữ liệu CEFR.'); }
   AW.setTestMode({ model: runCfg.model, noCache: runCfg.noCache });
 
-  var total = items.length * runs, done = 0;
+  var have = {}, total = 0, done = 0;
+  items.forEach(function (it) { var p = prevMap[it.name]; have[it.name] = p ? Math.min(runs, p.runs.length) : 0; total += runs - have[it.name]; });
+  // earlier essays that are not in the list now stay in the results (and in the CSV)
+  Object.keys(prevMap).forEach(function (n) { if (!items.some(function (x) { return x.name === n; })) results.push(JSON.parse(JSON.stringify(prevMap[n]))); });
+  if (Object.keys(prevMap).length) log('Chạy tiếp: ' + items.filter(function (x) { return have[x.name] >= runs; }).length + ' bài đã đủ ' + runs + ' lần sẽ được bỏ qua; còn ' + total + ' lần chấm.');
   try {
     for (var i = 0; i < items.length && !stopped; i++) {
       var it = items[i];
-      var rec = { name: it.name, words: AW.wordCount(it.text), runs: [], errors: [] };
+      var rec = prevMap[it.name] ? JSON.parse(JSON.stringify(prevMap[it.name])) : { name: it.name, words: AW.wordCount(it.text), runs: [], errors: [] };
+      rec.words = AW.wordCount(it.text) || rec.words;
       results.push(rec);
+      if (have[it.name] >= runs) { rec.runs = rec.runs.slice(0, runs); continue; }
       var payload = { writing: it.text, question: prompt, attempt: 1, aiNotes: aiNotes, vocabSummary: vocabFor(it.text, prompt),
                       taskType: runCfg.taskType, minWords: minW, writingType: 'full_essay' };
-      for (var r = 1; r <= runs && !stopped; r++) {
+      for (var r = have[it.name] + 1; r <= runs && !stopped; r++) {
         var res = null, lastErr = null;
         for (var tryNo = 0; tryNo < 2 && !res; tryNo++) {
           try { res = await AW.grade(payload, key); }
@@ -300,7 +346,7 @@ $('run').onclick = async function(){
           log('✗ ' + rec.name + ' · lần ' + r + ' → ' + em);
         }
         done++;
-        $('bar').style.width = Math.round(done/total*100) + '%';
+        $('bar').style.width = Math.round(done/Math.max(1,total)*100) + '%';
         render();
         if (results.length) $('csv').style.display = '';
         if (delay && !(i === items.length-1 && r === runs)) await sleep(delay);
@@ -310,6 +356,7 @@ $('run').onclick = async function(){
     AW.setTestMode({});   // back to normal grading
   }
   log(stopped ? '— Đã dừng —' : '— Xong —');
+  if (results.length) { render(); $('csv').style.display = ''; }
   $('run').style.display = ''; $('stop').style.display = 'none';
 };
 $('stop').onclick = function(){ stopped = true; log('Đang dừng sau lần chấm hiện tại…'); };
