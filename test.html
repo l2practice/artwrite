@@ -57,6 +57,7 @@
     Trang này không đọc và không ghi dữ liệu sinh viên trên hệ thống. <b>Tải CSV sau mỗi lượt</b> — đóng tab là mất kết quả.
   </div>
 
+  <div class="note" id="restoreBox" style="display:none"></div>
   <div class="card">
     <h3>1. Cấu hình</h3>
     <div class="row">
@@ -92,6 +93,9 @@
     <label class="check"><input type="checkbox" id="noCache" checked>Chạy lại bước 1 (tìm lỗi) ở mỗi lần chấm</label>
     <p class="hint" style="margin-left:22px">Bật: mỗi lần chấm là một lần chấm độc lập hoàn toàn (khuyến nghị để đo độ tin cậy).
       Tắt: giống app — cùng một bài dùng lại danh sách lỗi của lần trước, chỉ bước cho điểm chạy lại.</p>
+    <label class="check"><input type="checkbox" id="autoMode" checked>Tự động hoàn tất: hết quota thì chờ rồi tự thử lại, tự tải CSV, giữ máy không ngủ</label>
+    <p class="hint" style="margin-left:22px">Bấm chạy một lần là đủ. Khi hết hạn mức trang chờ 2, 5, 10, 20, 30 rồi 60 phút mỗi lần và tự chấm tiếp. CSV tự tải khi bắt đầu chờ, sau mỗi 50 lần chấm và khi xong
+      (trình duyệt có thể hỏi “cho phép tải nhiều tệp” — chọn Cho phép). Tiến độ cũng được lưu trong trình duyệt. <b>Phải giữ tab này mở</b> và máy cắm điện.</p>
     <div style="margin-top:12px">
       <label>Đề bài (dùng chung cho mọi bài trong lượt này)</label>
       <textarea id="prompt" rows="2" placeholder="Dán đúng đề bài pre-test…"></textarea>
@@ -133,6 +137,7 @@
     <button class="aw-btn aw-btn-ghost" id="stop" style="padding:11px 20px;display:none">■ Dừng</button>
     <button class="aw-btn aw-btn-accent" id="csv" style="padding:11px 20px;display:none">⤓ Tải CSV</button>
     <div class="bar"><div id="bar"></div></div>
+    <p class="meta" id="autoStatus" style="margin:8px 0 0"></p>
     <div class="log" id="log">Sẵn sàng.</div>
   </div>
 
@@ -274,6 +279,53 @@ function vocabFor(text, prompt) {
 }
 function countErrors(list) { return (list || []).filter(function (e) { return e && e.severity !== 'upgrade'; }).length; }
 
+/*──────── unattended run: saved progress, wake lock, waiting for quota, automatic CSV ────────*/
+var STATE_KEY = 'aw_rel_state_v1', WAIT_MIN = [2, 5, 10, 20, 30, 60];
+var running = false, dirty = 0, wake = null;
+function saveState(items, cfg) {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), cfg: cfg, items: items, results: results })); } catch (e) {}
+}
+function clearState() { try { localStorage.removeItem(STATE_KEY); } catch (e) {} }
+function wakeOn() {
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; w.addEventListener('release', function () { wake = null; }); }).catch(function () {}); } catch (e) {}
+}
+function wakeOff() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && running && !wake) wakeOn(); });
+function setStatus(t) { $('autoStatus').textContent = t || ''; }
+function clock(ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+async function waitWithCountdown(sec, label) {
+  var until = Date.now() + sec * 1000;
+  while (!stopped && Date.now() < until) {
+    var left = Math.max(0, Math.round((until - Date.now()) / 1000));
+    setStatus('⏸ ' + label + ' — thử lại lúc ' + clock(until) + ' (còn ' + Math.floor(left / 60) + ' phút ' + (left % 60) + ' giây). Giữ tab này mở.');
+    await sleep(1000);
+  }
+  setStatus('');
+}
+function checkpoint(tag) { if (dirty > 0 && results.length) downloadCsv(tag); }
+
+/* a saved session (items, settings, finished runs) can be restored after the page was closed; the API key is never stored */
+(function () {
+  var st = null; try { st = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch (e) {}
+  if (!st || !st.results || !st.results.some(function (r) { return r.runs && r.runs.length; })) return;
+  var n = st.results.reduce(function (t, r) { return t + (r.runs || []).filter(function (x) { return !x.error; }).length; }, 0);
+  var box = $('restoreBox'); box.style.display = '';
+  box.innerHTML = 'Có phiên chấm được lưu lúc <b>' + new Date(st.savedAt).toLocaleString('vi-VN') + '</b>: ' + st.items.length + ' bài, ' + n + ' lần chấm đã xong. ' +
+    '<button class="aw-btn aw-btn-accent" id="restoreBtn" style="padding:6px 14px;margin-left:8px">Khôi phục và chạy tiếp</button> ' +
+    '<button class="aw-btn aw-btn-ghost" id="dropBtn" style="padding:6px 14px">Bỏ bản lưu</button>';
+  $('dropBtn').onclick = function () { if (confirm('Xoá bản lưu tạm? Nếu chưa tải CSV, kết quả trong đó sẽ mất.')) { clearState(); box.style.display = 'none'; } };
+  $('restoreBtn').onclick = function () {
+    var c = st.cfg || {};
+    $('runs').value = c.runs || 3; $('delay').value = (c.delay || 0) / 1000; $('model').value = c.model || ''; $('noCache').checked = !!c.noCache;
+    $('taskType').value = c.taskType || 'task2'; $('minWords').value = c.minWords || ''; $('prompt').value = c.prompt || ''; $('aiNotes').value = c.aiNotes || '';
+    essaysEl.innerHTML = ''; st.items.forEach(function (it) { addEssay(it.name, it.text); });
+    prevMap = {}; st.results.forEach(function (r) { var ok = (r.runs || []).filter(function (x) { return !x.error; }); if (ok.length) prevMap[r.name] = { name: r.name, words: r.words, runs: ok, errors: [] }; });
+    prevCfg = { model: c.model || 'auto', noCache: c.noCache ? 'yes' : 'no', taskType: c.taskType, minWords: String(c.minWords || 'IELTS') };
+    $('prevInfo').textContent = 'Đã khôi phục ' + Object.keys(prevMap).length + ' bài, ' + n + ' lần chấm hợp lệ. Nhập lại Gemini API key rồi bấm chạy.';
+    box.style.display = 'none'; $('key').focus();
+  };
+})();
+
 /*──────── run ────────*/
 $('run').onclick = async function(){
   var key = $('key').value.trim(), prompt = $('prompt').value.trim(), aiNotes = $('aiNotes').value.trim();
@@ -298,13 +350,17 @@ $('run').onclick = async function(){
     var diff = ['model', 'noCache', 'taskType', 'minWords'].filter(function (k) { return String(prevCfg[k]) !== String(cur[k]); });
     if (diff.length && !confirm('Cấu hình khác file cũ ở: ' + diff.join(', ') + '.\nChạy tiếp với cấu hình khác thì các lần chấm không so sánh được với nhau. Vẫn chạy?')) return;
   }
-  stopped = false; results = [];
+  var auto = $('autoMode').checked;
+  stopped = false; results = []; dirty = 0; running = true; setStatus('');
+  var waitIdx = 0, sinceDl = 0;
   $('run').style.display = 'none'; $('stop').style.display = ''; $('csv').style.display = 'none';
   $('log').textContent = 'Bắt đầu: ' + items.length + ' bài × ' + runs + ' lần · model ' + (runCfg.model || 'tự động') +
     ' · bước 1 ' + (runCfg.noCache ? 'chạy lại mỗi lần' : 'dùng lại') + '.';
 
   try { if (AW.lexisLoad) await AW.lexisLoad(); } catch (e) { log('⚠ Không tải được dữ liệu collocation — chỉ gửi dữ liệu CEFR.'); }
   AW.setTestMode({ model: runCfg.model, noCache: runCfg.noCache });
+  if (auto) wakeOn();
+  var cfgSaved = { runs: runs, delay: delay, model: runCfg.model, noCache: runCfg.noCache, taskType: runCfg.taskType, minWords: minW || '', prompt: prompt, aiNotes: aiNotes };
 
   var quotaStreak = 0, quotaStop = false;
   var have = {}, total = 0, done = 0;
@@ -342,12 +398,22 @@ $('run').onclick = async function(){
             typos:res.typo_count != null ? res.typo_count : '', time:new Date().toISOString() });
           log('✓ ' + rec.name + ' · lần ' + r + ' → ' + CRIT.map(function(k){return k+':'+s[k];}).join(' ') +
               ' | Overall ' + res.overall + ' | ' + (res.models_used || []).join('+'));
+          waitIdx = 0; dirty++; sinceDl++;
+          if (auto && sinceDl >= 50) { checkpoint('auto'); sinceDl = 0; }
         } else {
           var em = (lastErr && lastErr.message) || String(lastErr);
           if (/quota|429/i.test(em) && !/API key/i.test(em)) {
             // out of quota even after the 60 s wait: nothing is recorded (this run is simply still to do); two in a row = stop
             quotaStreak++;
             if (quotaStreak >= 2) {
+              if (auto) {
+                var mins = WAIT_MIN[Math.min(waitIdx, WAIT_MIN.length - 1)]; waitIdx++;
+                checkpoint('het-quota'); sinceDl = 0;
+                log('⏸ Hết hạn mức Gemini. Tự thử lại sau ' + mins + ' phút (lúc ' + clock(Date.now() + mins * 60000) + '). Đã lưu CSV tạm.');
+                await waitWithCountdown(mins * 60, 'Đang chờ hạn mức làm mới');
+                if (stopped) break;
+                quotaStreak = 0; r--; continue;
+              }
               stopped = true; quotaStop = true;
               log('⛔ Hết hạn mức Gemini (' + quotaStreak + ' lần liên tiếp, đã chờ 60 giây mỗi lần). Đã tự dừng, không ghi lỗi nào.');
               break;
@@ -357,8 +423,10 @@ $('run').onclick = async function(){
           }
           quotaStreak = 0;
           rec.errors.push(em); rec.runs.push({ error: em, time: new Date().toISOString() });
+          dirty++;
           log('✗ ' + rec.name + ' · lần ' + r + ' → ' + em);
         }
+        saveState(items, cfgSaved);
         done++;
         $('bar').style.width = Math.round(done/Math.max(1,total)*100) + '%';
         render();
@@ -368,10 +436,12 @@ $('run').onclick = async function(){
     }
   } finally {
     AW.setTestMode({});   // back to normal grading
+    running = false; wakeOff(); setStatus('');
   }
   log(stopped ? '— Đã dừng —' : '— Xong —');
   if (quotaStop) alert('Gemini báo hết hạn mức (429). Trang đã tự dừng.\n\n1) Bấm "Tải CSV" để lưu phần đã chấm.\n2) Chờ hạn mức làm mới (theo phút: vài phút; theo ngày: sang ngày hôm sau) hoặc bật thanh toán trong AI Studio.\n3) Chạy tiếp: nhập lại bài viết, rồi chọn file CSV vừa tải ở ô "Chạy tiếp".');
   if (results.length) { render(); $('csv').style.display = ''; }
+  if (auto) checkpoint(stopped ? 'dung' : 'xong');
   $('run').style.display = ''; $('stop').style.display = 'none';
 };
 $('stop').onclick = function(){ stopped = true; log('Đang dừng sau lần chấm hiện tại…'); };
@@ -413,7 +483,7 @@ function render(){
 }
 
 /*──────── CSV: one row per grading run, ready for ICC / agreement analysis ────────*/
-$('csv').onclick = function(){
+function downloadCsv(tag){
   var rows = [['Essay','Run','Words','TR','CC','LR','GRA','Overall','ModelsUsed','GrammarErrors','VocabErrors','Typos',
                'ForcedModel','Step1Rerun','TaskType','MinWords','TeacherNotes','Timestamp','Error']];
   results.forEach(function(rec){
@@ -429,9 +499,11 @@ $('csv').onclick = function(){
   var blob = new Blob(['\ufeff' + csv], { type:'text/csv;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'ArticuWrite_Reliability_' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.csv';
-  a.click();
-};
+  a.download = 'ArticuWrite_Reliability_' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + (tag ? '_' + tag : '') + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  dirty = 0;
+}
+$('csv').onclick = function(){ downloadCsv(''); };
 </script>
 </body>
 </html>
