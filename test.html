@@ -306,6 +306,7 @@ $('run').onclick = async function(){
   try { if (AW.lexisLoad) await AW.lexisLoad(); } catch (e) { log('⚠ Không tải được dữ liệu collocation — chỉ gửi dữ liệu CEFR.'); }
   AW.setTestMode({ model: runCfg.model, noCache: runCfg.noCache });
 
+  var quotaStreak = 0, quotaStop = false;
   var have = {}, total = 0, done = 0;
   items.forEach(function (it) { var p = prevMap[it.name]; have[it.name] = p ? Math.min(runs, p.runs.length) : 0; total += runs - have[it.name]; });
   // earlier essays that are not in the list now stay in the results (and in the CSV)
@@ -334,6 +335,7 @@ $('run').onclick = async function(){
           }
         }
         if (res) {
+          quotaStreak = 0;
           var s = res.scores || {};
           rec.runs.push({ TR:s.TR, CC:s.CC, LR:s.LR, GRA:s.GRA, overall:res.overall,
             models:(res.models_used || []).join('+'), gra:countErrors(res.gra_errors), lr:countErrors(res.lr_issues),
@@ -342,6 +344,18 @@ $('run').onclick = async function(){
               ' | Overall ' + res.overall + ' | ' + (res.models_used || []).join('+'));
         } else {
           var em = (lastErr && lastErr.message) || String(lastErr);
+          if (/quota|429/i.test(em) && !/API key/i.test(em)) {
+            // out of quota even after the 60 s wait: nothing is recorded (this run is simply still to do); two in a row = stop
+            quotaStreak++;
+            if (quotaStreak >= 2) {
+              stopped = true; quotaStop = true;
+              log('⛔ Hết hạn mức Gemini (' + quotaStreak + ' lần liên tiếp, đã chờ 60 giây mỗi lần). Đã tự dừng, không ghi lỗi nào.');
+              break;
+            }
+            log('… hạn mức vẫn hết — thử lại lần chấm này');
+            r--; continue;
+          }
+          quotaStreak = 0;
           rec.errors.push(em); rec.runs.push({ error: em, time: new Date().toISOString() });
           log('✗ ' + rec.name + ' · lần ' + r + ' → ' + em);
         }
@@ -356,6 +370,7 @@ $('run').onclick = async function(){
     AW.setTestMode({});   // back to normal grading
   }
   log(stopped ? '— Đã dừng —' : '— Xong —');
+  if (quotaStop) alert('Gemini báo hết hạn mức (429). Trang đã tự dừng.\n\n1) Bấm "Tải CSV" để lưu phần đã chấm.\n2) Chờ hạn mức làm mới (theo phút: vài phút; theo ngày: sang ngày hôm sau) hoặc bật thanh toán trong AI Studio.\n3) Chạy tiếp: nhập lại bài viết, rồi chọn file CSV vừa tải ở ô "Chạy tiếp".');
   if (results.length) { render(); $('csv').style.display = ''; }
   $('run').style.display = ''; $('stop').style.display = 'none';
 };
