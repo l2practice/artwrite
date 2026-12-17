@@ -2445,6 +2445,7 @@ function showResults(){
       '<button class="aw-btn aw-btn-ghost" id="clearFilters" style="padding:8px 12px">Clear</button>'+
       '<button class="aw-btn aw-btn-accent" id="exportResults" style="padding:8px 14px" title="Export exactly what is shown: task, date range, task type, search">Export</button>'+
       '<button class="aw-btn aw-btn-ghost" id="exportAllResults" style="padding:8px 14px" title="Export every result of this class in this mode, all dates">Export all</button>'+
+      '<button class="aw-btn aw-btn-ghost" id="exportForTest" style="padding:8px 14px" title="Xuất bài viết (lượt nộp cuối) thành CSV để nhập vào test.html">Bài → test.html</button>'+
       '<button class="aw-btn aw-btn-ghost" id="exportAiVs" style="padding:8px 14px" title="CSV so sánh điểm AI và điểm bạn chấm tay (Homework, In-class, Free), để phân tích">AI vs GV (CSV)</button>'+
       '<span id="resCount" style="font-size:.85rem;color:var(--aw-ink-3)"></span>';
   }
@@ -2492,6 +2493,7 @@ function showResults(){
         runExport(this,{ mode:_mode, class:curClass(), topicId:_loadedTopicId||'', days:_loadedDays||0,
                          taskType:ftt?ftt.value:'', q:srch?srch.value.trim():'' });
       };}
+      var expTest=document.getElementById('exportForTest'); if(expTest) expTest.onclick=function(){ window.exportEssaysForTest(this,{data:resultsData,mode:_mode}); };
       var expAi=document.getElementById('exportAiVs'); if(expAi) expAi.onclick=function(){ window.exportAiVsTeacher(this); };
       var expAll=document.getElementById('exportAllResults');
       if(expAll){ expAll.onclick=function(){ runExport(this,{ mode:_mode, class:curClass(), all:true }); }; }
@@ -3051,6 +3053,16 @@ function procPanelHtml(pr, essay){
    One row per student × task that the teacher has scored by hand. The teacher's per-criterion scores are stored per
    task and apply to the LAST attempt at the time of marking, so each row pairs them with the AI scores of the last attempt.
    Extra columns come from the AI feedback saved with that attempt (typing slips, error counts, models). No names, no essay text. */
+/* Stable pseudonym for a student id: same id → same code in every export from this browser (salted, so the code
+   cannot be recomputed from a class list). Lets the AI-vs-teacher file and the essay file for test.html be joined. */
+function anonCode(id){
+  var salt=''; try{ salt=localStorage.getItem('aw_anon_salt')||''; if(!salt){ var a=new Uint8Array(12); crypto.getRandomValues(a); salt=Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join(''); localStorage.setItem('aw_anon_salt',salt); } }catch(e){ salt='x'; }
+  var str=salt+'|'+String(id), h1=0xdeadbeef, h2=0x41c6ce57;
+  for(var i=0;i<str.length;i++){ var ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 'S'+((h2>>>0).toString(16).padStart(8,'0')).slice(0,5)+((h1>>>0).toString(16).padStart(8,'0')).slice(0,3);
+}
+
 function csvCell(v){ v=(v==null?'':String(v)); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
 function num(v){ var x=parseFloat(v); return isFinite(x)?x:null; }
 window.exportAiVsTeacher=function(btn){
@@ -3068,8 +3080,6 @@ window.exportAiVsTeacher=function(btn){
       items.push({mode:pt.mode,g:g,t:t,last:w[w.length-1],n:w.length,gradedAt:ts.gradedAt||''});
     }); });
     if(!items.length){ AW.toast('Chưa có bài nào được bạn chấm tay để so sánh.','warn',4000); return; }
-    var ids=Array.from(new Set(items.map(function(x){return x.g.studentId;}))).sort();
-    var anonMap={}; ids.forEach(function(id,i){ anonMap[id]='S'+String(i+1).padStart(3,'0'); });
     var done=0, rows=[];
     function detail(it){
       return AW.api('teacher.getAttemptDetail',{studentId:it.g.studentId,topicId:it.g.topicId,mode:it.mode}).then(function(r){
@@ -3092,7 +3102,7 @@ window.exportAiVsTeacher=function(btn){
         var diff=function(k){ return (ai[k]!=null&&it.t[k]!=null)?+(ai[k]-it.t[k]).toFixed(2):''; };
         ['tr','cc','lr','gra','overall'].forEach(function(k){ if(ai[k]!=null&&it.t[k]!=null) stats[k].push(ai[k]-it.t[k]); });
         out.push([
-          anon?anonMap[it.g.studentId]:it.g.studentId, it.g.class||cls, it.mode, it.g.topicId, it.g.taskType||'', it.n, it.words,
+          anon?anonCode(it.g.studentId):it.g.studentId, it.g.class||cls, it.mode, it.g.topicId, it.g.taskType||'', it.n, it.words,
           it.gradedAt, l.timestamp||'',
           ai.tr,ai.cc,ai.lr,ai.gra,ai.overall, it.t.tr,it.t.cc,it.t.lr,it.t.gra,it.t.overall,
           diff('tr'),diff('cc'),diff('lr'),diff('gra'),diff('overall'),
@@ -3113,6 +3123,45 @@ window.exportAiVsTeacher=function(btn){
       });
       alert(lines.join('\n'));
     });
+  }).catch(function(e){ AW.toast('Xuất thất bại: '+(e.message||''),'err',4000); }).then(function(){ btn.disabled=false; btn.textContent=old; });
+};
+
+/* Essays of the results on screen → CSV for test.html (column 1 = code, column 2 = essay; further columns are ignored by the importer
+   but keep the task and the teacher's / AI's scores so the reliability output can be joined back). One task per file: test.html uses one prompt per run. */
+window.exportEssaysForTest=function(btn, ctx){
+  var data=(ctx&&ctx.data||[]).filter(function(g){ return g&&g.writes&&g.writes.length; }), mode=ctx&&ctx.mode;
+  if(!data.length){ AW.toast('Tải kết quả trước (nút Load results).','warn'); return; }
+  var tops={}; data.forEach(function(g){ var k=g.topicId; (tops[k]=tops[k]||{id:k,topic:g.topic||k,list:[]}).list.push(g); });
+  var keys=Object.keys(tops), pick=keys[0];
+  if(keys.length>1){
+    var msg='Kết quả đang hiện nhiều đề. test.html chỉ chấm một đề mỗi lượt, chọn một đề:\n'+keys.map(function(k,i){ return (i+1)+') '+tops[k].topic+' ('+tops[k].list.length+' bài)'; }).join('\n');
+    var n=parseInt(prompt(msg,'1'),10); if(!(n>=1&&n<=keys.length)) return; pick=keys[n-1];
+  }
+  var T=tops[pick], list=T.list, cls=curClass();
+  var anon=confirm('Ẩn danh mã sinh viên trong file?\n\nOK = ẩn danh (khuyến nghị)\nHủy = giữ mã sinh viên');
+  var old=btn.textContent; btn.disabled=true; btn.textContent='⏳ 0%';
+  var done=0, q=list.slice(), rows=[];
+  function one(g){
+    return AW.api('teacher.getAttemptDetail',{studentId:g.studentId,topicId:g.topicId,mode:mode}).then(function(r){
+      var d=(r&&r.data)||[]; var l=d[d.length-1]; if(!l||!l.essay) return;
+      var w=g.writes[g.writes.length-1]||{}, ts=g.teacherScore||{};
+      rows.push({code:anon?anonCode(g.studentId):g.studentId, essay:l.essay, att:d.length, words:AW.wordCount(l.essay), g:g,
+        gv:[ts.tr,ts.cc,ts.lr,ts.gra,ts.overall], ai:[w.tr,w.cc,w.lr,w.gra,w.overall]});
+    }).catch(function(){}).then(function(){ done++; btn.textContent='⏳ '+Math.round(done*100/list.length)+'%'; });
+  }
+  function work(){ var g=q.shift(); return g?one(g).then(work):Promise.resolve(); }
+  Promise.all([work(),work(),work(),work()]).then(function(){
+    if(!rows.length){ AW.toast('Không lấy được bài viết nào.','warn'); return; }
+    rows.sort(function(a,b){ return a.code<b.code?-1:1; });
+    var head=['code','essay','attempt_no','words','task_type','topic_id','prompt','gv_tr','gv_cc','gv_lr','gv_gra','gv_overall','ai_tr','ai_cc','ai_lr','ai_gra','ai_overall'];
+    var out=[head.join(',')];
+    rows.forEach(function(r){ out.push([r.code,r.essay,r.att,r.words,r.g.taskType||'',r.g.topicId,r.g.prompt||T.topic].concat(r.gv,r.ai).map(csvCell).join(',')); });
+    var blob=new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='essays-for-test_'+cls+'_'+mode+'_'+String(pick).replace(/[^\w-]+/g,'_').slice(0,30)+'.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+    var f=rows[0].g;
+    alert('Đã xuất '+rows.length+' bài (lượt nộp cuối của mỗi sinh viên).\n\nTrong test.html:\n• Loại đề: '+(f.taskType==='task1'?'Task 1':'Task 2')+(f.minWords?'\n• Số từ tối thiểu: '+f.minWords:'')+'\n• Đề bài: dán nội dung cột "prompt" (cũng có ở cột 7 của file)\n• Nhập bài từ CSV: chọn file vừa tải (cột 1 = mã, cột 2 = bài)'+(anon?'\n\nMã ẩn danh trùng với file "AI vs GV (CSV)" trên cùng trình duyệt này.':''));
   }).catch(function(e){ AW.toast('Xuất thất bại: '+(e.message||''),'err',4000); }).then(function(){ btn.disabled=false; btn.textContent=old; });
 };
 
