@@ -738,7 +738,7 @@ function rvHead(overall, title, meta, desc){
     (overall==='Done' ? AW.doneBadge(72) : '<div class="rv-band"><b>'+AW.esc(String(overall||'—'))+'</b><span>BAND</span></div>')+
     '<div class="rv-head-txt"><div class="rv-head-title">'+AW.esc(title)+'</div>'+
       '<div class="rv-head-meta">'+AW.esc(meta)+'</div>'+
-      (desc?'<p class="rv-head-desc">'+AW.esc(desc)+'</p>':'')+
+      (desc?'<div class="rv-head-desc">'+AW.bandDescHtml(desc)+'</div>':'')+
     '</div></div>';
 }
 function reviewFeedbackRec(r, refIdx){
