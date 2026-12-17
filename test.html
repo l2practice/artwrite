@@ -260,6 +260,34 @@ $('prevIn').onchange = function (e) {
 };
 
 /*──────── stats ────────*/
+/*──────── ICC: do the repeated runs agree? (one-way random effects, unbalanced groups allowed) ────────
+   Essays are the targets, the repeated runs of the same model are interchangeable "raters", so ICC(1,1) = reliability of ONE run and
+   ICC(1,k) = reliability of the mean of k runs (Shrout & Fleiss 1979). 95% CI from the F distribution. */
+function lgam(x){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5], y=x, t=x+5.5; t-=(x+0.5)*Math.log(t); var ser=1.000000000190015; for(var j=0;j<6;j++) ser+=c[j]/++y; return -t+Math.log(2.5066282746310005*ser/x); }
+function betacf(a,b,x){ var MAXIT=300,EPS=3e-12,FPMIN=1e-300,qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap; if(Math.abs(d)<FPMIN)d=FPMIN; d=1/d; var h=d;
+  for(var m=1;m<=MAXIT;m++){ var m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2)); d=1+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN; c=1+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<FPMIN)d=FPMIN; c=1+aa/c; if(Math.abs(c)<FPMIN)c=FPMIN; d=1/d; var del=d*c; h*=del; if(Math.abs(del-1)<EPS)break; } return h; }
+function betai(a,b,x){ if(x<=0)return 0; if(x>=1)return 1; var bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x)); return x<(a+1)/(a+b+2) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b; }
+function fcdf(x,d1,d2){ return x<=0?0:betai(d1/2,d2/2,d1*x/(d1*x+d2)); }
+function fquant(p,d1,d2){ var lo=0,hi=1; while(fcdf(hi,d1,d2)<p&&hi<1e9) hi*=2; for(var i=0;i<200;i++){ var mid=(lo+hi)/2; if(fcdf(mid,d1,d2)<p) lo=mid; else hi=mid; } return (lo+hi)/2; }
+function iccOneWay(groups){
+  groups=groups.filter(function(g){ return g.length>=2; });
+  var a=groups.length; if(a<2) return null;
+  var N=groups.reduce(function(t,g){return t+g.length;},0); if(N-a<1) return null;
+  var grand=groups.reduce(function(t,g){return t+g.reduce(function(x,y){return x+y;},0);},0)/N, ssb=0, ssw=0, sq=0;
+  groups.forEach(function(g){ var m=mean(g); ssb+=g.length*Math.pow(m-grand,2); g.forEach(function(v){ ssw+=Math.pow(v-m,2); }); sq+=g.length*g.length; });
+  var msb=ssb/(a-1), msw=ssw/(N-a), k0=(N-sq/N)/(a-1);
+  if(msb===0&&msw===0) return null;
+  var icc1=(msb-msw)/(msb+(k0-1)*msw), iccK=msb>0?(msb-msw)/msb:null, lo=null, hi=null;
+  if(msw===0){ lo=hi=1; }
+  else { var F=msb/msw, fl=F/fquant(0.975,a-1,N-a), fu=F*fquant(0.975,N-a,a-1); lo=(fl-1)/(fl+k0-1); hi=(fu-1)/(fu+k0-1); }
+  return { n:a, runs:N, k:k0, icc1:icc1, iccK:iccK, lo:lo, hi:hi };
+}
+function iccLabel(v){ return v==null?'—':(v<0.5?'kém':v<0.75?'trung bình':v<0.9?'tốt':'rất tốt'); }   // Koo & Li 2016
+function fmt(v){ return v==null||!isFinite(v)?'—':v.toFixed(3); }
+var lastIcc = null;   // for the summary CSV
+
+
 function mean(a){ return a.reduce(function(x,y){return x+y;},0) / a.length; }
 function sd(a){
   if (a.length < 2) return 0;
@@ -461,6 +489,22 @@ function render(){
         return '<td class="' + sdClass(v) + '">' + v.toFixed(3) + '</td>';
       }).join('') + '</tr></table>' +
       '<p class="meta">Cùng một Overall ở mọi lần chấm: ' + same + '/' + full.length + ' bài (' + Math.round(same / full.length * 100) + '%).</p>';
+    // ICC per criterion over the essays that have at least two valid runs
+    lastIcc = {};
+    var irows = CRIT.concat(['overall']).map(function (k) {
+      var g = full.map(function (rec) { return scored(rec).map(function (x) { return x[k]; }).filter(function (n) { return typeof n === 'number'; }); });
+      var r = iccOneWay(g); lastIcc[k] = r;
+      var sdm = mean(full.map(function (rec) { return sd(scored(rec).map(function (x) { return x[k]; }).filter(function (n) { return typeof n === 'number'; })); }));
+      lastIcc[k] && (lastIcc[k].sdMean = sdm);
+      if (!r) return '<tr><td class="name">' + (k === 'overall' ? 'Overall' : k) + '</td><td colspan="4">không tính được (điểm không đổi hoặc quá ít dữ liệu)</td></tr>';
+      return '<tr' + (k === 'overall' ? ' class="sd"' : '') + '><td class="name">' + (k === 'overall' ? 'Overall' : k) + '</td><td>' + r.n + '</td>' +
+        '<td><b>' + fmt(r.icc1) + '</b> [' + fmt(r.lo) + '; ' + fmt(r.hi) + ']</td><td>' + fmt(r.iccK) + '</td><td>' + iccLabel(r.icc1) + '</td></tr>';
+    }).join('');
+    $('summary').innerHTML += '<table style="margin-top:14px"><tr><th class="name" style="text-align:left">ICC giữa các lần chấm</th><th>Số bài</th><th>ICC(1,1) [95% CI]</th><th>ICC(1,k)</th><th>Mức</th></tr>' + irows + '</table>' +
+      '<p class="meta">ICC(1,1) = độ tin cậy của <b>một</b> lần chấm; ICC(1,k) = của <b>điểm trung bình</b> k lần chấm (mô hình một chiều, các lần chấm hoán đổi được; Shrout &amp; Fleiss 1979). Mức theo Koo &amp; Li (2016): &lt; 0.5 kém · 0.5–0.75 trung bình · 0.75–0.9 tốt · &gt; 0.9 rất tốt. ' +
+      'Điểm thành phần là số nguyên nên ít khác biệt giữa các bài có thể làm ICC thấp dù SD nhỏ: hãy đọc cùng SD.</p>' +
+      '<button class="aw-btn aw-btn-ghost" id="sumCsv" style="padding:7px 14px;font-size:.82rem">⤓ Tải tóm tắt (CSV)</button>';
+    $('sumCsv').onclick = downloadSummary;
   }
   $('tables').innerHTML = results.map(function(rec){
     var ok = scored(rec);
@@ -482,6 +526,19 @@ function render(){
   }).join('<div style="height:18px"></div>');
 }
 
+function downloadSummary(){
+  if (!lastIcc) return;
+  var rows = [['Criterion','Essays','Runs','MeanRunsPerEssay','ICC1_1','CI95_low','CI95_high','ICC1_k','MeanSD','Model','Step1Rerun','TaskType']];
+  CRIT.concat(['overall']).forEach(function (k) {
+    var r = lastIcc[k]; if (!r) return;
+    rows.push([k, r.n, r.runs, r.k.toFixed(2), r.icc1.toFixed(4), r.lo.toFixed(4), r.hi.toFixed(4), r.iccK == null ? '' : r.iccK.toFixed(4), (r.sdMean == null ? '' : r.sdMean.toFixed(4)),
+               runCfg.model || 'auto', runCfg.noCache ? 'yes' : 'no', runCfg.taskType || '']);
+  });
+  var csv = rows.map(function (r) { return r.join(','); }).join('\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'ArticuWrite_Reliability_summary_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
 /*──────── CSV: one row per grading run, ready for ICC / agreement analysis ────────*/
 function downloadCsv(tag){
   var rows = [['Essay','Run','Words','TR','CC','LR','GRA','Overall','ModelsUsed','GrammarErrors','VocabErrors','Typos',
