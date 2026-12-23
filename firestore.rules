@@ -90,7 +90,8 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
                     && request.resource.data.teacherUid == profile().teacherUid;
       allow delete: if owns(resource.data);
-      allow update: if false;
+      // a teacher may file AI feedback on a student's essay (graded with the teacher's own key); nothing else changes
+      allow update: if owns(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback']);
     }
   }
 }
