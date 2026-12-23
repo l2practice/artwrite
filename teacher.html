@@ -623,6 +623,7 @@
 <script src="aw-cefr.js"></script>
 <script src="aw-lexis.js"></script>
 <script src="aw-exam-review.js"></script>
+<script src="aw-grader.js"></script>
 <script src="aw-teacher-ai.js"></script>
 <script src="aw-aitells.js"></script>
 <script>
@@ -3185,6 +3186,9 @@ window.teacherAiGrade=function(i){
   if(btn) btn.disabled=true;
   box.innerHTML='<div class="aidet-wait"><span class="aw-spin aw-spin-dark"></span> Đang chấm bằng AI của bạn… (có thể mất 1–3 phút, giữ tab này mở)</div>';
   AW.api('write.getPrompt',{topicId:g.topicId}).then(function(res){
+    // collocation data is loaded on demand (the student page preloads it)
+    return (AW.lexisLoad?Promise.resolve(AW.lexisLoad()).catch(function(){}):Promise.resolve()).then(function(){ return res; });
+  }).then(function(res){
     var pr=(res&&res.data)||{}, vocab='';
     try{ if(AW.analyseVocabulary) vocab=AW.cefrSummary(AW.analyseVocabulary(text)); }catch(e){}
     try{ if(AW.lexisReady&&AW.lexisReady()) vocab+='\n'+AW.lexisSummary(AW.lexisAnalyse(text,{prompt:pr.prompt||g.prompt||''})); }catch(e){}
