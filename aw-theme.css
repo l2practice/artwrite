@@ -663,3 +663,6 @@ mark.tl-i{background:rgba(128,128,128,.22);color:inherit;border-radius:3px;paddi
 .bd-s{font-weight:700;font-variant-numeric:tabular-nums;color:var(--aw-accent,#3774BD)}
 .bd-t{color:var(--aw-ink-2)}
 @media(max-width:520px){.bd-row{grid-template-columns:34px 28px minmax(0,1fr);font-size:.82rem}}
+
+@keyframes awrot{to{transform:rotate(360deg)}}
+.aw-rot{animation:awrot .8s linear infinite}

@@ -3228,7 +3228,24 @@ function tgSave(i, overwrite){
   }).catch(function(e){ st.innerHTML='<span style="color:var(--aw-danger)">'+AW.esc((e&&e.message)||'Lỗi')+'</span>'; sb.disabled=false; });
 }
 
+/* Reload the open attempt window (scores, feedback, process) from the server without reloading the page. */
+window.refreshEssayView=function(){
+  var gkey=window._rvGkey, g=findResult(gkey); if(!g) return;
+  var btn=document.getElementById('rvRefresh'), ico=btn&&btn.querySelector('svg');
+  var mode=(document.querySelector('.aw-tab.active')||{}).dataset.mode;
+  if(btn) btn.disabled=true; if(ico) ico.classList.add('aw-rot');
+  AW.api('teacher.getResults',{class:curClass(),mode:mode,topicId:g.topicId,fresh:true}).then(function(res){
+    var fresh=((res&&res.data)||[]).filter(function(x){ return resKey(x)===gkey; })[0];
+    if(fresh){ for(var i=0;i<resultsData.length;i++){ if(resKey(resultsData[i])===gkey){ resultsData[i]=fresh; break; } } }
+    var idx=window._rvWriteIdx;
+    try{ renderResults(); }catch(e){}
+    window.viewEssays(gkey, idx);
+    AW.toast('Đã tải lại','ok',1500);
+  }).catch(function(){ AW.toast('Không tải lại được','err',3000); if(btn) btn.disabled=false; if(ico) ico.classList.remove('aw-rot'); });
+};
+
 window.viewEssays=function(gkey, writeIdx){
+  window._rvWriteIdx = writeIdx;
   var g=findResult(gkey); if(!g){ AW.toast('Không tìm thấy bài viết này.','err'); return; }
   window._rvGkey = gkey;
   window._rvEssays = {}; window._rvAtt = {}; window._tgRes = {};
@@ -3244,6 +3261,7 @@ window.viewEssays=function(gkey, writeIdx){
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+AW.esc((g.name||g.studentId)+' — '+(g.topic||''))+'">'+
       AW.esc(g.name||g.studentId)+' — '+AW.esc(g.topic||'')+'</h2>'+
     '<div style="display:flex;gap:6px;flex:0 0 auto;white-space:nowrap">'+
+      '<button class="aw-btn aw-btn-ghost" id="rvRefresh" onclick="refreshEssayView()" title="Tải lại kết quả mới nhất của bài này" aria-label="Refresh" style="padding:6px 10px;display:inline-flex;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4"/><path d="M5.5 22v-4h4"/></svg></button>'+
       (isTest?'':
       '<button class="aw-btn aw-btn-accent" style="padding:6px 13px" onclick="exportTeacherDoc(\''+gkey.replace(/'/g,"\\'")+'\')" title="Mở file nhận xét trên Google Docs">📄 Open Doc</button>'+
       '<button class="aw-btn aw-btn-ghost" style="padding:6px 13px" onclick="exportTeacherDoc(\''+gkey.replace(/'/g,"\\'")+'\',true)" title="Tạo lại file từ đầu">↻ Re-create Doc</button>')+

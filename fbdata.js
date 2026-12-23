@@ -673,6 +673,7 @@ async function getMyResults(p) {
 
 async function getResults(p) {
   const t = await teacher();
+  if (p.fresh) forget('progress|');   // the teacher pressed refresh: read the latest from the server
   const classId = str(p.class);
   const [classes, progs, asg] = await Promise.all([myClasses(t), classProgress(t, classId), classAssign(t, classId)]);
   const classNames = {}, prompts = {};
