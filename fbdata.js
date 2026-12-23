@@ -336,6 +336,31 @@ async function aiLabelList() {
   return ok(docs(qs).map(d => ({ key: d._id, label: d.label, source: d.source, x: d.x || {}, words: d.words || 0 })));
 }
 
+// The teacher grades an attempt with their own AI key (the student's own grading failed or never ran) and files the result
+// where the student's own would be: scores on the attempt's line, the full feedback on the essay. Marked as the teacher's.
+async function aiFeedbackSave(p) {
+  const t = await teacher();
+  if (MODES.indexOf(p.mode) < 0) return fail('Invalid mode.');
+  const sp = await studentProgress(t, p.studentId);
+  if (!sp) return fail('Student not found.');
+  const row = itemsOf(sp.data).find(r => r.id === str(p.attemptId) && r.mode === p.mode && str(r.topicId) === str(p.topicId));
+  if (!row) return fail('Submission not found.');
+  if (row.aiGrading && !p.overwrite) return fail('Lượt này đã có điểm AI.');
+  const fb = str(p.feedback);
+  if (fb.length < 10 || fb.length > 900000) return fail('Invalid feedback.');
+  let r; try { r = JSON.parse(fb); } catch (e) { return fail('Invalid feedback.'); }
+  const sc = r.scores || {}, band = v => (v == null ? '' : cleanBand(v));
+  const overall = r.overall === 'Done' ? 'Done' : band(r.overall);
+  await fs.doc('essays/' + row.id).update({ feedback: fb });
+  await sp.ref.update(
+    new FP('items', row.id, 'tr'), band(sc.TR), new FP('items', row.id, 'cc'), band(sc.CC),
+    new FP('items', row.id, 'lr'), band(sc.LR), new FP('items', row.id, 'gra'), band(sc.GRA),
+    new FP('items', row.id, 'aiGrading'), overall, new FP('items', row.id, 'hasFb'), true,
+    new FP('items', row.id, 'noAI'), false, new FP('items', row.id, 'aiBy'), 'teacher', new FP('items', row.id, 'aiAt'), nowIso());
+  forget('progress|');
+  return ok();
+}
+
 async function archiveStudent(p) {
   if (!p.studentId) return fail('Missing studentId.');
   const t = await teacher();
@@ -700,7 +725,7 @@ async function getAttemptDetail(p) {
     const e = es[i] && es[i].exists ? es[i].data() : {};
     return { attempt: i + 1, timestamp: r.timestamp, duration: r.duration, overall: r.aiGrading,
              tr: r.tr || '', cc: r.cc || '', lr: r.lr || '', gra: r.gra || '',
-             essay: e.essay || '', feedback: e.feedback || '', proc: e.proc || null };
+             essay: e.essay || '', feedback: e.feedback || '', proc: e.proc || null, id: r.id, hasFb: !!r.hasFb };
   }));
 }
 
@@ -1262,7 +1287,7 @@ const ACTIONS = {
   'class.archive': classArchive, 'class.setAiEnabled': classSetAiEnabled, 'class.listArchived': classListArchived,
   'student.archive': archiveStudent,
   'teacher.getAiServer': aiServerGet, 'teacher.setAiServer': aiServerSet,
-  'teacher.saveAiLabel': aiLabelSave, 'teacher.listAiLabels': aiLabelList,
+  'teacher.saveAiLabel': aiLabelSave, 'teacher.saveAiFeedback': aiFeedbackSave, 'teacher.listAiLabels': aiLabelList,
   'write.saveResult': saveResult, 'write.getAssignments': getAssignments, 'write.getPrompt': getPrompt,
   'write.getLibrary': getLibrary,
   'notes.get': notesGet, 'notes.save': notesSave,

@@ -3165,10 +3165,69 @@ window.exportEssaysForTest=function(btn, ctx){
   }).catch(function(e){ AW.toast('Xuất thất bại: '+(e.message||''),'err',4000); }).then(function(){ btn.disabled=false; btn.textContent=old; });
 };
 
+/* ── The teacher grades an attempt with their own AI key and files the result with the student's attempt ──
+   For attempts the student's own grading never produced (AI busy, quota…). Same grader and prompt as the student path;
+   the result is stored like the student's own, marked as graded by the teacher; the Google Doc is built from stored data. */
+function tgCrit(i, r){
+  var s=r.scores||{}, c1=(((findResult(window._rvGkey)||{}).taskType)==='task1')?'TA':'TR';
+  if(!r.scores) return '';
+  return '<div class="tl-stats" style="grid-template-columns:repeat(5,minmax(0,1fr))">'+
+    [['Overall',r.overall],[c1,s.TR],['CC',s.CC],['LR',s.LR],['GRA',s.GRA]].map(function(p){ return '<div><b>'+AW.esc(p[1]==null?'—':String(p[1]))+'</b><span>'+p[0]+'</span></div>'; }).join('')+'</div>';
+}
+window.teacherAiGrade=function(i){
+  var box=document.getElementById('tgai_'+i), text=(window._rvEssays||{})[i], att=(window._rvAtt||{})[i];
+  if(!box) return;
+  if(!text||!att){ AW.toast('Bài viết chưa tải xong.','warn'); return; }
+  var key=AW.geminiKey.get();
+  if(!key){ AW.toast('Nhập Gemini API key trong Settings trước.','warn',4000); return; }
+  if(att.overall && !confirm('Lượt này đã có điểm AI ('+att.overall+'). Chấm lại bằng AI của bạn và ghi đè?')) return;
+  var g=findResult(window._rvGkey)||{}, btn=document.getElementById('tgBtn_'+i);
+  if(btn) btn.disabled=true;
+  box.innerHTML='<div class="aidet-wait"><span class="aw-spin aw-spin-dark"></span> Đang chấm bằng AI của bạn… (có thể mất 1–3 phút, giữ tab này mở)</div>';
+  AW.api('write.getPrompt',{topicId:g.topicId}).then(function(res){
+    var pr=(res&&res.data)||{}, vocab='';
+    try{ if(AW.analyseVocabulary) vocab=AW.cefrSummary(AW.analyseVocabulary(text)); }catch(e){}
+    try{ if(AW.lexisReady&&AW.lexisReady()) vocab+='\n'+AW.lexisSummary(AW.lexisAnalyse(text,{prompt:pr.prompt||g.prompt||''})); }catch(e){}
+    return AW.grade({ writing:text, question:pr.prompt||g.prompt||'', attempt:i+1, aiNotes:pr.aiNotes||'', vocabSummary:vocab,
+                      taskType:pr.taskType||g.taskType||'task2', minWords:pr.minWords||g.minWords||0, writingType:pr.writingType||'full_essay' }, key);
+  }).then(function(r){
+    r.graded_by='teacher'; r.graded_at=new Date().toISOString();
+    window._tgRes[i]=r;
+    box.innerHTML='<div class="aidet"><div class="aidet-head"><b>🤖 Kết quả AI của giảng viên</b><span style="color:var(--aw-ink-3);font-size:.78rem;margin-left:8px">chưa lưu vào bài sinh viên</span></div>'+
+      tgCrit(i,r)+
+      (r.band_description?'<div style="margin:8px 0">'+AW.bandDescHtml(AW.syncOverall(r.band_description,r.overall))+'</div>':'')+
+      '<div class="tl-save"><button class="aw-btn aw-btn-primary" id="tgSave_'+i+'" style="padding:7px 14px;font-size:.82rem">💾 Lưu vào bài của sinh viên</button>'+
+      '<button class="aw-btn aw-btn-ghost" id="tgDrop_'+i+'" style="padding:7px 14px;font-size:.82rem">Bỏ</button><span id="tgSt_'+i+'" style="font-size:.8rem"></span></div>'+
+      '<p class="aidet-note">Lưu sẽ ghi điểm và phản hồi vào lượt nộp này như thể AI của sinh viên đã chấm, có đánh dấu "do giảng viên chấm". Sinh viên sẽ thấy kết quả trong mục xem lại bài.</p></div>';
+    document.getElementById('tgDrop_'+i).onclick=function(){ box.innerHTML=''; delete window._tgRes[i]; };
+    document.getElementById('tgSave_'+i).onclick=function(){ tgSave(i, !!att.overall); };
+  }).catch(function(e){
+    box.innerHTML='<div class="aidet-warn">Chấm không được: '+AW.esc((e&&e.message)||String(e))+'</div>';
+  }).then(function(){ if(btn) btn.disabled=false; });
+};
+function tgSave(i, overwrite){
+  var r=window._tgRes[i], att=window._rvAtt[i], g=findResult(window._rvGkey)||{}, st=document.getElementById('tgSt_'+i), sb=document.getElementById('tgSave_'+i);
+  var mode=(document.querySelector('.aw-tab.active')||{}).dataset.mode;
+  if(!r||!att) return; sb.disabled=true; st.textContent='Đang lưu…';
+  AW.api('teacher.saveAiFeedback',{ studentId:g.studentId, topicId:g.topicId, mode:mode, attemptId:att.id, overwrite:overwrite, feedback:JSON.stringify(r) }).then(function(res){
+    if(!res||!res.success){ st.innerHTML='<span style="color:var(--aw-danger)">'+AW.esc((res&&res.error)||'Chưa lưu được')+(/permission|insufficient/i.test((res&&res.error)||'')?' (cần publish Firestore rules mới)':'')+'</span>'; sb.disabled=false; return; }
+    att.overall=String(r.overall==null?'':r.overall); att.hasFb=true;
+    var s=r.scores||{}, w=(g.writes||[])[i]; if(w){ w.overall=r.overall; w.tr=s.TR; w.cc=s.CC; w.lr=s.LR; w.gra=s.GRA; w.hasAiFeedback=true; }
+    var h=document.getElementById('attH_'+i); if(h) h.textContent='Attempt '+(i+1)+' — Band '+(r.overall||'—');
+    var gk=String(window._rvGkey).replace(/'/g,"\\'");
+    var box=document.getElementById('tgai_'+i); var card=box.querySelector('.aidet');
+    if(card){ var hs=card.querySelector('.aidet-head span'); if(hs) hs.textContent='đã lưu vào bài sinh viên'; var sv=card.querySelector('.tl-save'); sv.innerHTML='<span style="color:var(--aw-writing);font-weight:700">✓ Đã lưu vào bài của sinh viên</span> '+
+      '<button class="aw-btn aw-btn-accent" style="padding:7px 14px;font-size:.82rem" onclick="exportTeacherDoc(\''+gk+'\')">📄 Mở Google Doc</button> '+
+      '<button class="aw-btn aw-btn-ghost" style="padding:7px 14px;font-size:.82rem" onclick="exportTeacherDoc(\''+gk+'\',true)">↻ Re-create Doc</button>';
+      var note=card.querySelector('.aidet-note'); if(note) note.innerHTML='Nếu file Google Doc của sinh viên này <b>đã được tạo trước đó</b>, nút <b>Mở Google Doc</b> chỉ nối thêm lượt mới và <b>chưa có</b> điểm vừa lưu cho lượt cũ. Khi đó dùng <b>Re-create Doc</b> (sẽ xoá comment và suggestion của bạn trong file). Nếu chưa có file, <b>Mở Google Doc</b> sẽ tạo file đầy đủ.'; }
+    AW.toast('Đã lưu điểm AI vào bài của sinh viên','ok');
+  }).catch(function(e){ st.innerHTML='<span style="color:var(--aw-danger)">'+AW.esc((e&&e.message)||'Lỗi')+'</span>'; sb.disabled=false; });
+}
+
 window.viewEssays=function(gkey, writeIdx){
   var g=findResult(gkey); if(!g){ AW.toast('Không tìm thấy bài viết này.','err'); return; }
   window._rvGkey = gkey;
-  window._rvEssays = {};
+  window._rvEssays = {}; window._rvAtt = {}; window._tgRes = {};
   markResultSeen(gkey, groupLastTs(g));
   AW.els('.res-row[data-key]').forEach(function(tr){
     if(tr.dataset.key===gkey){ var b=tr.querySelector('.res-new'); if(b) b.remove(); }
@@ -3197,8 +3256,9 @@ window.viewEssays=function(gkey, writeIdx){
       var c1label = (g.taskType==='task1') ? 'Task Achievement' : 'Task Response';
       return '<div class="rv-block">'+
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+
-          '<h4 style="margin:0">Attempt '+(i+1)+' — Band '+(x.overall||'—')+'</h4>'+
+          '<h4 style="margin:0" id="attH_'+i+'">Attempt '+(i+1)+' — Band '+(x.overall||'—')+'</h4>'+
           '<span style="display:flex;gap:6px;flex:0 0 auto">'+
+            (!isTest ? '<button class="aw-btn '+(x.overall?'aw-btn-ghost':'aw-btn-accent')+'" id="tgBtn_'+i+'" onclick="teacherAiGrade('+i+')" title="Chấm bài này bằng AI với khoá Gemini của bạn, rồi đẩy kết quả vào bài của sinh viên" style="padding:4px 12px;font-size:.78rem">🤖 AI của GV chấm</button>' : '')+
             (curMode==='homework' && !isTest ? '<button class="aw-btn aw-btn-ghost" id="aidetBtn_'+i+'" onclick="runAiDetect('+i+')" title="Ước lượng bài này có phải do AI viết không" style="padding:4px 12px;font-size:.78rem">🔎 AI detect</button>' : '')+
             (curMode==='homework' && !isTest ? '<button class="aw-btn aw-btn-ghost" id="tellsBtn_'+i+'" onclick="runTells('+i+')" title="Tô các cụm từ khuôn mẫu giống văn AI và cho biết chiếm bao nhiêu %" style="padding:4px 12px;font-size:.78rem">🧾 AI tells</button>' : '')+
             '<button class="aw-btn aw-btn-ghost" onclick="deleteAttempt('+i+')" title="Xoá lượt này để sinh viên làm lại" '+
@@ -3206,6 +3266,7 @@ window.viewEssays=function(gkey, writeIdx){
           '</span>'+
         '</div>'+
         '<div id="aidet_'+i+'"></div>'+
+        '<div id="tgai_'+i+'"></div>'+
         '<div id="proc_'+i+'"></div>'+
         '<div id="tells_'+i+'"></div>'+
         (x.timestamp?'<div style="font-size:.76rem;color:var(--aw-ink-3);margin:-4px 0 8px">🗓 '+AW.fmtDate(x.timestamp)+'</div>':'')+
@@ -3235,6 +3296,7 @@ window.viewEssays=function(gkey, writeIdx){
         var el = document.getElementById('detail_'+i);
         if (!el) return;
         window._rvEssays[i] = d.essay || '';
+        window._rvAtt[i] = { id:d.id, hasFb:!!d.hasFb, overall:d.overall||'' };
         var _pe=document.getElementById('proc_'+i); if(_pe) _pe.innerHTML=procPanelHtml(d.proc, d.essay);
         var fb=null; try{ fb=d.feedback?AW.sanitizeFb(JSON.parse(d.feedback)):null; }catch(e){}
         if (fb && fb.test){
