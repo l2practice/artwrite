@@ -19,7 +19,7 @@ MODEL_ID = os.environ.get("DETECTOR_MODEL", "liamdugan/detector-scope")
 # Pages allowed to call this server from a browser: GitHub Pages, the Vercel project (production alias and this team's
 # preview URLs) and localhost. A custom domain is added through the ALLOWED_ORIGIN_REGEX environment variable.
 ORIGINS = os.environ.get("ALLOWED_ORIGIN_REGEX",
-    r"^https://l2practice\.github\.io$|^https://artwrite\.vercel\.app$|^https://artwrite-[a-z0-9-]+-edragon3\.vercel\.app$|^http://localhost(:[0-9]+)?$")
+    r"^https://l2practice\.github\.io$|^https://artwrite\.vercel\.app$|^https://artwrite-38yv\.vercel\.app$|^https://artwrite-[a-z0-9-]+-edragon3\.vercel\.app$|^http://localhost(:[0-9]+)?$")
 MAX_CHARS = 20000
 
 app = FastAPI(title="ArticuWrite AI detector")
