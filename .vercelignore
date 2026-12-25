@@ -1,0 +1,7 @@
+# Not part of the website: the detector server (runs on a Mac or a Hugging Face Space, needs torch and a 10 GB model),
+# the Apps Script sources and the tests. Without this, Vercel finds ai-detector-space/app.py + requirements.txt,
+# treats it as a Python function and fails with LAMBDA_SIZE_EXCEEDED.
+ai-detector-space
+tests
+*.gs
+appsscript.json
