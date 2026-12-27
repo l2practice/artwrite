@@ -3428,9 +3428,22 @@ function showRecreateWarning(gkey){
   document.getElementById('recGo').onclick=function(){ close(); runExportDoc(gkey, true); };
 }
 
+// Fallback when the browser blocks the new tab: a link the teacher can click (a click is always allowed).
+function showDocLink(url){
+  var old=document.getElementById('docLinkBar'); if(old) old.remove();
+  var b=document.createElement('div'); b.id='docLinkBar';
+  b.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;background:var(--aw-ink,#1b2a3a);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:.9rem;display:flex;gap:14px;align-items:center';
+  b.innerHTML='<span>Trình duyệt chặn cửa sổ mới.</span><a target="_blank" rel="noopener" style="color:#fff;font-weight:700;text-decoration:underline">Mở Doc</a><button style="background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer" aria-label="Đóng">×</button>';
+  b.querySelector('a').href=url;
+  b.querySelector('a').onclick=function(){ setTimeout(function(){b.remove();},200); };
+  b.querySelector('button').onclick=function(){ b.remove(); };
+  document.body.appendChild(b);
+}
 function runExportDoc(gkey, regenerate){
   var g=findResult(gkey); if(!g) return;
   AW.toast(regenerate ? 'Đang tạo lại Doc…' : 'Đang mở Doc…');
+  // Open the tab NOW (inside the click) so the popup blocker allows it; fill in the URL once the Doc is ready.
+  var win=null; try{ win=window.open('','_blank'); }catch(e){}
   AW.api('write.exportDoc',{
     studentId:g.studentId, topicId:g.topicId,
     mode:document.querySelector('.aw-tab.active').dataset.mode,
@@ -3439,9 +3452,10 @@ function runExportDoc(gkey, regenerate){
   }).then(function(res){
     if(res&&res.success && res.data.url){
       AW.toast(res.data.reused ? 'Đã mở file (giữ nguyên comment)' : (res.data.regenerated ? 'Đã tạo lại file' : 'Đã tạo file lần đầu'),'ok');
-      window.open(res.data.url,'_blank');
-    } else AW.toast((res&&res.error)||'Không mở được file','err',4000);
-  });
+      if(win&&!win.closed){ win.location.href=res.data.url; }
+      else showDocLink(res.data.url);
+    } else { if(win) try{win.close();}catch(e){} AW.toast((res&&res.error)||'Không mở được file','err',4000); }
+  }).catch(function(){ if(win) try{win.close();}catch(e){} AW.toast('Không mở được file','err',4000); });
 }
 
 /*═══════════ ASSIGNMENTS ═══════════*/
