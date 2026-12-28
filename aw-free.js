@@ -726,6 +726,8 @@ function buildUI(){
   });
   ui.addEventListener('pointermove', e => { if (!G) return; if (G.kind === 'resize') resizeMove(e); else if (G.fromUi) onMove(e); });
   ui.addEventListener('pointerup', e => { if (!G) return; if (G.kind === 'resize'){ G = null; clearBadges(); changed(); } else if (G.fromUi) onUp(e); });
+  ui.addEventListener('pointercancel', e => { if (!G) return; if (G.kind === 'resize'){ G = null; clearBadges(); changed(); } else if (G.fromUi) onUp(e); });   // the phone took the touch over: end the drag cleanly, never leave it stuck
+  ui.addEventListener('contextmenu', e => e.preventDefault());   // a long press on a handle must not open the browser's menu
   band = document.createElement('div'); band.className = 'aw-flband'; band.style.display = 'none'; document.body.appendChild(band);
   lassoEl = document.createElementNS(NS, 'svg'); lassoEl.setAttribute('class', 'aw-fllasso'); lassoEl.innerHTML = '<path d="" fill="rgba(55,116,189,.12)" stroke="#3774BD" stroke-width="1.5" stroke-dasharray="5 4"/>'; lassoEl.style.display = 'none'; document.body.appendChild(lassoEl);
   window.addEventListener('scroll', paintSel, true); window.addEventListener('resize', paintSel);
