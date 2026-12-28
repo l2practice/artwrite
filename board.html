@@ -482,6 +482,7 @@ function renderBoard(){
     wireTables();
     if(window.AWFree) AWFree.wire(canvas);
     document.getElementById('boardTitle').oninput=scheduleSave;
+    wireTouchKeyboard(canvas);
     canvas.addEventListener('input', scheduleSave);
     canvas.addEventListener('paste', onPaste);
     // Ctrl+S / Cmd+S → save immediately
@@ -1358,6 +1359,27 @@ function boardSavedZoom(){
   var z=0; try{ z=parseFloat(localStorage.getItem('aw_board_zoom')); }catch(e){}
   return BOARD_ZOOM_STEPS.indexOf(z)>=0 ? z : 1;
 }
+/* ── Touch screens: touching the board must not pop the keyboard up ──
+   The text stays editable, but the on-screen keyboard only opens when the teacher taps the ⌨ button. */
+function wireTouchKeyboard(canvas){
+  if(!window.matchMedia || !matchMedia('(pointer:coarse)').matches) return;
+  var on=false;
+  canvas.setAttribute('inputmode','none');
+  var b=document.createElement('button'); b.type='button'; b.id='kbBtn';
+  b.style.cssText='position:fixed;left:14px;bottom:14px;z-index:70;height:46px;min-width:46px;padding:0 14px;border-radius:23px;border:0;background:var(--aw-ink,#1b2a3a);color:#fff;font:700 .9rem inherit;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer';
+  var paint=function(){ b.textContent=on?'⌨ Ẩn bàn phím':'⌨ Gõ'; b.style.background=on?'var(--aw-primary,#3774BD)':''; };
+  paint();
+  // keep the caret where it is when the button is pressed
+  b.addEventListener('pointerdown',function(e){ e.preventDefault(); });
+  b.addEventListener('click',function(){
+    on=!on; canvas.setAttribute('inputmode',on?'text':'none'); paint();
+    var sel=window.getSelection(), r=sel&&sel.rangeCount&&canvas.contains(sel.anchorNode)?sel.getRangeAt(0).cloneRange():null;
+    canvas.blur(); canvas.focus();   // the keyboard follows inputmode only when the field is focused again
+    if(r&&on){ sel.removeAllRanges(); sel.addRange(r); }
+  });
+  document.body.appendChild(b);
+}
+
 /* ── Student view: the board keeps the layout the teacher made, on every screen ──
    The teacher's width is saved with the board (<!--bw:1180-->). A student's screen that is narrower than that shows the
    same page scaled down (no jumping, nothing overlaps); on a phone it is too small to read, so what sits side by side
