@@ -23,6 +23,15 @@
   .aw-canvas{min-height:60vh;padding:40px 48px;font-size:16px;line-height:1.7;color:var(--aw-ink);outline:none;transform-origin:top left;transition:transform .15s,font-size .15s;overflow-wrap:break-word}
   .aw-canvas:empty:before{content:attr(data-ph);color:var(--aw-ink-3)}
   .aw-canvas img{max-width:100%;height:auto;border-radius:14px;margin:6px 0;cursor:pointer}
+  /*── narrow screens (students): what sits side by side on a desktop is stacked, nothing overlaps ──*/
+  .aw-canvas.aw-stack{padding:18px 14px}
+  .aw-canvas.aw-stack .aw-tfree{position:static!important;left:auto!important;top:auto!important;transform:none!important;margin:8px 0!important;box-shadow:none}
+  .aw-canvas.aw-stack img{max-width:100%!important;height:auto!important}
+  .aw-canvas.aw-stack .aw-img-row{flex-direction:column!important}
+  .aw-canvas.aw-stack .aw-img-row img{flex:none!important}
+  .aw-canvas.aw-stack .aw-fl{position:static;display:flex;flex-direction:column;gap:8px;margin-top:16px;pointer-events:auto}
+  .aw-canvas.aw-stack .aw-fl-svg{display:none}
+  .aw-canvas.aw-stack .aw-fb{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;transform:none!important;border-left:3px solid var(--aw-primary);border-radius:6px;background:var(--aw-surface-2,rgba(0,0,0,.03))}
   /*── tables ──*/
   .aw-canvas table{border-collapse:collapse;table-layout:fixed;margin:8px 0;max-width:none}
   .aw-canvas td,.aw-canvas th{border:1px solid var(--aw-ink-3,#6b7280);padding:6px 8px;vertical-align:top;overflow-wrap:anywhere;min-width:20px}
@@ -547,6 +556,7 @@ function mountBoardHelp(){
   teacher's font-size choices (keeping every other format: bold, colour,
   highlight, lists, images) and give students their own zoom instead. */
 function renderForStudent(html){
+  curBw=bwFromContent(html);
   var tmp=document.createElement('div');
   tmp.innerHTML=html||'';
   tmp.querySelectorAll('[style]').forEach(function(el){
@@ -1343,6 +1353,48 @@ function boardSavedZoom(){
   var z=0; try{ z=parseFloat(localStorage.getItem('aw_board_zoom')); }catch(e){}
   return BOARD_ZOOM_STEPS.indexOf(z)>=0 ? z : 1;
 }
+/* ── Student view: the board keeps the layout the teacher made, on every screen ──
+   The teacher's width is saved with the board (<!--bw:1180-->). A student's screen that is narrower than that shows the
+   same page scaled down (no jumping, nothing overlaps); on a phone it is too small to read, so what sits side by side
+   (floating pictures and tables, text boxes) is stacked in the order it appears, and tables shrink to fit. */
+var curBw=0;
+function bwFromContent(html){ var m=/<!--bw:(\d{3,5})-->/.exec(html||''); return m ? +m[1] : 0; }
+var _layoutT=null;
+function layoutBoard(){
+  var c=document.getElementById('canvas'); if(!c||isTeacher) return;
+  var wrap=c.parentNode, avail=wrap&&wrap.clientWidth; if(!avail) return;
+  var canZoom='zoom' in document.documentElement.style;
+  var free=!!c.querySelector('.aw-tfree,.aw-fl .aw-fb,.aw-fl svg > :not(defs)');
+  var fit=1, stack=false;
+  if(curBw && free && canZoom){ fit=Math.min(1,avail/curBw); if(fit<0.62){ stack=true; fit=1; } }
+  else if(avail<700) stack=true;
+  c.classList.toggle('aw-stack',stack);
+  if(curBw && free && canZoom && !stack){ c.style.width=curBw+'px'; c.style.margin='0 auto'; }
+  else { c.style.width=''; c.style.margin=''; }
+  var eff=fit*zoom;
+  if(canZoom) c.style.zoom = eff===1 ? '' : String(eff);
+  // text boxes: reading order (top to bottom), after the text
+  var l=c.querySelector(':scope > .aw-fl');
+  if(l){
+    if(stack){
+      c.appendChild(l);
+      [].slice.call(l.querySelectorAll('.aw-fb')).sort(function(a,b){ return (parseFloat(a.style.top)||0)-(parseFloat(b.style.top)||0) || (parseFloat(a.style.left)||0)-(parseFloat(b.style.left)||0); })
+        .forEach(function(b){ l.appendChild(b); });
+    } else if(c.firstChild!==l) c.insertBefore(l,c.firstChild);
+  }
+  // tables are fixed-width: shrink them to the screen when stacked
+  [].forEach.call(c.querySelectorAll('table'),function(t){ t.style.zoom=''; t.style.display=''; t.style.overflowX=''; });
+  if(stack){
+    var cw=avail/zoom-28;
+    [].forEach.call(c.querySelectorAll('table'),function(t){
+      var tw=t.offsetWidth; if(!tw||tw<=cw) return;
+      if(canZoom) t.style.zoom=(cw/tw).toFixed(3);
+      else { t.style.display='block'; t.style.overflowX='auto'; }
+    });
+  }
+}
+window.addEventListener('resize',function(){ if(isTeacher) return; clearTimeout(_layoutT); _layoutT=setTimeout(layoutBoard,150); });
+window.addEventListener('orientationchange',function(){ if(!isTeacher) setTimeout(layoutBoard,300); });
 function applyZoom(){
   var canvas=document.getElementById('canvas'); if(!canvas)return;
   canvas.style.transform='none';
@@ -1351,10 +1403,11 @@ function applyZoom(){
     canvas.style.width='';
     canvas.style.zoom = zoom===1 ? '' : String(zoom);
   } else if('zoom' in document.documentElement.style){
-    // zoom the whole board (text, images, tables) together
+    // zoom the whole board (text, images, tables) together; layoutBoard also fits it to the screen
     canvas.style.fontSize='';
-    canvas.style.zoom = zoom===1 ? '' : String(zoom);
+    layoutBoard();
   } else {
+    layoutBoard();
     // old browser without CSS zoom: only the text can scale
     canvas.style.fontSize=(BASE_CANVAS_PX*zoom).toFixed(1)+'px';
   }
@@ -1669,7 +1722,13 @@ function scheduleSave(){
   clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1500);
 }
 /* what is saved: the board as it is, with strokes in their short form */
-function boardHtml(){ var c=document.getElementById('canvas'); return window.AWFree ? AWFree.serialize(c) : c.innerHTML; }
+function boardHtml(){
+  var c=document.getElementById('canvas');
+  var h=(window.AWFree ? AWFree.serialize(c) : c.innerHTML).replace(/<!--bw:\d+-->/g,'');
+  // the width the layout was made at: students on other screens scale / stack from it (only matters when something floats)
+  var free=!!c.querySelector('.aw-tfree,.aw-fl .aw-fb,.aw-fl svg > :not(defs)'), w=Math.round(c.offsetWidth);
+  return (free && w>=400 && w<=4000 ? '<!--bw:'+w+'-->' : '')+h;
+}
 function saveNow(){
   if(!curBoard||!isTeacher) return;
   var canvas = document.getElementById('canvas'); if(!canvas) return;
