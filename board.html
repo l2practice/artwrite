@@ -58,6 +58,8 @@
   .aw-cols{column-gap:32px;column-rule:1px solid var(--aw-border)}
   .aw-flsel{position:fixed;z-index:60;border:1.5px solid var(--aw-primary);pointer-events:none;box-sizing:border-box}
   .aw-flsel .h{position:absolute;width:10px;height:10px;background:var(--aw-surface);border:2px solid var(--aw-primary);border-radius:50%;pointer-events:auto;touch-action:none}
+  .aw-flsel .h::before{content:'';position:absolute;inset:-16px;border-radius:50%}   /* a finger-sized touch area around the small dot */
+  .aw-flsel,.aw-flsel *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .aw-flsel .h[data-h="nw"]{left:-6px;top:-6px;cursor:nwse-resize}.aw-flsel .h[data-h="n"]{left:calc(50% - 5px);top:-6px;cursor:ns-resize}
   .aw-flsel .h[data-h="ne"]{right:-6px;top:-6px;cursor:nesw-resize}.aw-flsel .h[data-h="e"]{right:-6px;top:calc(50% - 5px);cursor:ew-resize}
   .aw-flsel .h[data-h="se"]{right:-6px;bottom:-6px;cursor:nwse-resize}.aw-flsel .h[data-h="s"]{left:calc(50% - 5px);bottom:-6px;cursor:ns-resize}
@@ -232,7 +234,10 @@
   .aw-zoom-ind{font-size:.82rem;color:var(--aw-ink-2);min-width:44px;text-align:center}
 
   /*── phone: one compact header row, one tab row, one scrolling tool strip (like Notes) ──*/
-  @media (max-width:700px){
+  /* phone in portrait, or phone turned sideways (short screen): compact header and toolbar, pictures never wider than the screen */
+  @media (max-width:700px), (pointer:coarse) and (max-height:560px){
+    .aw-canvas{padding:18px 14px}
+    .aw-canvas img{max-width:100%!important;height:auto!important}
     .aw-board-head{flex-wrap:nowrap;gap:6px;margin-bottom:8px}
     .aw-board-head .aw-btn{padding:7px 11px!important;font-size:.82rem;white-space:nowrap;flex:none}
     .aw-board-head .hd-t{display:none}

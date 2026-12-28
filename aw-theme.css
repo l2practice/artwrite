@@ -286,7 +286,7 @@ h1,h2,h3,h4,.aw-display{font-family:var(--aw-font-display);letter-spacing:-.015e
 .aw-empty svg{width:48px;height:48px;margin-bottom:12px;opacity:.5}
 
 /* mobile: the rail becomes a drawer behind the menu button */
-@media(max-width:860px){
+@media(max-width:860px),(pointer:coarse) and (max-height:560px){
   .aw-shell{grid-template-columns:minmax(0,1fr);padding:10px}
   /* dvh = the height actually visible: with 100vh the drawer ran under the phone browser's bars and Sign out was cut off */
   .aw-side{position:fixed;left:-110px;top:10px;height:calc(100vh - 20px);height:calc(100dvh - 20px);z-index:200;transition:left .2s;width:88px;box-shadow:var(--aw-shadow-lg)}
