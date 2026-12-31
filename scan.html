@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><script>/* Site moved to Vercel: send github.io visitors there (add ?noredirect to stay) */if(location.hostname==='l2practice.github.io'&&!/[?&]noredirect/.test(location.search)){location.replace('https://artwrite.vercel.app'+location.pathname.replace(/^\/artwrite/,'')+location.search+location.hash)}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3774BD">
+<title>Quét bài viết tay · ArticuWrite</title>
+<script>try{if(localStorage.getItem('aw_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="aw-theme.css">
+<style>
+  body{background:var(--aw-bg);margin:0;font-family:var(--aw-font-body)}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
+  h1{font-family:var(--aw-font-display);font-size:1.5rem;margin:0 0 4px;color:var(--aw-primary)}
+  .sub{color:var(--aw-ink-2);margin:0 0 16px;font-size:.9rem;line-height:1.55}
+  .card{background:var(--aw-surface);border-radius:20px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--aw-shadow-sm)}
+  .card h3{margin:0 0 10px;font-size:1rem;font-family:var(--aw-font-display);display:flex;align-items:center;gap:8px}
+  .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--aw-primary);color:#fff;font-size:.8rem;font-weight:700;flex:none}
+  label{display:block;font-size:.8rem;font-weight:600;color:var(--aw-ink-2);margin-bottom:4px}
+  input,textarea,select{width:100%;border:1px solid var(--aw-border);border-radius:10px;padding:10px 12px;font-family:var(--aw-font-body);font-size:.92rem;box-sizing:border-box;outline:none;background:var(--aw-surface);color:var(--aw-ink)}
+  input:focus,textarea:focus,select:focus{border-color:var(--aw-primary)}
+  textarea{resize:vertical;line-height:1.55}
+  .row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:130px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btns .aw-btn{padding:11px 16px;font-size:.9rem}
+  .hint{font-size:.76rem;color:var(--aw-ink-3);margin:6px 0 0;line-height:1.5}
+  .cam{position:relative;background:#000;border-radius:14px;overflow:hidden;display:none;margin-bottom:8px}
+  .cam video{width:100%;max-height:60vh;display:block;object-fit:contain}
+  .cam .shoot{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.35);cursor:pointer}
+  .cam .shoot:active{background:#fff}
+  .cam .stop{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:18px;padding:7px 14px;font-size:.82rem;cursor:pointer}
+  .thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+  .th{position:relative;flex:none;width:92px}
+  .th img{width:92px;height:122px;object-fit:cover;border-radius:10px;border:1px solid var(--aw-border);display:block}
+  .th b{position:absolute;left:5px;top:5px;background:var(--aw-primary);color:#fff;border-radius:10px;padding:0 7px;font-size:.72rem}
+  .th button{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:.9rem;line-height:1;cursor:pointer}
+  .msg{font-size:.84rem;margin-top:10px;line-height:1.5}
+  .msg.err{color:var(--aw-danger)} .msg.ok{color:var(--aw-writing)} .msg.wait{color:var(--aw-ink-2)}
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+  .tiles div{background:var(--aw-surface-2);border-radius:14px;padding:10px 4px;text-align:center}
+  .tiles b{display:block;font-size:1.35rem;color:var(--aw-primary)} .tiles span{font-size:.72rem;color:var(--aw-ink-3)}
+  .tiles div.ov{background:var(--aw-primary)} .tiles div.ov b,.tiles div.ov span{color:#fff}
+  .crit{margin:10px 0;padding-top:10px;border-top:1px solid var(--aw-border-2);font-size:.88rem;line-height:1.55}
+  .crit h4{margin:0 0 4px;font-size:.88rem;color:var(--aw-primary)}
+  .crit ul{margin:4px 0 0 18px;padding:0}
+  details{margin-top:8px;font-size:.86rem} summary{cursor:pointer;font-weight:600}
+  .err-row{padding:6px 0;border-top:1px dashed var(--aw-border-2)}
+  .err-row s{color:var(--aw-danger)} .err-row u{color:var(--aw-writing);text-decoration:none;font-weight:600}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--aw-border);border-top-color:var(--aw-primary);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(max-width:480px){.tiles b{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quét bài viết tay</h1>
+  <p class="sub">Chụp bài viết tay của sinh viên, app đọc chữ rồi chấm bằng đúng quy trình chấm của ArticuWrite. Ảnh chỉ gửi tới Google Gemini bằng API key của bạn, không lưu ở đâu cả.</p>
+
+  <div class="card" id="keyCard" style="display:none">
+    <h3>Gemini API key</h3>
+    <input id="keyIn" type="password" placeholder="AIza…" autocomplete="off">
+    <div class="btns"><button class="aw-btn aw-btn-primary" id="keySave">Lưu key trên máy này</button></div>
+    <p class="hint">Key chỉ lưu trong trình duyệt của bạn (localStorage), không gửi về máy chủ ArticuWrite.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="step">1</span>Đề bài</h3>
+    <div class="row">
+      <div><label for="taskType">Loại bài</label><select id="taskType"><option value="task2">Task 2 (essay)</option><option value="task1">Task 1 (report)</option></select></div>
+      <div><label for="minWords">Số từ tối thiểu</label><input id="minWords" type="number" min="0" value="250"></div>
+      <div><label for="who">Tên sinh viên (tuỳ chọn)</label><input id="who" placeholder="Chỉ để ghi trên kết quả"></div>
+    </div>
+    <div style="margin-top:10px"><label for="prompt">Đề bài (dán vào, nên có để chấm Task Response chính xác)</label>
+      <textarea id="prompt" rows="3" placeholder="Some people think… To what extent do you agree or disagree?"></textarea></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="step">2</span>Chụp bài viết</h3>
+    <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><button class="stop" id="camStop">Đóng camera</button><button class="shoot" id="shoot" aria-label="Chụp"></button></div>
+    <div class="btns" style="margin-top:0">
+      <button class="aw-btn aw-btn-primary" id="camOpen">📷 Mở camera</button>
+      <button class="aw-btn aw-btn-ghost" id="camNative">Chụp bằng ứng dụng máy ảnh</button>
+      <button class="aw-btn aw-btn-ghost" id="pick">Chọn ảnh có sẵn</button>
+    </div>
+    <input id="fileNative" type="file" accept="image/*" capture="environment" hidden>
+    <input id="filePick" type="file" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs" style="margin-top:10px"></div>
+    <p class="hint">Bài nhiều trang: chụp lần lượt từng trang theo thứ tự. Đặt giấy phẳng, đủ sáng, chụp thẳng góc, chữ rõ thì đọc chính xác hơn.</p>
+    <div class="btns"><button class="aw-btn aw-btn-primary" id="ocr" disabled>Đọc chữ từ ảnh</button></div>
+    <div class="msg" id="ocrMsg"></div>
+  </div>
+
+  <div class="card" id="textCard" style="display:none">
+    <h3><span class="step">3</span>Kiểm tra chữ đã đọc</h3>
+    <textarea id="essay" rows="14" spellcheck="false"></textarea>
+    <p class="hint" id="wc"></p>
+    <p class="hint"><b>Nhớ đọc lại và sửa chỗ app đọc sai.</b> App được dặn chép nguyên văn, kể cả lỗi chính tả và ngữ pháp của sinh viên, nhưng chữ viết tay khó đọc có thể bị đọc sai, và chữ đọc sai sẽ bị tính là lỗi của sinh viên. Chỗ không đọc được ghi là <code>[illegible]</code>.</p>
+    <div class="btns"><button class="aw-btn aw-btn-primary" id="grade">Chấm bài</button></div>
+    <div class="msg" id="gradeMsg"></div>
+  </div>
+
+  <div class="card" id="resCard" style="display:none"></div>
+</div>
+
+<script src="aw-common.js"></script>
+<script src="aw-cefr.js"></script>
+<script src="aw-lexis.js"></script>
+<script src="aw-grader.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = [];            // [{url: dataURL jpeg}]
+  var stream = null, busy = false;
+  var LS = 'aw_scan_cfg';
+
+  /* ── settings that are worth remembering on this device ── */
+  try { var cfg = JSON.parse(localStorage.getItem(LS) || '{}'); if (cfg.taskType) $('taskType').value = cfg.taskType; if (cfg.minWords != null) $('minWords').value = cfg.minWords; if (cfg.prompt) $('prompt').value = cfg.prompt; } catch (e) {}
+  function saveCfg() { try { localStorage.setItem(LS, JSON.stringify({ taskType: $('taskType').value, minWords: $('minWords').value, prompt: $('prompt').value })); } catch (e) {} }
+  ['taskType', 'minWords', 'prompt'].forEach(function (id) { $(id).addEventListener('change', saveCfg); $(id).addEventListener('input', saveCfg); });
+  $('taskType').addEventListener('change', function () { $('minWords').value = $('taskType').value === 'task1' ? 150 : 250; saveCfg(); });
+
+  /* ── key ── */
+  function needKey() { $('keyCard').style.display = AW.geminiKey.get() ? 'none' : ''; }
+  needKey();
+  $('keySave').onclick = function () { var k = $('keyIn').value.trim(); if (!k) return; AW.geminiKey.set(k); $('keyIn').value = ''; needKey(); AW.toast('Đã lưu key.', 'ok'); };
+
+  /* ── pages: camera, native camera, gallery ── */
+  function drawThumbs() {
+    $('thumbs').innerHTML = pages.map(function (p, i) {
+      return '<div class="th"><img src="' + p.url + '" alt="Trang ' + (i + 1) + '"><b>' + (i + 1) + '</b><button data-i="' + i + '" aria-label="Xoá trang">×</button></div>';
+    }).join('');
+    [].forEach.call($('thumbs').querySelectorAll('button'), function (b) { b.onclick = function () { pages.splice(+b.dataset.i, 1); drawThumbs(); }; });
+    $('ocr').disabled = !pages.length || busy;
+  }
+  // shrink a photo: a phone picture is 4000px wide, 1800px is plenty to read handwriting and keeps the upload small
+  function shrink(src, w, h) {
+    if (!w || !h) return null;
+    var m = 1800, s = Math.min(1, m / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+  function addFile(file) {
+    return new Promise(function (res) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () { var d = shrink(img, img.naturalWidth, img.naturalHeight); if (d) pages.push({ url: d }); else AW.toast('Ảnh này không có kích thước hợp lệ.', 'err'); URL.revokeObjectURL(u); res(); };
+      img.onerror = function () { URL.revokeObjectURL(u); AW.toast('Không đọc được ảnh này.', 'err'); res(); };
+      img.src = u;
+    });
+  }
+  function takeFiles(list) {
+    var fs = [].slice.call(list || []);
+    fs.reduce(function (p, f) { return p.then(function () { return addFile(f); }); }, Promise.resolve()).then(drawThumbs);
+  }
+  $('camNative').onclick = function () { $('fileNative').click(); };
+  $('pick').onclick = function () { $('filePick').click(); };
+  $('fileNative').onchange = function () { takeFiles(this.files); this.value = ''; };
+  $('filePick').onchange = function () { takeFiles(this.files); this.value = ''; };
+
+  function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } $('cam').style.display = 'none'; $('vid').srcObject = null; }
+  $('camStop').onclick = stopCam;
+  $('camOpen').onclick = function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { AW.toast('Trình duyệt này không mở được camera trực tiếp. Dùng nút "Chụp bằng ứng dụng máy ảnh".', 'warn', 5000); return; }
+    stopCam();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .then(function (s) { stream = s; $('vid').srcObject = s; $('cam').style.display = 'block'; })
+      .catch(function (e) { AW.toast('Không mở được camera (' + ((e && e.name) || 'lỗi') + '). Hãy cho phép dùng camera, hoặc dùng nút "Chụp bằng ứng dụng máy ảnh".', 'err', 6000); });
+  };
+  $('shoot').onclick = function () {
+    var v = $('vid'); if (!v.videoWidth) return;
+    var d = shrink(v, v.videoWidth, v.videoHeight); if (!d) return; pages.push({ url: d }); drawThumbs();
+    AW.toast('Đã chụp trang ' + pages.length, 'ok', 1200);
+  };
+
+  /* ── Gemini vision: handwriting → text ── */
+  var OCR_PROMPT =
+    'You are transcribing a student\'s handwritten IELTS Writing answer from photographs. The pages are given in order.\n' +
+    'RULES:\n' +
+    '- Copy the text EXACTLY as written. Do NOT correct spelling, grammar, punctuation, capitalisation or word choice. Keep every mistake the student made.\n' +
+    '- Keep paragraph breaks (blank line between paragraphs). Join lines that only wrap at the edge of the page.\n' +
+    '- Text that is crossed out is deleted by the student: leave it out. Words written above a line or in the margin as insertions belong where the arrow or caret points.\n' +
+    '- If a word cannot be read, write [illegible]. Do not guess a word you cannot see.\n' +
+    '- Ignore page numbers, names, dates and the question text if it is printed on the page; transcribe only the student\'s own answer.\n' +
+    '- Output ONLY the transcription as plain text, no title, no comments, no markdown.';
+  function geminiVision(parts, key) {
+    var models = (AW.GEMINI_MODELS || ['gemini-3.5-flash']).slice(), i = 0, lastErr = '';
+    function next() {
+      if (i >= models.length) return Promise.reject(new Error(lastErr || 'Gemini không trả lời.'));
+      var m = models[i++], cfgm = { candidateCount: 1, maxOutputTokens: 8000 };
+      if (m.indexOf('gemini-3') === 0) cfgm.thinkingConfig = { thinkingLevel: 'minimal' }; else cfgm.temperature = 0;
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + key, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: cfgm })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.ok) {
+            var ps = (((d.candidates || [])[0] || {}).content || {}).parts || [];
+            var t = ps.map(function (p) { return p.text || ''; }).join('').trim();
+            if (t) return t;
+            lastErr = 'Gemini trả về nội dung rỗng.'; return next();
+          }
+          var msg = (d.error && d.error.message) || String(r.status);
+          if (r.status === 401 || r.status === 403 || /api[ _]key/i.test(msg)) throw new Error('API key không đúng hoặc không có quyền: ' + msg);
+          lastErr = r.status === 429 ? 'Hết quota Gemini, đợi một lúc rồi thử lại.' : msg;
+          return next();
+        });
+      }, function (e) { throw new Error('Không có mạng hoặc bị chặn: ' + ((e && e.message) || 'failed to fetch')); });
+    }
+    return next();
+  }
+  $('ocr').onclick = function () {
+    var key = AW.geminiKey.get(); if (!key) { needKey(); AW.toast('Nhập Gemini API key trước.', 'warn'); return; }
+    if (!pages.length || busy) return;
+    busy = true; $('ocr').disabled = true; stopCam();
+    $('ocrMsg').className = 'msg wait'; $('ocrMsg').innerHTML = '<span class="spin"></span>Đang đọc chữ từ ' + pages.length + ' ảnh… (khoảng nửa phút)';
+    var parts = [{ text: OCR_PROMPT }];
+    pages.forEach(function (p, i) { parts.push({ text: 'Page ' + (i + 1) + ':' }); parts.push({ inline_data: { mime_type: 'image/jpeg', data: p.url.split(',')[1] } }); });
+    geminiVision(parts, key).then(function (t) {
+      $('essay').value = t.replace(/^```[a-z]*\n?|```$/g, '').trim();
+      $('textCard').style.display = ''; countWords();
+      $('ocrMsg').className = 'msg ok'; $('ocrMsg').textContent = 'Đã đọc xong. Kiểm tra lại chữ bên dưới, rồi bấm Chấm bài.';
+      $('textCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) { $('ocrMsg').className = 'msg err'; $('ocrMsg').textContent = (e && e.message) || String(e); })
+      .then(function () { busy = false; drawThumbs(); });
+  };
+  function countWords() {
+    var n = AW.wordCount($('essay').value), min = +$('minWords').value || 0;
+    $('wc').textContent = n + ' từ' + (min ? (n >= min ? ' · đủ yêu cầu (≥' + min + ')' : ' · chưa đủ ' + min + ' từ') : '');
+  }
+  $('essay').addEventListener('input', countWords); $('minWords').addEventListener('input', countWords);
+
+  /* ── grading: the same pipeline the students use ── */
+  function vocabFor(text, prompt) {
+    var v = '';
+    try { if (AW.analyseVocabulary) v = AW.cefrSummary(AW.analyseVocabulary(text)); } catch (e) {}
+    try { if (AW.lexisReady && AW.lexisReady()) v += '\n' + AW.lexisSummary(AW.lexisAnalyse(text, { prompt: prompt })); } catch (e) {}
+    return v;
+  }
+  $('grade').onclick = function () {
+    var key = AW.geminiKey.get(); if (!key) { needKey(); AW.toast('Nhập Gemini API key trước.', 'warn'); return; }
+    var text = $('essay').value.trim(); if (!text) { AW.toast('Chưa có bài để chấm.', 'warn'); return; }
+    if (busy) return; busy = true; $('grade').disabled = true;
+    $('gradeMsg').className = 'msg wait'; $('gradeMsg').innerHTML = '<span class="spin"></span>Đang chấm… (1–3 phút, giữ trang này mở)';
+    $('resCard').style.display = 'none';
+    var prompt = $('prompt').value.trim();
+    Promise.resolve(AW.lexisLoad ? AW.lexisLoad().catch(function () {}) : null).then(function () {
+      return AW.grade({ writing: text, question: prompt, attempt: 1, aiNotes: '', vocabSummary: vocabFor(text, prompt),
+                        taskType: $('taskType').value, minWords: +$('minWords').value || 0, writingType: 'full_essay' }, key);
+    }).then(function (r) { $('gradeMsg').textContent = ''; show(r); })
+      .catch(function (e) { $('gradeMsg').className = 'msg err'; $('gradeMsg').textContent = 'Chấm không được: ' + ((e && e.message) || String(e)); })
+      .then(function () { busy = false; $('grade').disabled = false; drawThumbs(); });
+  };
+
+  var lastText = '';
+  function show(r) {
+    var s = r.scores || {}, t1 = $('taskType').value === 'task1', who = $('who').value.trim();
+    var names = { TR: t1 ? 'Task Achievement' : 'Task Response', CC: 'Coherence & Cohesion', LR: 'Lexical Resource', GRA: 'Grammatical Range & Accuracy' };
+    var notes = r.criteria_notes || {}, E = AW.esc;
+    var html = '<h3>Kết quả' + (who ? ' · ' + E(who) : '') + '</h3>' +
+      '<div class="tiles"><div class="ov"><b>' + E(String(r.overall == null ? '—' : r.overall)) + '</b><span>Overall</span></div>' +
+      ['TR', 'CC', 'LR', 'GRA'].map(function (k) { return '<div><b>' + E(String(s[k] == null ? '—' : s[k])) + '</b><span>' + (k === 'TR' ? (t1 ? 'TA' : 'TR') : k) + '</span></div>'; }).join('') + '</div>' +
+      (r.band_description ? '<div>' + AW.bandDescHtml(AW.syncOverall(r.band_description, r.overall)) + '</div>' : '');
+    ['TR', 'CC', 'LR', 'GRA'].forEach(function (k) {
+      var n = notes[k]; if (!n) return;
+      html += '<div class="crit"><h4>' + names[k] + (s[k] != null ? ' · ' + E(String(s[k])) : '') + '</h4>' +
+        (n.why_not_higher_vi ? '<div>' + E(n.why_not_higher_vi) + '</div>' : '') +
+        ((n.strengths_vi || []).length ? '<b>Điểm tốt</b><ul>' + n.strengths_vi.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' : '') +
+        ((n.improve_vi || []).length ? '<b>Cần cải thiện</b><ul>' + n.improve_vi.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    });
+    var ge = (r.gra_errors || []).filter(function (e) { return e && e.severity !== 'upgrade'; }), le = (r.lr_issues || []).filter(function (e) { return e && e.severity !== 'upgrade'; });
+    function errs(list, a, b) {
+      return list.map(function (e) { return '<div class="err-row"><s>' + E(e[a] || '') + '</s> → <u>' + E(e[b] || '') + '</u>' + (e.explanation_vi ? '<div style="color:var(--aw-ink-2)">' + E(e.explanation_vi) + '</div>' : '') + '</div>'; }).join('');
+    }
+    if (ge.length) html += '<details><summary>Lỗi ngữ pháp (' + ge.length + ')</summary>' + errs(ge, 'wrong', 'correct') + '</details>';
+    if (le.length) html += '<details><summary>Từ vựng / lỗi dùng từ (' + le.length + ')</summary>' + errs(le, 'original', 'better') + '</details>';
+    html += '<div class="btns"><button class="aw-btn aw-btn-primary" id="copyRes">Sao chép kết quả</button><button class="aw-btn aw-btn-ghost" id="again">Chấm bài khác</button></div>' +
+      '<p class="hint">Kết quả do AI chấm, bạn nên xem lại trước khi dùng. Bài và kết quả không được lưu ở đâu: đóng trang là mất, hãy sao chép nếu cần.</p>';
+    $('resCard').innerHTML = html; $('resCard').style.display = '';
+    lastText = (who ? who + '\n' : '') + 'Overall ' + r.overall + ' | ' + (t1 ? 'TA' : 'TR') + ' ' + s.TR + ' | CC ' + s.CC + ' | LR ' + s.LR + ' | GRA ' + s.GRA + '\n' +
+      (r.band_description || '') + '\n\n' + ['TR', 'CC', 'LR', 'GRA'].map(function (k) { var n = notes[k] || {}; return names[k] + ' (' + s[k] + '): ' + (n.why_not_higher_vi || '') + ((n.improve_vi || []).length ? '\n  - ' + n.improve_vi.join('\n  - ') : ''); }).join('\n');
+    $('copyRes').onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(lastText) : Promise.reject()).then(function () { AW.toast('Đã sao chép.', 'ok'); }, function () { var ta = document.createElement('textarea'); ta.value = lastText; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); AW.toast('Đã sao chép.', 'ok'); } catch (e) {} ta.remove(); });
+    };
+    $('again').onclick = function () { pages = []; drawThumbs(); $('essay').value = ''; $('textCard').style.display = 'none'; $('resCard').style.display = 'none'; $('ocrMsg').textContent = ''; $('who').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    $('resCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  window.addEventListener('pagehide', stopCam);
+  drawThumbs();
+})();
+</script>
+</body>
+</html>
