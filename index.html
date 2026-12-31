@@ -12,6 +12,8 @@
 (function(){
   var SKEY='aw_session';
   function clear(){ try{localStorage.removeItem(SKEY);}catch(e){} try{sessionStorage.removeItem(SKEY);}catch(e){} }
+  // index.html#scan (or ?scan) opens the handwriting scanner straight away, without needing a login
+  if(/(^|[?&#])scan\b/.test(location.search+location.hash)){ location.replace('scan.html'); return; }
   var raw=null;
   try{ raw=sessionStorage.getItem(SKEY)||localStorage.getItem(SKEY); }catch(e){}
   if(!raw){ location.replace('login.html'); return; }
