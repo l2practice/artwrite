@@ -31,6 +31,7 @@
   section p{margin:8px 0}
   ol.steps{list-style:none;counter-reset:s;margin:12px 0;padding:0}
   ol.steps>li{counter-increment:s;position:relative;padding:4px 0 10px 44px;min-height:32px}
+  ol.steps>li figure{margin:10px 0 4px;text-align:left}
   ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--aw-primary-lt,#DCE8F7);color:var(--aw-primary);display:grid;place-items:center;font-weight:800;font-size:.9rem}
   .hi{background:var(--aw-surface-2);border-radius:6px;padding:1px 7px;font-weight:600;white-space:nowrap}
   code{background:var(--aw-surface-2);border-radius:6px;padding:1px 6px;font-size:.88em}
@@ -42,7 +43,7 @@
   html[data-theme="dark"] .note.tip{background:#173326}html[data-theme="dark"] .note.warn{background:#3a2f12}html[data-theme="dark"] .note.bad{background:#3a1c18}
   figure{margin:14px 0;text-align:center}
   figure img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--aw-border-2);box-shadow:var(--aw-shadow-sm);cursor:zoom-in;background:var(--aw-surface-2)}
-  figure.small img{max-width:min(540px,100%)}
+  figure.small img{max-width:min(640px,100%)}
   figure.tall img{max-width:min(340px,100%)}
   figcaption{font-size:.8rem;color:var(--aw-ink-3);margin-top:6px}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 0}
@@ -127,14 +128,14 @@
       <a class="ext" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Mở Google AI Studio để lấy key →</a>
       <ol class="steps">
         <li>Mở liên kết trên (<code>aistudio.google.com/app/apikey</code>) và <b>đăng nhập bằng tài khoản Google (Gmail)</b>. Nếu được hỏi về điều khoản, đọc và đồng ý.</li>
-        <li>Bấm nút <span class="hi">Create API key</span> (Tạo khoá API).</li>
-        <li>Nếu trang hỏi chọn dự án (project), chọn dự án có sẵn hoặc chọn tạo khoá trong dự án mới. Bạn không cần nhập thông tin thanh toán.</li>
-        <li>Khi khoá hiện ra (bắt đầu bằng <code>AIza…</code> hoặc <code>AQ…</code>), bấm biểu tượng <span class="hi">Copy</span> để sao chép.</li>
+        <li>Ở trang <b>API Keys</b>, bấm nút <span class="hi">Create API key</span> ở góc trên bên phải.
+          <figure class="small"><img src="guide/gemini-1.webp" width="1000" height="104" alt="Trang API Keys của Google AI Studio, nút Create API key" loading="lazy"><figcaption>Nút Create API key (khung đỏ)</figcaption></figure></li>
+        <li>Hộp thoại <b>Create a new key</b> hiện ra: ô <b>Name your key</b> để đặt tên tuỳ ý, ô <b>Choose an imported project</b> để chọn dự án (project). Bấm <span class="hi">Create key</span>. Nếu chưa có project nào, vào mục <b>Projects</b> ở menu bên trái để tạo hoặc nhập một project, rồi quay lại tạo key. Bạn không cần nhập thông tin thanh toán.
+          <figure class="small"><img src="guide/gemini-2.webp" width="590" height="350" alt="Hộp thoại Create a new key" loading="lazy"><figcaption>Hộp thoại tạo key (tên key và project của bạn sẽ khác hình)</figcaption></figure></li>
+        <li>Key mới nằm trong danh sách. Bấm <b>biểu tượng sao chép</b> (hai tờ giấy, khung đỏ) ở cuối hàng của key để copy. Key bắt đầu bằng <code>AIza…</code> hoặc <code>AQ…</code>. Cột Billing Tier ghi <b>Free tier</b> nghĩa là bạn đang dùng gói miễn phí, <b>không cần bấm "Set up billing"</b>.
+          <figure class="small"><img src="guide/gemini-3.webp" width="470" height="90" alt="Biểu tượng sao chép key và chữ Free tier" loading="lazy"><figcaption>Biểu tượng sao chép key, và gói miễn phí (Free tier)</figcaption></figure></li>
         <li>Quay lại ArticuWrite và làm theo <a href="#nhap-key">phần 4</a> để dán key vào.</li>
       </ol>
-      <figure class="opt"><img src="guide/gemini-1.webp" alt="Trang API keys của Google AI Studio" onerror="this.closest('figure').remove()"></figure>
-      <figure class="opt"><img src="guide/gemini-2.webp" alt="Bấm Create API key" onerror="this.closest('figure').remove()"></figure>
-      <figure class="opt"><img src="guide/gemini-3.webp" alt="Sao chép key" onerror="this.closest('figure').remove()"></figure>
       <div class="note warn"><b>Lưu ý:</b>
         <ul style="margin:6px 0 0 18px;padding:0">
           <li>Dùng <b>Gmail cá nhân</b>. Một số tài khoản email của trường bị quản trị viên chặn Google AI Studio.</li>
@@ -150,14 +151,13 @@
       <a class="ext" href="https://console.groq.com/keys" target="_blank" rel="noopener">Mở Groq Console để lấy key →</a>
       <ol class="steps">
         <li>Mở liên kết trên (<code>console.groq.com/keys</code>). Lần đầu, bạn đăng ký hoặc đăng nhập bằng Google hoặc email.</li>
-        <li>Bấm <span class="hi">Create API Key</span>.</li>
-        <li>Đặt một tên dễ nhớ, ví dụ <code>articuwrite</code>, rồi bấm <span class="hi">Submit</span>.</li>
-        <li><b>Sao chép key ngay</b> (bắt đầu bằng <code>gsk_…</code>). Groq chỉ hiện đầy đủ key một lần, đóng cửa sổ là không xem lại được. Nếu lỡ mất, tạo key mới.</li>
+        <li>Ở trang <b>API Keys</b>, bấm nút <span class="hi">Create API Key</span> ở góc trên bên phải.
+          <figure class="small"><img src="guide/groq-1.webp" width="1000" height="82" alt="Trang API Keys của Groq, nút Create API Key" loading="lazy"><figcaption>Nút Create API Key (khung đỏ)</figcaption></figure></li>
+        <li>Hộp thoại <b>Create API Key</b>: gõ một tên dễ nhớ vào ô <b>Display Name</b> (ví dụ <code>articuwrite</code>), để <b>Expiration</b> là <i>No expiration</i>. Chờ ô xác minh của Cloudflare chạy xong (nếu có ô để tick thì tick), rồi bấm nút tạo key ở cuối hộp thoại.
+          <figure class="small"><img src="guide/groq-2.webp" width="790" height="485" alt="Hộp thoại Create API Key của Groq" loading="lazy"><figcaption>Hộp thoại tạo key của Groq</figcaption></figure></li>
+        <li><b>Sao chép key ngay</b> (bắt đầu bằng <code>gsk_…</code>). Groq chỉ hiện đầy đủ key một lần, đóng cửa sổ là không xem lại được. Nếu lỡ mất, xoá key đó và tạo key mới.</li>
         <li>Dán key vào ArticuWrite ở <a href="#nhap-key">phần 4</a>.</li>
       </ol>
-      <figure class="opt"><img src="guide/groq-1.webp" alt="Trang API Keys của Groq Console" onerror="this.closest('figure').remove()"></figure>
-      <figure class="opt"><img src="guide/groq-2.webp" alt="Đặt tên và tạo key Groq" onerror="this.closest('figure').remove()"></figure>
-      <figure class="opt"><img src="guide/groq-3.webp" alt="Sao chép key Groq" onerror="this.closest('figure').remove()"></figure>
       <div class="note warn">Giao diện Groq có thể thay đổi. Nếu khác mô tả, hãy tìm nút <b>Create API Key</b> trên trang <b>API Keys</b>.</div>
     </section>
 
