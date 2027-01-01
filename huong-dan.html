@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><script>/* Site moved to Vercel: send github.io visitors there (add ?noredirect to stay) */if(location.hostname==='l2practice.github.io'&&!/[?&]noredirect/.test(location.search)){location.replace('https://artwrite.vercel.app'+location.pathname.replace(/^\/artwrite/,'')+location.search+location.hash)}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#3774BD">
+<title>Hướng dẫn sử dụng · ArticuWrite</title>
+<script>try{if(localStorage.getItem('aw_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<link rel="stylesheet" href="aw-theme.css">
+<style>
+  html{scroll-behavior:smooth;scroll-padding-top:76px}
+  body{background:var(--aw-bg);margin:0;font-family:var(--aw-font-body);color:var(--aw-ink);line-height:1.65}
+  .bar{position:sticky;top:0;z-index:20;background:var(--aw-surface);box-shadow:var(--aw-shadow-sm);display:flex;align-items:center;gap:12px;padding:10px 16px}
+  .bar .t{font-family:var(--aw-font-display);font-weight:800;font-size:1.05rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .t b{color:var(--aw-primary)}
+  .bar a.back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:18px;background:var(--aw-surface-2);color:var(--aw-ink);text-decoration:none;font-weight:700;font-size:.85rem;white-space:nowrap}
+  .grid{max-width:1040px;margin:0 auto;padding:22px 16px 80px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;align-items:start}
+  nav.toc{position:sticky;top:78px;font-size:.86rem}
+  nav.toc b{display:block;margin-bottom:8px;color:var(--aw-ink-3);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+  nav.toc a{display:block;padding:6px 10px;border-radius:10px;color:var(--aw-ink-2);text-decoration:none;font-weight:600}
+  nav.toc a:hover,nav.toc a.on{background:var(--aw-surface);color:var(--aw-primary)}
+  main{min-width:0}
+  h1{font-family:var(--aw-font-display);font-size:1.9rem;line-height:1.2;margin:0 0 6px;color:var(--aw-primary)}
+  .lead{color:var(--aw-ink-2);margin:0 0 22px}
+  section{background:var(--aw-surface);border-radius:22px;padding:22px 24px;margin-bottom:18px;box-shadow:var(--aw-shadow-sm)}
+  section h2{font-family:var(--aw-font-display);font-size:1.3rem;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  section h2 .n{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--aw-primary);color:#fff;font-size:.95rem}
+  section h3{font-size:1.02rem;margin:22px 0 6px}
+  section p{margin:8px 0}
+  ol.steps{list-style:none;counter-reset:s;margin:12px 0;padding:0}
+  ol.steps>li{counter-increment:s;position:relative;padding:4px 0 10px 44px;min-height:32px}
+  ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--aw-primary-lt,#DCE8F7);color:var(--aw-primary);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+  .hi{background:var(--aw-surface-2);border-radius:6px;padding:1px 7px;font-weight:600;white-space:nowrap}
+  code{background:var(--aw-surface-2);border-radius:6px;padding:1px 6px;font-size:.88em}
+  .ext{display:inline-block;margin:4px 0;padding:9px 16px;border-radius:14px;background:var(--aw-primary);color:#fff!important;text-decoration:none;font-weight:700;font-size:.9rem}
+  .note{border-radius:14px;padding:11px 15px;margin:14px 0;font-size:.9rem}
+  .note.tip{background:#E6F4EC;border-left:4px solid #16825B}
+  .note.warn{background:#FFF3D6;border-left:4px solid #E8A317}
+  .note.bad{background:#FBE9E7;border-left:4px solid #C0392B}
+  html[data-theme="dark"] .note.tip{background:#173326}html[data-theme="dark"] .note.warn{background:#3a2f12}html[data-theme="dark"] .note.bad{background:#3a1c18}
+  figure{margin:14px 0;text-align:center}
+  figure img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--aw-border-2);box-shadow:var(--aw-shadow-sm);cursor:zoom-in;background:var(--aw-surface-2)}
+  figure.small img{max-width:min(540px,100%)}
+  figure.tall img{max-width:min(340px,100%)}
+  figcaption{font-size:.8rem;color:var(--aw-ink-3);margin-top:6px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0 0}
+  .cards a{display:block;padding:14px 16px;border-radius:16px;background:var(--aw-surface-2);text-decoration:none;color:var(--aw-ink)}
+  .cards a b{display:block;color:var(--aw-primary);margin-bottom:2px}
+  .cards a span{font-size:.86rem;color:var(--aw-ink-2)}
+  table.m{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  table.m td,table.m th{border-top:1px solid var(--aw-border-2);padding:8px 8px;text-align:left;vertical-align:top}
+  table.m th{font-size:.74rem;color:var(--aw-ink-3);text-transform:uppercase;letter-spacing:.05em;border-top:0}
+  table.m td:first-child{font-weight:700;white-space:nowrap;color:var(--aw-primary)}
+  details{border-top:1px solid var(--aw-border-2);padding:10px 0}
+  details summary{cursor:pointer;font-weight:700}
+  details p{margin:8px 0 2px;color:var(--aw-ink-2)}
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(10,18,30,.88);display:none;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+  .lb.on{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+  @media(max-width:860px){
+    .grid{grid-template-columns:1fr;gap:14px;padding-top:14px}
+    nav.toc{position:static;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    nav.toc::-webkit-scrollbar{display:none}
+    nav.toc b{display:none}
+    nav.toc a{flex:none;background:var(--aw-surface);white-space:nowrap}
+    section{padding:18px 16px}
+    h1{font-size:1.55rem}
+  }
+  @media print{.bar,nav.toc,.lb{display:none}.grid{display:block;padding:0}section{box-shadow:none;break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="bar"><a class="back" href="login.html" id="back">← Đăng nhập</a><div class="t">Articu<b>Write</b> · Hướng dẫn sử dụng</div></div>
+
+<div class="grid">
+  <nav class="toc" id="toc">
+    <b>Nội dung</b>
+    <a href="#bat-dau">Bắt đầu nhanh</a>
+    <a href="#dang-ky">1. Đăng ký, đăng nhập</a>
+    <a href="#gemini">2. Lấy Gemini key</a>
+    <a href="#groq">3. Lấy Groq key</a>
+    <a href="#nhap-key">4. Nhập key vào app</a>
+    <a href="#luyen-viet">5. Luyện viết</a>
+    <a href="#phan-hoi">6. Đọc phản hồi</a>
+    <a href="#hoi-dap">Hỏi đáp</a>
+  </nav>
+
+  <main>
+    <h1>Hướng dẫn sử dụng ArticuWrite</h1>
+    <p class="lead">Viết bài IELTS Writing, nhận điểm band và nhận xét từng câu từ AI, rồi sửa lại tối đa 3 lần. Trang này hướng dẫn từng bước, từ lúc đăng ký đến lúc đọc phản hồi. Các hình minh hoạ chụp từ chính ứng dụng, dùng dữ liệu mẫu.</p>
+
+    <section id="bat-dau">
+      <h2>Bắt đầu nhanh</h2>
+      <p>Bạn chỉ cần làm 3 việc, lần đầu mất khoảng 10 phút:</p>
+      <div class="cards">
+        <a href="#dang-ky"><b>1. Tạo tài khoản</b><span>Cần mã lớp do giảng viên cho.</span></a>
+        <a href="#gemini"><b>2. Lấy Gemini API key</b><span>Miễn phí. Bắt buộc để AI chấm bài.</span></a>
+        <a href="#luyen-viet"><b>3. Viết bài</b><span>Bấm "AI feedback" và đọc nhận xét.</span></a>
+      </div>
+      <div class="note tip"><b>API key là gì?</b> Là một chuỗi ký tự giống mật khẩu, cho phép app gọi AI của Google (Gemini) <b>bằng tài khoản miễn phí của chính bạn</b>. Key chỉ lưu trên thiết bị bạn đang dùng, app không gửi key lên máy chủ.</div>
+    </section>
+
+    <section id="dang-ky">
+      <h2><span class="n">1</span>Đăng ký và đăng nhập</h2>
+      <h3>Đăng ký (chỉ làm một lần)</h3>
+      <ol class="steps">
+        <li>Mở trang đăng nhập, bấm tab <span class="hi">Register</span>.</li>
+        <li>Điền đủ các ô có dấu <b style="color:#c0392b">*</b>: <b>Họ và tên</b>, <b>Student ID</b> (mã sinh viên), <b>Mã lớp</b> (dạng <code>AW-XXXXX</code>, giảng viên sẽ đưa cho bạn), <b>Email</b>, <b>Ngày sinh</b>, <b>Số điện thoại</b> và <b>Mật khẩu</b> (ít nhất 6 ký tự).</li>
+        <li>Bấm <span class="hi">Create account</span>.</li>
+      </ol>
+      <figure class="tall"><img src="guide/dang-ky.webp" width="537" height="1225" alt="Màn hình đăng ký tài khoản" loading="lazy"><figcaption>Màn hình đăng ký</figcaption></figure>
+      <div class="note warn">Nhập đúng <b>Mã lớp</b> và email bạn còn dùng. Email được dùng để lấy lại mật khẩu khi quên.</div>
+
+      <h3>Đăng nhập</h3>
+      <ol class="steps">
+        <li>Ở tab <span class="hi">Sign in</span>, nhập <b>mã sinh viên hoặc email</b> và mật khẩu, rồi bấm <span class="hi">Sign in</span>.</li>
+        <li>Quên mật khẩu: bấm <span class="hi">Forgot password?</span>, nhập email đã đăng ký, mật khẩu sẽ được gửi vào email đó.</li>
+        <li>Chỉ tick <span class="hi">Keep me signed in</span> trên máy cá nhân. <b>Máy phòng lab hoặc máy mượn thì đừng tick</b>, và nhớ bấm <span class="hi">Sign out</span> khi xong.</li>
+      </ol>
+      <figure><img src="guide/dang-nhap.webp" width="1100" height="760" alt="Màn hình đăng nhập, có nút dấu hỏi ở góc dưới bên phải" loading="lazy"><figcaption>Màn hình đăng nhập. Nút <b>?</b> ở góc dưới bên phải mở lại trang hướng dẫn này.</figcaption></figure>
+    </section>
+
+    <section id="gemini">
+      <h2><span class="n">2</span>Lấy Gemini API key <small style="font-size:.7em;color:#c0392b">(bắt buộc)</small></h2>
+      <p>Gemini là AI của Google, dùng để chấm điểm và nhận xét bài viết của bạn. Google cho dùng miễn phí với giới hạn số lượt mỗi phút và mỗi ngày, đủ cho việc luyện viết hằng ngày.</p>
+      <a class="ext" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Mở Google AI Studio để lấy key →</a>
+      <ol class="steps">
+        <li>Mở liên kết trên (<code>aistudio.google.com/app/apikey</code>) và <b>đăng nhập bằng tài khoản Google (Gmail)</b>. Nếu được hỏi về điều khoản, đọc và đồng ý.</li>
+        <li>Bấm nút <span class="hi">Create API key</span> (Tạo khoá API).</li>
+        <li>Nếu trang hỏi chọn dự án (project), chọn dự án có sẵn hoặc chọn tạo khoá trong dự án mới. Bạn không cần nhập thông tin thanh toán.</li>
+        <li>Khi khoá hiện ra (bắt đầu bằng <code>AIza…</code> hoặc <code>AQ…</code>), bấm biểu tượng <span class="hi">Copy</span> để sao chép.</li>
+        <li>Quay lại ArticuWrite và làm theo <a href="#nhap-key">phần 4</a> để dán key vào.</li>
+      </ol>
+      <figure class="opt"><img src="guide/gemini-1.webp" alt="Trang API keys của Google AI Studio" onerror="this.closest('figure').remove()"></figure>
+      <figure class="opt"><img src="guide/gemini-2.webp" alt="Bấm Create API key" onerror="this.closest('figure').remove()"></figure>
+      <figure class="opt"><img src="guide/gemini-3.webp" alt="Sao chép key" onerror="this.closest('figure').remove()"></figure>
+      <div class="note warn"><b>Lưu ý:</b>
+        <ul style="margin:6px 0 0 18px;padding:0">
+          <li>Dùng <b>Gmail cá nhân</b>. Một số tài khoản email của trường bị quản trị viên chặn Google AI Studio.</li>
+          <li>Giao diện Google có thể thay đổi đôi chút so với mô tả. Nếu khác, hãy tìm nút <b>Create API key</b> trên trang <b>API keys</b>.</li>
+          <li>Gói miễn phí có giới hạn. Nếu bấm chấm quá nhiều lần liên tiếp sẽ báo hết lượt, đợi vài phút rồi thử lại.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="groq">
+      <h2><span class="n">3</span>Lấy Groq API key <small style="font-size:.7em;color:var(--aw-ink-3)">(nên có)</small></h2>
+      <p>Groq là một dịch vụ AI miễn phí khác. Trong ArticuWrite, key Groq dùng cho <b>AI Tutor</b> (trợ lý hỏi đáp khi viết Free Writing) và làm <b>phương án dự phòng</b> khi Gemini quá tải hoặc hết lượt. Không có Groq key bạn vẫn dùng được app, nhưng có thì ít bị gián đoạn hơn.</p>
+      <a class="ext" href="https://console.groq.com/keys" target="_blank" rel="noopener">Mở Groq Console để lấy key →</a>
+      <ol class="steps">
+        <li>Mở liên kết trên (<code>console.groq.com/keys</code>). Lần đầu, bạn đăng ký hoặc đăng nhập bằng Google hoặc email.</li>
+        <li>Bấm <span class="hi">Create API Key</span>.</li>
+        <li>Đặt một tên dễ nhớ, ví dụ <code>articuwrite</code>, rồi bấm <span class="hi">Submit</span>.</li>
+        <li><b>Sao chép key ngay</b> (bắt đầu bằng <code>gsk_…</code>). Groq chỉ hiện đầy đủ key một lần, đóng cửa sổ là không xem lại được. Nếu lỡ mất, tạo key mới.</li>
+        <li>Dán key vào ArticuWrite ở <a href="#nhap-key">phần 4</a>.</li>
+      </ol>
+      <figure class="opt"><img src="guide/groq-1.webp" alt="Trang API Keys của Groq Console" onerror="this.closest('figure').remove()"></figure>
+      <figure class="opt"><img src="guide/groq-2.webp" alt="Đặt tên và tạo key Groq" onerror="this.closest('figure').remove()"></figure>
+      <figure class="opt"><img src="guide/groq-3.webp" alt="Sao chép key Groq" onerror="this.closest('figure').remove()"></figure>
+      <div class="note warn">Giao diện Groq có thể thay đổi. Nếu khác mô tả, hãy tìm nút <b>Create API Key</b> trên trang <b>API Keys</b>.</div>
+    </section>
+
+    <section id="nhap-key">
+      <h2><span class="n">4</span>Nhập key vào ArticuWrite</h2>
+      <ol class="steps">
+        <li>Đăng nhập, bấm <span class="hi">Settings</span> ở thanh bên trái (hình bánh răng).</li>
+        <li>Ở thẻ <b>Gemini API Key</b>, dán key vừa sao chép vào ô nhập (ô có chữ <code>AIza… hoặc AQ…</code>), rồi bấm <span class="hi">Save</span>. Có thể bấm biểu tượng con mắt để xem key bạn đã dán đúng chưa.</li>
+        <li>Bấm <span class="hi">🔍 Test key</span>. Nếu thấy <b style="color:#16825B">✓ Key hợp lệ</b> là xong.</li>
+        <li>Thẻ <b>Groq API Key</b> ở ngay dưới: dán key <code>gsk_…</code> và bấm <span class="hi">Save</span>.</li>
+      </ol>
+      <figure class="small"><img src="guide/cai-dat-key.webp" width="700" height="480" alt="Trang Settings có hai thẻ nhập Gemini key và Groq key" loading="lazy"><figcaption>Trang Settings trước khi nhập key (báo "Chưa có key")</figcaption></figure>
+      <figure class="small"><img src="guide/cai-dat-key-da-luu.webp" width="700" height="480" alt="Gemini key đã lưu và kiểm tra hợp lệ" loading="lazy"><figcaption>Sau khi lưu và bấm Test key: "✓ Đã lưu" và "✓ Key hợp lệ"</figcaption></figure>
+      <div class="note bad"><b>Giữ bí mật key của bạn.</b> Đừng gửi key qua nhóm chat, đừng chụp màn hình để lộ key. Nếu lỡ lộ, vào trang lấy key ở trên, xoá key cũ và tạo key mới.</div>
+      <div class="note tip"><b>Key chỉ lưu trên thiết bị này.</b> Nếu bạn đổi điện thoại hoặc máy tính, hoặc xoá dữ liệu trình duyệt, bạn cần nhập lại key (lấy lại từ trang key, hoặc tạo key mới). Trên máy dùng chung, bấm <span class="hi">Remove</span> để xoá key trước khi rời đi.</div>
+    </section>
+
+    <section id="luyen-viet">
+      <h2><span class="n">5</span>Luyện viết</h2>
+      <p>Sau khi đăng nhập, màn hình <b>Practice</b> có các chế độ:</p>
+      <figure><img src="guide/che-do-luyen.webp" width="1280" height="800" alt="Màn hình Practice Modes" loading="lazy"><figcaption>Màn hình Practice. Thanh bên trái có Test, Board, Library, Progress, Notes, Translate, Q&amp;A và Settings.</figcaption></figure>
+      <table class="m">
+        <tr><th>Chế độ</th><th>Dùng để làm gì</th></tr>
+        <tr><td>Free Writing</td><td>Tự chọn đề, viết và nhận phản hồi AI bất cứ lúc nào.</td></tr>
+        <tr><td>In-class Practice</td><td>Bài viết có giới hạn thời gian do giảng viên giao trên lớp.</td></tr>
+        <tr><td>Homework</td><td>Bài về nhà do giảng viên giao, có hạn nộp và số lần sửa bài.</td></tr>
+        <tr><td>Test Simulation</td><td>Đề IELTS Writing đầy đủ (Part 1 và Part 2) trong 60 phút, toàn màn hình.</td></tr>
+        <tr><td>Translation Practice</td><td>Dịch câu Anh ↔ Việt, AI chấm theo nghĩa.</td></tr>
+      </table>
+      <p>Các mục khác ở thanh bên trái: <b>Progress</b> để xem lại các bài đã làm và điểm band; <b>Library</b> là thư viện đề bài để chọn luyện; <b>Board</b> là bảng tương tác giảng viên chia sẻ trên lớp; <b>Q&amp;A</b> để hỏi giảng viên (khi xem phản hồi, bấm <b>💬 Ask teacher</b> nếu bạn thắc mắc về một chỗ AI sửa).</p>
+
+      <h3>Làm bài tập về nhà</h3>
+      <ol class="steps">
+        <li>Ở màn hình Practice, bấm thẻ <span class="hi">Homework</span>. Danh sách bài tập hiện ra, mỗi bài ghi Task 1 hay Task 2, số lần sửa và <b>hạn nộp</b>.</li>
+        <li>Bấm vào bài bạn muốn làm để mở màn hình viết.</li>
+      </ol>
+      <figure><img src="guide/bai-ve-nha.webp" width="1280" height="800" alt="Danh sách bài tập về nhà" loading="lazy"><figcaption>Danh sách Homework</figcaption></figure>
+
+      <h3>Viết bài và nhận phản hồi</h3>
+      <ol class="steps">
+        <li>Đề bài nằm ở khung xanh phía trên. Viết bài trong khung kẻ dòng bên dưới. <b>Số từ tối thiểu</b> hiện ở góc dưới khung viết (Task 2 thường là 250 từ, Task 1 là 150 từ, giảng viên có thể đổi).</li>
+        <li>Khung <b>Draft Notepad</b> bên phải dùng để ghi dàn ý, từ vựng. Phần này <b>không được nộp, không được chấm</b>.</li>
+        <li>Bấm <span class="hi">Save</span> để lưu nháp. Khi viết xong, bấm <span class="hi">AI feedback</span> để AI chấm.</li>
+        <li>Chờ khoảng 1–3 phút, <b>đừng đóng tab</b>. Kết quả hiện ở cột bên phải.</li>
+      </ol>
+      <figure><img src="guide/viet-bai.webp" width="1280" height="900" alt="Màn hình viết bài" loading="lazy"><figcaption>Màn hình viết bài: đề bài, khung viết, số từ và nút AI feedback</figcaption></figure>
+      <div class="note warn">
+        <b>Trong bài Homework và In-class, bạn không dán (paste) được văn bản từ nơi khác vào.</b> Hãy tự viết để nhớ cấu trúc câu và tiến bộ thật sự. Thầy cô cũng xem được quá trình viết của bạn (thời gian gõ, số lần xoá sửa). Mỗi bài chỉ nên mở ở <b>một tab</b>.
+      </div>
+    </section>
+
+    <section id="phan-hoi">
+      <h2><span class="n">6</span>Đọc phản hồi và sửa bài</h2>
+      <figure><img src="guide/phan-hoi.webp" width="1280" height="900" alt="Kết quả chấm: điểm band và nhận xét" loading="lazy"><figcaption>Kết quả sau khi bấm AI feedback (bài mẫu)</figcaption></figure>
+      <ul>
+        <li><b>Vòng tròn band</b> là điểm tổng. Bên cạnh là 4 tiêu chí: <b>TR</b> (Task Response, hoặc TA với Task 1), <b>CC</b> (Coherence &amp; Cohesion), <b>LR</b> (Lexical Resource), <b>GRA</b> (Grammar).</li>
+        <li>Trong bài viết, <span style="color:#C0392B;text-decoration:line-through">chữ đỏ gạch ngang</span> là lỗi và chữ cam phía sau là cách sửa. Gạch chân lượn sóng cam gợi ý nâng cấp từ vựng.</li>
+        <li>Đọc các khối nhận xét bên dưới điểm: từng đoạn, liên kết ý, từ vựng, ngữ pháp. Mỗi nhận xét dẫn lại câu trong bài của bạn.</li>
+        <li>Nút <span class="hi">Open feedback Google Doc</span> mở tệp Google Doc chứa toàn bộ nhận xét để bạn xem lại sau.</li>
+        <li>Phần <b>Phân bố từ vựng</b> cho biết bạn dùng từ ở mức nào (A1–C2) và gợi ý collocation.</li>
+      </ul>
+      <div class="note tip"><b>Cách tiến bộ nhanh:</b> đọc kỹ lỗi, tự sửa, rồi nộp <b>bản sửa</b> (tối đa 3 lần cho mỗi bài). Lần sau AI sẽ nhắc nếu bạn lặp lại lỗi cũ. Điểm AI chỉ để tham khảo, hãy hỏi giảng viên nếu bạn không đồng ý với một nhận xét.</div>
+    </section>
+
+    <section id="hoi-dap">
+      <h2>Hỏi đáp thường gặp</h2>
+      <details><summary>Bấm "AI feedback" mà báo "API key không hợp lệ".</summary><p>Vào Settings, bấm Test key. Nếu báo sai, copy lại key từ trang Google AI Studio (copy đủ, không thừa khoảng trắng) và dán lại. Nếu key bị xoá ở phía Google, hãy tạo key mới.</p></details>
+      <details><summary>Báo "AI hết lượt miễn phí" hoặc "quá tải".</summary><p>Gói miễn phí có giới hạn lượt mỗi phút và mỗi ngày. Đợi 1–2 phút rồi bấm lại, bài viết của bạn không bị mất. Nên có thêm Groq key để app tự chuyển sang AI dự phòng.</p></details>
+      <details><summary>Bấm "AI feedback" rồi chờ rất lâu.</summary><p>Chấm bài mất khoảng 1–3 phút. Giữ tab mở và màn hình điện thoại sáng. Nếu quá 5 phút, kiểm tra mạng rồi bấm lại.</p></details>
+      <details><summary>Tôi đổi điện thoại/máy tính, app lại đòi nhập key.</summary><p>Đúng vậy, key lưu trên từng thiết bị. Lấy lại key từ Google AI Studio (mục API keys) và nhập lại ở Settings.</p></details>
+      <details><summary>Tôi không dán được bài viết của mình.</summary><p>Với Homework và In-class, app chặn dán văn bản từ bên ngoài để bạn tự viết. Hãy gõ trực tiếp trong khung viết. Bạn vẫn sao chép và dán được trong cùng khung viết.</p></details>
+      <details><summary>Tôi quên mật khẩu.</summary><p>Ở trang đăng nhập bấm "Forgot password?", nhập email đã đăng ký. Nếu không nhận được email (nhớ xem thư rác), báo giảng viên.</p></details>
+      <details><summary>Google Doc không mở được hoặc nút báo lỗi.</summary><p>Thử bấm lại nút tạo Doc sau ít phút. Bài chấm và điểm của bạn vẫn lưu trong mục Progress.</p></details>
+      <details><summary>Key có bị người khác dùng không?</summary><p>Key lưu trên trình duyệt của bạn và chỉ gửi trực tiếp tới Google hoặc Groq khi chấm bài. Đừng tick "Keep me signed in" và đừng để key lại trên máy dùng chung.</p></details>
+      <p style="margin-top:14px">Vẫn gặp khó khăn? Hỏi giảng viên trên lớp hoặc dùng mục <b>Q&amp;A</b> trong app sau khi đăng nhập.</p>
+    </section>
+  </main>
+</div>
+<div class="lb" id="lb"><img alt=""></div>
+<script>
+(function(){
+  // back: to where the reader came from inside the site, otherwise to the login page
+  var back=document.getElementById('back');
+  try{
+    var r=document.referrer&&new URL(document.referrer);
+    if(r&&r.origin===location.origin&&!/huong-dan/.test(r.pathname)){
+      back.textContent='← Quay lại';
+      back.onclick=function(e){ e.preventDefault(); history.length>1 ? history.back() : (location.href=r.href); };
+    }
+  }catch(e){}
+  // tap a picture to see it full size
+  var lb=document.getElementById('lb'), lbi=lb.querySelector('img');
+  document.addEventListener('click',function(e){
+    var im=e.target.closest&&e.target.closest('figure img');
+    if(im){ lbi.src=im.src; lb.classList.add('on'); }
+    else if(lb.classList.contains('on')) lb.classList.remove('on');
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') lb.classList.remove('on'); });
+  // highlight the section being read
+  var links=[].slice.call(document.querySelectorAll('#toc a')), secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(en){
+      en.forEach(function(x){ if(x.isIntersecting){ links.forEach(function(a){ a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id); }); } });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){ if(s) io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

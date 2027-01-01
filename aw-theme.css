@@ -666,3 +666,11 @@ mark.tl-i{background:rgba(128,128,128,.22);color:inherit;border-radius:3px;paddi
 
 @keyframes awrot{to{transform:rotate(360deg)}}
 .aw-rot{animation:awrot .8s linear infinite}
+
+/* ── "?" button on the login / register pages: opens the student guide ── */
+.aw-help-fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--aw-primary);color:#fff;font:800 1.4rem/1 var(--aw-font-display,inherit);text-decoration:none;box-shadow:0 6px 20px rgba(20,38,63,.3);transition:transform .15s,box-shadow .15s}
+.aw-help-fab:hover{transform:scale(1.08);box-shadow:0 8px 26px rgba(20,38,63,.4)}
+.aw-help-fab:focus-visible{outline:3px solid var(--aw-primary-lt,#BFD3EA);outline-offset:3px}
+.aw-help-fab span{position:absolute;right:56px;white-space:nowrap;background:var(--aw-ink,#14263F);color:#fff;font:600 .8rem/1 var(--aw-font-body,inherit);padding:8px 12px;border-radius:10px;opacity:0;pointer-events:none;transform:translateX(6px);transition:.15s}
+.aw-help-fab:hover span,.aw-help-fab:focus-visible span{opacity:1;transform:none}
+@media(hover:none){.aw-help-fab span{display:none}}
