@@ -160,7 +160,8 @@ html:not([data-role]) .card .info,html[data-role] .login{display:none!important}
 .sm.go{background:var(--orange);border-color:var(--orange);color:#fff}.sm.go:hover{background:#a5330a}.sm:disabled{opacity:.5;cursor:not-allowed}
 #ask,#done{width:min(520px,92vw);border-radius:24px;background:var(--paper);padding:30px 32px;margin:auto}#ask h2,#done h2{font-size:32px;margin-bottom:12px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 #toast{position:fixed;z-index:60;left:50%;bottom:28px;translate:-50% 24px;opacity:0;pointer-events:none;width:max-content;max-width:min(520px,92vw);padding:13px 22px;border-radius:16px;background:#14292a;color:#fdf1da;font-weight:600;transition:opacity .25s,translate .25s}#toast.on{opacity:1;translate:-50% 0}#toast.bad{background:#7a1d05}
-#wm{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.085}
+#wm{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0}
+#wm.on{opacity:.22}
 
 /* ---------- Lesson content ---------- */
 .les{margin:0;color:var(--soft);font-weight:600}

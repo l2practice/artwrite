@@ -249,6 +249,11 @@ async function savePdf() {
 /* ---------- Students: no copying, saving or printing, and their name across the page ---------- */
 const isStu = () => U.role === 'student', field = e => e.target.closest && e.target.closest('input,textarea');
 for (const ev of ['copy', 'cut', 'contextmenu', 'dragstart', 'selectstart']) document.addEventListener(ev, e => { if (isStu() && !field(e)) e.preventDefault(); });
+// The student's name appears only while a screenshot is being taken. A page is never told about a screenshot, so this watches
+// for the keys held just before one: Cmd+Shift (Mac), Win+Shift (Windows), Ctrl+Alt (Zalo and others). Phones cannot be detected.
+let wmT = 0;
+const shotKeys = e => { const o = $('#wm'); if (!o || !((e.metaKey && e.shiftKey) || (e.ctrlKey && e.altKey) || e.key === 'PrintScreen')) return; o.classList.add('on'); clearTimeout(wmT); wmT = setTimeout(() => o.classList.remove('on'), 8000); };
+for (const t of ['keydown', 'keyup']) addEventListener(t, shotKeys, true);
 document.addEventListener('keydown', e => { if (isStu() && (e.ctrlKey || e.metaKey) && /^[spu]$/i.test(e.key)) e.preventDefault(); }, true);
 function mark() {
   const o = $('#wm'); if (o) o.remove(); if (!isStu()) return; const t = esc(`${U.name} · ${U.sid}`), w = Math.max(300, t.length * 11 + 60), d = document.createElement('div'); d.id = 'wm'; d.setAttribute('aria-hidden', 'true');
