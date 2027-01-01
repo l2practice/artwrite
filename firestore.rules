@@ -93,5 +93,41 @@ service cloud.firestore {
       // a teacher may file AI feedback on a student's essay (graded with the teacher's own key); nothing else changes
       allow update: if owns(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback']);
     }
+
+    // ── IELTS Writing book (book.html) ──
+    // A teacher's own copy of the book. Their students may open a lesson (one
+    // part at a time, never listed) until the class is finished or archived.
+    // Model answers (keys) are for the teacher only: activating one copies it
+    // to wbookClasses/{classId}/lessons, where just that class can read it.
+    function classDoc(c)   { return get(/databases/$(db)/documents/classes/$(c)).data; }
+    function finished(c)   {
+      return exists(/databases/$(db)/documents/wbookClasses/$(c))
+             && get(/databases/$(db)/documents/wbookClasses/$(c)).data.get('finished', false) == true;
+    }
+    function bookReader()  {
+      return signedIn() && profile().role == 'student' && profile().get('archived', false) != true
+             && classDoc(profile().classId).get('archived', false) != true && !finished(profile().classId);
+    }
+    match /wbooks/{t} {
+      allow read, write: if isMe(t) && isTeacher();
+      match /parts/{id} {
+        allow get: if (isMe(t) && isTeacher()) || (bookReader() && profile().teacherUid == t);
+        allow list, write: if isMe(t) && isTeacher();
+      }
+      match /keys/{id} {
+        allow read, write: if isMe(t) && isTeacher();
+      }
+    }
+    match /wbookClasses/{c} {
+      allow get: if signedIn() && ((isTeacher() && classDoc(c).teacherUid == request.auth.uid) || profile().classId == c);
+      allow create, update: if isTeacher() && classDoc(c).teacherUid == request.auth.uid
+                            && request.resource.data.teacherUid == request.auth.uid;
+      match /lessons/{id} {
+        allow get: if (isTeacher() && classDoc(c).teacherUid == request.auth.uid) || (bookReader() && profile().classId == c);
+        allow list: if isTeacher() && classDoc(c).teacherUid == request.auth.uid;
+        allow create, update: if isTeacher() && classDoc(c).teacherUid == request.auth.uid
+                              && request.resource.data.teacherUid == request.auth.uid;
+      }
+    }
   }
 }
