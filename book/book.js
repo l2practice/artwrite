@@ -31,6 +31,20 @@ const GUIDE = 'artwrite', N = BOOKS.length, lid = i => 'L' + String(i + 1).padSt
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const AR = '<svg class="ar" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = { unlock: ic('<rect x="3" y="11" width="13" height="9" rx="2"/><path d="M13 11V7.5a4 4 0 0 1 8 0V10"/>'), lock: LOCK.replace('<svg', '<svg class="ic"'), eye: ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'), eyeoff: ic('<path d="M4 4l16 16M9.5 5.9A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.7M6.2 7.6A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.500a9.5 9.5 0 0 0 4-.9"/>'), pen: ic('<path d="M4 20l1-4.500L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19z"/><path d="M14.5 6l3 3"/>'), ai: ic('<path d="M11 4l1.8 5.200L18 11l-5.2 1.800L11 18l-1.8-5.200L4 11l5.2-1.800zM18.5 15.500v5M16 18h5"/>'), ok: OPEN.replace('<svg', '<svg class="ic"'), bold: ic('<path d="M8 5h5a3.5 3.5 0 0 1 0 7H8zM8 12h6a3.5 3.5 0 0 1 0 7H8z"/>'), mark: ic('<path d="M9 14l-3 3 1.5 1.500H11l1-1M9 14l8-9 3.5 3.500L12 17.500zM4 21.500h16"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>') };
+// An icon button: its name is read aloud and shown on hover.
+const iconBtn = (bar, icon, name, fn, cls) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ib ' + (cls || ''); x.onclick = fn; x.face = (i, n) => { x.innerHTML = I[i]; x.title = n; x.setAttribute('aria-label', n); }; x.face(icon, name); bar.append(x); return x; };
+// "a · b · c" in a cell or a paragraph becomes one line each. Vietnamese text is marked so that it is never hyphenated.
+function lines(r) {
+  $$('td,th,p,li', r).forEach(e => {
+    if (/[ăđơưạ-ỹ]/i.test(e.textContent)) e.lang = 'vi';
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.includes(' · '))) return;
+    const rows = [[]]; for (const n of [...e.childNodes]) (n.nodeType === 3 ? n.data.split(' · ') : [n]).forEach((x, i) => { if (i) rows.push([]); if (x) rows[rows.length - 1].push(x); });
+    const a = rows[0], lead = []; if (a[0].nodeName === 'B' && typeof a[1] === 'string' && $$(':scope>b', e).length === 1) { const k = a[1].lastIndexOf('… ') + 1; lead.push(a[0], a[1].slice(0, k)); a.splice(0, 2, a[1].slice(k).trim()); }
+    e.replaceChildren(...lead, ...rows.map(x => { const s = document.createElement('span'); s.className = 'ln'; s.append(...x); return s; }));
+  });
+}
 root.classList.add('on');
 
 /* ---------- The shelf, the cards and one empty section per lesson ---------- */
@@ -122,14 +136,19 @@ async function lesson(box, i) {
   if (!p) { box.innerHTML = `<p class="state">${U.role === 'teacher' ? 'The book has no content yet.' : 'Your teacher has not added this lesson yet.'}</p>${U.role === 'teacher' ? '<button class="sm go">Load book content</button>' : ''}`; const b = $('button', box); if (b) b.onclick = pickFile; return; }
   box.dataset.ok = L; box.innerHTML = `<ul class="toc"></ul><p class="saved">What you write here is saved on this device only.</p><div class="body">${p.html}</div>`;
   const body = $('.body', box), hs = $$('h3', body); $('.toc', box).innerHTML = hs.length > 1 ? hs.map(h => `<li><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join('') : '';
-  $$('.ky', body).forEach(k => paint(k)); BookCharts.mount(body); writing(body, L); if (i === N - 2) lastPage(box);
+  lines(body); $$('.ky', body).forEach(k => paint(k)); BookCharts.mount(body); writing(body, L); if (i === N - 2) lastPage(box);
   (p.media || []).forEach(m => getPart(m).then(d => d && $$('img[data-m]', body).forEach(im => { const s = d.m[im.dataset.m]; if (s) { im.src = s; im.draggable = false; } })).catch(() => {}));
   if (U.role === 'student') lessonOffs.push(db.doc(`wbookClasses/${U.classId}/lessons/${L}`).onSnapshot(s => gotOpen(L, (s.exists && s.data().keys) || {}), () => {}));
   else { status(); getKeys(L).then(() => $$('.ky', body).forEach(k => paint(k))).catch(rulesHint); }
 }
 function writing(body, L) {
+  $$('.wr', body).forEach(w => {   // a writing space stays folded behind its button until someone wants to write
+    const a = $('textarea', w), n = $('span', w).textContent, b = document.createElement('button'); b.type = 'button'; b.className = 'wb'; b.setAttribute('aria-expanded', 'false'); a.setAttribute('aria-label', n); w.hidden = true; w.before(b);
+    w.face = () => { const has = !!a.value.trim(); b.classList.toggle('has', has); b.innerHTML = `${has ? I.ok : I.pen}<span>${esc(n)}</span>${has ? '<span class="sr"> (written)</span>' : ''}`; }; w.face(); a.addEventListener('input', w.face);
+    b.onclick = () => { w.hidden = !w.hidden; b.setAttribute('aria-expanded', String(!w.hidden)); if (!w.hidden) a.focus(); };
+  });
   const k = e => `wb:${U.uid}:${L}:${e.dataset.w}`;
-  $$('[data-w]', body).forEach(e => { try { e.value = localStorage.getItem(k(e)) || ''; } catch (x) {} let t = 0; e.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { try { e.value ? localStorage.setItem(k(e), e.value) : localStorage.removeItem(k(e)); } catch (x) {} }, 300); }); });
+  $$('[data-w]', body).forEach(e => { try { e.value = localStorage.getItem(k(e)) || ''; } catch (x) {} const w = e.closest('.wr'); if (w) w.face(); let t = 0; e.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { try { e.value ? localStorage.setItem(k(e), e.value) : localStorage.removeItem(k(e)); } catch (x) {} }, 300); }); });
 }
 async function guide(box) {   // book 14 is huong-dan.html, so editing that page updates the book
   const r = await fetch('huong-dan.html'); if (!r.ok) throw 0; const doc = new DOMParser().parseFromString(await r.text(), 'text/html'), g = document.createElement('div'); g.className = 'gd';
@@ -142,33 +161,34 @@ async function guide(box) {   // book 14 is huong-dan.html, so editing that page
 const keyOf = k => { const L = k.dataset.k.slice(0, 3), t = U.role === 'teacher'; return { id: k.dataset.k, L, html: (opens[L] || {})[k.dataset.k], t, doc: null }; };
 const className = () => (U.classes.find(c => c.id === U.cls) || {}).name || '';
 function paint(k, fresh) {
-  const { id, L, html, t } = keyOf(k), on = html != null, was = k.classList.contains('pvon');
-  k.className = 'ky' + (on ? ' open' : '') + (fresh ? ' fresh' : '');
-  k.innerHTML = `<p class="hdk">${on ? OPEN : LOCK}<span><b>${esc(k.dataset.t)}</b>${on ? 'Model answer' : 'Model answer. Your teacher will open it in class.'}</span></p>` + (on ? `<div class="ans">${clean(html)}</div>` : '');
+  const { id, L, html, t } = keyOf(k), on = html != null, name = esc(k.dataset.t);
+  k.className = 'ky ' + (on ? 'open' : 'lk') + (fresh ? ' fresh' : '');
+  k.innerHTML = on ? `<p class="hdk">${OPEN}<b>Sample</b><span>${name}</span></p><div class="ans">${clean(html)}</div>` : t ? `<p class="hdk" title="${name}">${LOCK}<b>Sample</b><span class="sr">: ${name}</span></p>` : `<button type="button" class="hdk">${LOCK}<b>Sample</b><span class="sr">: ${name}, locked</span></button>`;
+  if (on) lines($('.ans', k)); else if (!t) $('.hdk', k).onclick = () => toast('Your teacher will open this sample in class');
   if (!t || !keyDocs[L]) return;
   keyDocs[L].then(ds => {
     const d = ds[id]; if (!d || $('.tl', k)) return; const bar = document.createElement('div'); bar.className = 'tl';
-    const b = (txt, fn, go) => { const x = document.createElement('button'); x.className = 'sm' + (go ? ' go' : ''); x.textContent = txt; x.onclick = fn; bar.append(x); return x; };
-    const a = b(on ? `Hide from ${className()}` : U.cls ? `Activate for ${className()}` : 'Activate', () => setOpen(L, [id], !on), !on); a.disabled = !U.cls || U.finished;
-    if (!on) b('Preview', e => { const pv = $('.pv', k); if (pv) { pv.remove(); e.target.textContent = 'Preview'; } else { preview(k, d); e.target.textContent = 'Close preview'; } });
-    b('Edit', () => edit(k, L, id, d)); if (d.by === 'ai' && !d.edited) bar.insertAdjacentHTML('beforeend', '<em>AI draft: please check before class</em>'); k.append(bar);
+    iconBtn(bar, on ? 'lock' : 'unlock', on ? `Hide from ${className()}` : U.cls ? `Activate for ${className()}` : 'Activate', () => setOpen(L, [id], !on), on ? '' : 'go').disabled = !U.cls || U.finished;
+    if (!on) { const e = iconBtn(bar, 'eye', 'Preview', () => { const pv = $('.pv', k); if (pv) { pv.remove(); e.face('eye', 'Preview'); } else { lines(preview(k, d, true)); e.face('eyeoff', 'Close preview'); } }); }
+    iconBtn(bar, 'pen', 'Edit', () => edit(k, L, id, d)); if (d.by === 'ai' && !d.edited) iconBtn(bar, 'ai', 'AI draft: please check before class', () => toast('AI draft: please check before class'), 'ai');
+    $('.hdk', k).after(bar);
   }).catch(() => {});
 }
-function preview(k, d) { let pv = $('.pv', k); if (!pv) { pv = document.createElement('div'); pv.className = 'pv'; $('.hdk', k).after(pv); } pv.innerHTML = clean(d.html); return pv; }
+function preview(k, d, title) { let pv = $('.pv', k); if (!pv) { pv = document.createElement('div'); pv.className = 'pv'; k.append(pv); } pv.innerHTML = (title ? `<p><b>${esc(k.dataset.t)}</b></p>` : '') + clean(d.html); return pv; }
 function edit(k, L, id, d) {
   const a = $('.ans', k); if (a) a.hidden = true; const pv = preview(k, d), bar = $('.tl', k); pv.contentEditable = 'true'; pv.focus(); bar.innerHTML = '';
   pv.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); };
-  const b = (txt, fn, go) => { const x = document.createElement('button'); x.className = 'sm' + (go ? ' go' : ''); x.textContent = txt; x.onmousedown = e => e.preventDefault(); x.onclick = fn; bar.append(x); return x; };
-  const s = b('Save', async () => {
+  const b = (icon, name, fn, cls) => { const x = iconBtn(bar, icon, name, fn, cls); x.onmousedown = e => e.preventDefault(); return x; };
+  const s = b('ok', 'Save', async () => {
     s.disabled = true; const html = clean(pv.innerHTML);
     try {
       const w = db.batch(); w.update(db.doc(`wbooks/${U.T}/keys/${id}`), { html, edited: true });
       for (const c of U.classes) { const r = db.doc(`wbookClasses/${c.id}/lessons/${L}`), x = await r.get(); if (x.exists && (x.data().keys || {})[id] != null) w.set(r, { teacherUid: U.uid, keys: { [id]: html } }, { merge: true }); }
       await w.commit(); d.html = html; d.edited = true; toast('Saved'); paint(k);
     } catch (e) { s.disabled = false; rulesHint(e); }
-  }, true);
-  b('Bold', () => document.execCommand('bold')); b('Highlight', () => { const g = getSelection(); if (!g.rangeCount || g.isCollapsed || !pv.contains(g.anchorNode)) return; const r = g.getRangeAt(0), m = document.createElement('mark'); m.append(r.extractContents()); r.insertNode(m); });
-  b('Cancel', () => paint(k));
+  }, 'go');
+  b('bold', 'Bold', () => document.execCommand('bold')); b('mark', 'Highlight', () => { const g = getSelection(); if (!g.rangeCount || g.isCollapsed || !pv.contains(g.anchorNode)) return; const r = g.getRangeAt(0), m = document.createElement('mark'); m.append(r.extractContents()); r.insertNode(m); });
+  b('x', 'Cancel', () => paint(k));
 }
 async function setOpen(L, ids, on) {
   try {
@@ -191,9 +211,10 @@ $('#cls').onchange = e => { U.cls = e.target.value; store.set('class-' + U.uid, 
 const here = () => { const i = BOOKS.findIndex(b => b[0] === current), L = lid(i); return { L, ids: $$(`#${current} .ky`).map(k => k.dataset.k) }; };
 function status() {
   if (U.role !== 'teacher' || !current || current === 'home') return; const { L, ids } = here(), n = ids.filter(i => (opens[L] || {})[i] != null).length, off = !U.cls || U.finished;
-  $('#st').innerHTML = U.finished ? '<span class="fin">Finished: this class is locked out</span>' : U.cls ? `${n} of ${ids.length} model answers open` : 'Create a class in ArtWrite first';
+  $('#st').innerHTML = U.finished ? '<span class="fin">Finished: this class is locked out</span>' : U.cls ? `${n}/${ids.length} open` : 'Create a class in ArtWrite first';
   $('#openAll').disabled = off || n === ids.length; $('#hideAll').disabled = off || !n; $$('.last').forEach(paintLast);
 }
+for (const [id, i, n] of [['openAll', 'unlock', 'Open all'], ['hideAll', 'lock', 'Hide all']]) $('#' + id).innerHTML = I[i] + n;
 $('#openAll').onclick = () => { const h = here(); setOpen(h.L, h.ids.filter(i => (opens[h.L] || {})[i] == null), true); };
 $('#hideAll').onclick = () => { const h = here(); setOpen(h.L, h.ids.filter(i => (opens[h.L] || {})[i] != null), false); };
 
@@ -241,7 +262,7 @@ async function savePdf() {
       $$('[id]', d).forEach(e => e.removeAttribute('id')); $$('.wr', d).forEach(e => e.remove()); $$('.bl', d).forEach(e => { const s = document.createElement('span'); s.className = 'bl'; s.textContent = '\u00a0'; e.replaceWith(s); });
       $$('img[data-m]', d).forEach(im => im.src = pics[im.dataset.m] || ''); $$('.ky', d).forEach(k => { const x = ks[k.dataset.k]; if (!x) return k.remove(); k.innerHTML = `<b>${esc(x.title)}</b>${clean(x.html)}`; if (x.html.length > 1500) k.classList.add('long'); }); P.append(d);
     }
-    document.body.append(P); BookCharts.mount(P); BookCharts.finish(P); await Promise.all($$('img', P).map(im => im.decode().catch(() => {}))); await document.fonts.ready;
+    lines(P); document.body.append(P); BookCharts.mount(P); BookCharts.finish(P); await Promise.all($$('img', P).map(im => im.decode().catch(() => {}))); await document.fonts.ready;
     toastE.className = ''; const t = document.title; document.title = 'IELTS Writing' + (U.cls ? ' - ' + className() : ''); const end = () => { P.remove(); document.title = t; }; addEventListener('afterprint', end, { once: true }); print();
   } catch (e) { P.remove(); rulesHint(e); }
 }

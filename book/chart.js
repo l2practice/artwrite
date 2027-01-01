@@ -100,7 +100,7 @@ function mount(f) {
   const rb = el('button', '', 'Replay'), tb = el('button', '', 'Show data'); rb.type = tb.type = 'button'; bar.append(rb, tb); tipE.hidden = true; f.append(cap, lg, plot, data, bar);
   let g, W = 0, p = 0, raf = 0;
   const tip = (e, head, rows) => { if (!e || p < 1) { tipE.hidden = true; return; } tipE.replaceChildren(el('b', '', head), ...rows.map(([n, v, col]) => { const d = el('span', '', `${n}: ${v}`), k = el('i'); k.style.background = col; d.prepend(k); return d; })); tipE.hidden = false; const r = plot.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; tipE.style.left = Math.max(0, Math.min(x + 14, r.width - tipE.offsetWidth)) + 'px'; tipE.style.top = Math.max(0, y - tipE.offsetHeight - 12) + 'px'; };
-  const build = () => { const w = Math.min(760, Math.floor(plot.clientWidth)); if (!w || w === W) return; W = w; g = draw(c, W, tip); plot.replaceChildren(g.svg, tipE); g.set(p); };
+  const build = () => { const w = Math.min(820, Math.floor(plot.clientWidth)); if (!w || w === W) return; W = w; g = draw(c, W, tip); plot.replaceChildren(g.svg, tipE); g.set(p); };
   const run = () => { if (!g) build(); cancelAnimationFrame(raf); if (!g) return; if (still) { p = 1; g.set(1); return; } const t0 = performance.now(); (function step(t) { p = Math.min(1, Math.max(0, (t - t0) / g.ms)); g.set(p); if (p < 1) raf = requestAnimationFrame(step); })(t0); };
   f._size = build; f._play = run; f._done = () => { cancelAnimationFrame(raf); build(); p = 1; g && g.set(1); seen && seen.unobserve(f); };
   rb.onclick = run; tb.onclick = () => { data.hidden = !data.hidden; tb.textContent = data.hidden ? 'Show data' : 'Hide data'; }; build(); size && size.observe(f); seen ? seen.observe(f) : run();
